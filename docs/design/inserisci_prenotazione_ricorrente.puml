@@ -1,0 +1,109 @@
+@startuml InserisciPrenotazioneRicorrente
+
+title InserisciPrenotazioneRicorrente
+
+actor "Operatore" as U
+participant ":Controller" as C
+participant ":Applicazione" as AP
+participant "ga :GestoreAule" as GA
+participant "gd :GestoreDocenti" as GD
+participant "gp :GestorePrenotazioni" as GP
+participant ":Archivio" as AR
+
+U -> C : InserisciPrenotazioneRicorrente()
+activate C
+
+C -> AP : aggiungiSerie(codiceAula, emailDocente, tipoAttivita, denominazione, dataPrima, oraInizio, oraFine, dataTermine)
+activate AP
+
+AP -> GA : cercaPerCodice(codiceAula)
+activate GA
+
+GA --> AP : aula
+deactivate GA
+
+AP -> GD : cercaPerEmail(emailDocente)
+activate GD
+
+GD --> AP : docente
+deactivate GD
+
+alt Aula o decente non trovati 
+    AP --> C : ElementoNonTrovatoException
+    deactivate AP
+    C --> U : Errore
+    deactivate C
+
+else aula e docente trovati
+    AP -> GP : InserisciRicorrente(aula, docente, tipo, denominazione, dataPrima, oraInizio, oraFine, dataTermine)
+    activate AP
+    activate GP
+    activate C
+    GP -> GP : validaOrario(oraInizio, oraFine)
+
+    alt Dati non validi: oraFine non dopo oraInizio, dataTermine prima di dataPrima
+        GP --> AP : IllegalArgumentException
+        deactivate GP
+        AP --> C : errore di validazione
+        deactivate AP
+        C --> U : evidenza i campi errati (7a)
+        deactivate C
+    
+    else Dati validi
+        GP -> GP : date = calcolaDate(dataPrima, dataTermine)
+        activate GP
+        activate C
+        activate AP
+
+        loop Per ogni data della serie
+            GP -> GP : trovaConflitto(aula, docente, aula, oraInizio, oraFine)
+        end
+
+        alt Almeno un conflitto
+            GP --> AP : SovrapposizioneException(motivo e date in conflitto)
+            deactivate GP
+            AP --> C: SovrapposizioneException
+            deactivate AP
+            C --> U : mostra date in conflitto e motivo, nessuna occorrenza registrata (9a)
+            deactivate C
+
+        else Nessun conflitto
+            GP -> GP : idSerie = generaIdSerie()
+            activate C
+            activate AP
+            activate GP
+
+            loop per ogni data della serie
+                create participant " p : Prenotazione" as P
+                GP -> P : new(codice, aula, docente, tipoAttivita, denominazione, data, oraInizio, oraFine, idSerie)
+            end
+
+            GP --> AP : lista delle prenotazioni create
+            deactivate GP
+            AP -> AR : salva(aule, docenti, prenotazioni)
+            activate AR
+
+            alt salvataggio riuscito
+                AR --> AP : ok
+                deactivate AR
+                AP --> C : numero di occorrenze create
+                deactivate AP
+                C --> U : conferma con numero di occorrenze
+                deactivate C
+
+            else file non scrivibile
+                activate AR
+                AR --> AP : ErroreArchivioException
+                deactivate AR
+                activate AP
+                activate C
+                AP --> C : ErroreArchivioException
+                deactivate AP
+                C --> U : messaggio di errore
+                deactivate C
+            end
+        end
+    end
+end
+
+@enduml
