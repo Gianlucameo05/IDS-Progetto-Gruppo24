@@ -21,4 +21,14 @@ public class Archivio {
      */
     public void salva(List<Aula> aule, List<Docente> docenti, List<Prenotazione> prenotazioni) throws ErroreArchivioException {  
     }
+
+    /**
+     * @brief Legge dal file tutti i dati dell'applicazione. 
+     * 
+     * @return  i dati letti, vuoti se il file non esiste
+     * @throws ErroreArchivioException  se il file non è leggibile
+     */
+    public DatiArchivio carica() throws ErroreArchivioException {
+        return null;
+    }
 }
