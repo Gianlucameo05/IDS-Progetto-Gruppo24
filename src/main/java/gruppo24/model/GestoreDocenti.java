@@ -20,11 +20,11 @@ public class GestoreDocenti {
     };
 
     // Metodi di gestione della collezione di Docenti
-    public void inserisci(Docente doc) throws ElementoDuplicatoException {
+    public void inserisci(Docente docente) throws ElementoDuplicatoException {
         throw new UnsupportedOperationException();
     };
 
-    public void modifica(String email, Docente dummyDoc) throws ElementoNonTrovatoException, ElementoDuplicatoException {
+    public void modifica(String email, Docente nuoviDati) throws ElementoNonTrovatoException, ElementoDuplicatoException {
         throw new UnsupportedOperationException();
     };
 
