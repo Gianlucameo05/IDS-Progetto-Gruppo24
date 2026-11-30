@@ -23,4 +23,31 @@ public class DatiArchivio {
         this.docenti = docenti;
         this.prenotazioni = prenotazioni;
     }
+
+    /**
+     * @brief Restituisce le aule.
+     * 
+     * @return  la lista delle aule
+     */
+    public List<Aula> getAule() {
+        return null;
+    }
+
+    /**
+     * @brief Restituisce i docenti.
+     * 
+     * @return  la lista dei docenti
+     */
+    public List<Docente> getDocenti() {
+        return null;
+    }
+
+    /**
+     * @brief Restituisce le prenotazioni.
+     * 
+     * @return  la lista delle prenotazioni
+     */
+    public List<Prenotazione> getPrenotazioni() {
+        return null;
+    }
 }
