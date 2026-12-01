@@ -1,109 +1,90 @@
 @startuml InserisciPrenotazioneRicorrente
+title Inserire una prenotazione ricorrente
 
-title InserisciPrenotazioneRicorrente
-
-actor "Operatore" as U
+actor "Operatore di segreteria" as U
 participant ":Controller" as C
 participant ":Applicazione" as AP
-participant "ga :GestoreAule" as GA
-participant "gd :GestoreDocenti" as GD
-participant "gp :GestorePrenotazioni" as GP
+participant "ga : GestoreAule" as GA
+participant "gd : GestoreDocenti" as GD
+participant "gp : GestorePrenotazioni" as GP
 participant ":Archivio" as AR
 
-U -> C : InserisciPrenotazioneRicorrente()
+U -> C : inserisciPrenotazioneRicorrente(dati della serie)
 activate C
-
-C -> AP : aggiungiSerie(codiceAula, emailDocente, tipoAttivita, denominazione, dataPrima, oraInizio, oraFine, dataTermine)
+C -> AP : inserisciPrenotazioneRicorrente(codiceAula, emailDocente, tipo, denominazione, dataPrimaOccorrenza, oraInizio, oraFine, dataTermine)
 activate AP
 
 AP -> GA : cercaPerCodice(codiceAula)
 activate GA
-
 GA --> AP : aula
 deactivate GA
 
 AP -> GD : cercaPerEmail(emailDocente)
 activate GD
-
 GD --> AP : docente
 deactivate GD
 
-alt Aula o decente non trovati 
+alt aula == null o docente == null
     AP --> C : ElementoNonTrovatoException
-    deactivate AP
-    C --> U : Errore
-    deactivate C
-
+    C --> U : aula o docente inesistente
 else aula e docente trovati
-    AP -> GP : InserisciRicorrente(aula, docente, tipo, denominazione, dataPrima, oraInizio, oraFine, dataTermine)
-    activate AP
+    AP -> GP : inserisciRicorrente(aula, docente, tipo, denominazione, dataPrimaOccorrenza, oraInizio, oraFine, dataTermine)
     activate GP
-    activate C
-    GP -> GP : validaOrario(oraInizio, oraFine)
+    GP -> GP : validaDati(oraInizio, oraFine, dataPrimaOccorrenza, dataTermine)
 
-    alt Dati non validi: oraFine non dopo oraInizio, dataTermine prima di dataPrima
+    alt oraFine non dopo oraInizio o dataTermine prima di dataPrimaOccorrenza
         GP --> AP : IllegalArgumentException
-        deactivate GP
-        AP --> C : errore di validazione
-        deactivate AP
-        C --> U : evidenza i campi errati (7a)
-        deactivate C
-    
-    else Dati validi
-        GP -> GP : date = calcolaDate(dataPrima, dataTermine)
-        activate GP
-        activate C
-        activate AP
-
-        loop Per ogni data della serie
-            GP -> GP : trovaConflitto(aula, docente, aula, oraInizio, oraFine)
+        AP --> C : IllegalArgumentException
+        C --> U : evidenzia i campi errati (7a)
+    else dati validi
+        GP -> GP : date = calcolaDate(dataPrimaOccorrenza, dataTermine)
+        loop per ogni data in date
+            GP -> GP : trovaConflitto(aula, docente, data, oraInizio, oraFine)
         end
 
-        alt Almeno un conflitto
-            GP --> AP : SovrapposizioneException(motivo e date in conflitto)
-            deactivate GP
-            AP --> C: SovrapposizioneException
-            deactivate AP
-            C --> U : mostra date in conflitto e motivo, nessuna occorrenza registrata (9a)
-            deactivate C
-
-        else Nessun conflitto
+        alt almeno un conflitto
+            GP --> AP : SovrapposizioneException(motivo, date in conflitto)
+            AP --> C : SovrapposizioneException
+            C --> U : mostra motivo e date in conflitto,\nnessuna occorrenza registrata (9a)
+        
+        else nessun conflitto
             GP -> GP : idSerie = generaIdSerie()
-            activate C
-            activate AP
-            activate GP
-
-            loop per ogni data della serie
-                create participant " p : Prenotazione" as P
-                GP -> P : new(codice, aula, docente, tipoAttivita, denominazione, data, oraInizio, oraFine, idSerie)
+            loop per ogni data in date
+                create participant "p : Prenotazione" as P
+                GP -> P : <<create>> Prenotazione(codice, aula, docente, tipo, denominazione, data, oraInizio, oraFine, idSerie)
             end
+            GP --> AP : lista delle nuove prenotazioni
+            deactivate GP
 
-            GP --> AP : lista delle prenotazioni create
+            AP -> GA : getTutte()
+            activate GA
+            GA --> AP : aule
+            deactivate GA
+            AP -> GD : getTuttiOrdinati()
+            activate GD
+            GD --> AP : docenti
+            deactivate GD
+            AP -> GP : getTutte()
+            activate GP
+            GP --> AP : prenotazioni
             deactivate GP
             AP -> AR : salva(aule, docenti, prenotazioni)
             activate AR
 
             alt salvataggio riuscito
-                AR --> AP : ok
-                deactivate AR
+                AR --> AP
                 AP --> C : numero di occorrenze create
-                deactivate AP
-                C --> U : conferma con numero di occorrenze
-                deactivate C
-
+                C --> U : conferma con il numero di occorrenze
             else file non scrivibile
-                activate AR
                 AR --> AP : ErroreArchivioException
-                deactivate AR
-                activate AP
-                activate C
                 AP --> C : ErroreArchivioException
-                deactivate AP
-                C --> U : messaggio di errore
-                deactivate C
+                C --> U : prenotazioni registrate ma non salvate su file
             end
+            deactivate AR
         end
     end
 end
 
+deactivate AP
+deactivate C
 @enduml
