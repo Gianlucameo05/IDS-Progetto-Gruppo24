@@ -1,5 +1,5 @@
-@startuml
-title sd Inserire una prenotazione ricorrente
+@startuml InserisciPrenotazioneRicorrente
+title Inserire una prenotazione ricorrente
 
 actor "Operatore di segreteria" as U
 participant ":Controller" as C
