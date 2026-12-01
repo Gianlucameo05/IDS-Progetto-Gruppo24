@@ -1,7 +1,5 @@
 package gruppo24.model;
 
-package gruppo24.model;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
