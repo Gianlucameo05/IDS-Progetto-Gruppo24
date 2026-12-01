@@ -5,6 +5,8 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import gruppo24.exception.*;
+
 /**
  * @brief Gestisce l'insieme delle prenotazioni e ne garantisce i vincoli di coerenza.
  *
