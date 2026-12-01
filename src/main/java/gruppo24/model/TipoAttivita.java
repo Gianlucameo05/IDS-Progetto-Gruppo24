@@ -1,5 +1,12 @@
 package gruppo24.model;
 
-public class TipoAttivita {
-    
+/**
+ * @brief Tipi di attività per cui si può prenotare un'aula.
+ */
+public enum TipoAttivita {
+    LEZIONE,
+    ESAME,
+    SEMINARIO,
+    ALTRO
 }
+
