@@ -39,10 +39,12 @@ public class GestorePrenotazioni {
 
     /**
      * @brief Inserisce una prenotazione singola (UC-PRC-02).
+     * 
+     * Lancia {@code SovrapposizioneAulaException} o {@code SovrapposizioneDocenteException}.
      *
      * @param aula            aula da prenotare
      * @param docente         docente responsabile
-     * @param tipoAttivita    tipo di attività
+     * @param tipo            tipo di attività
      * @param denominazione   nome del corso o titolo dell'evento
      * @param data            data della prenotazione
      * @param oraInizio       ora di inizio
@@ -64,10 +66,12 @@ public class GestorePrenotazioni {
      * fino alla data di termine inclusa. Vale la regola "tutto o niente": se anche una
      * sola occorrenza è in conflitto, nessuna viene registrata. Tutte le occorrenze
      * condividono lo stesso {@code idSerie}.
+     * 
+     * Lancia {@code SovrapposizioneAulaException} o {@code SovrapposizioneDocenteException}.
      *
      * @param aula                  aula da prenotare
      * @param docente               docente responsabile
-     * @param tipoAttivita          tipo di attività
+     * @param tipo                  tipo di attività
      * @param denominazione         nome del corso o titolo dell'evento
      * @param dataPrimaOccorrenza   data della prima occorrenza
      * @param oraInizio             ora di inizio di ogni occorrenza
@@ -95,8 +99,7 @@ public class GestorePrenotazioni {
      * @return             le sole aule senza prenotazioni sovrapposte alla fascia; lista vuota se nessuna è libera
      * @throws IllegalArgumentException se un parametro è nullo o {@code oraFine} non segue {@code oraInizio}
      */
-    public List<Aula> aulePerFascia(List<Aula> tutteLeAule, LocalDate data,
-            LocalTime oraInizio, LocalTime oraFine) {
+    public List<Aula> aulePerFascia(List<Aula> tutteLeAule, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
         throw new UnsupportedOperationException();
     }
 
@@ -104,7 +107,7 @@ public class GestorePrenotazioni {
      * @brief Restituisce tutte le prenotazioni ordinate per data e ora di inizio (UC-PRG-01).
      *
      * @param crescente {@code true} per ordine crescente, {@code false} per decrescente
-     * @return nuova lista ordinata; modificarla non altera il gestore
+     * @return          lista ordinata non modificabile
      */
     public List<Prenotazione> getTutteOrdinate(boolean crescente) {
         throw new UnsupportedOperationException();
@@ -113,8 +116,8 @@ public class GestorePrenotazioni {
     /**
      * @brief Restituisce le prenotazioni di una data aula (UC-PRG-02).
      *
-     * @param aula aula per cui filtrare
-     * @return prenotazioni dell'aula, ordinate per data e ora; lista vuota se non ce ne sono
+     * @param aula  aula per cui filtrare
+     * @return      lista non modificabile contenente le prenotazioni dell'aula, ordinate per data e ora (lista vuota se non ce ne sono)
      */
     public List<Prenotazione> filtraPerAula(Aula aula) {
         throw new UnsupportedOperationException();
@@ -123,8 +126,8 @@ public class GestorePrenotazioni {
     /**
      * @brief Restituisce le prenotazioni di un dato docente (UC-PRG-02).
      *
-     * @param docente docente per cui filtrare
-     * @return prenotazioni del docente, ordinate per data e ora; lista vuota se non ce ne sono
+     * @param docente  docente per cui filtrare
+     * @return         lista non modificabile contenente le prenotazioni del docente, ordinate per data e ora (lista vuota se non ce ne sono)
      */
     public List<Prenotazione> filtraPerDocente(Docente docente) {
         throw new UnsupportedOperationException();
@@ -177,7 +180,7 @@ public class GestorePrenotazioni {
     /**
      * @brief Restituisce tutte le prenotazioni, per il salvataggio su file.
      *
-     * @return copia della lista delle prenotazioni
+     * @return lista non modificabile di tutte le prenotazioni
      */
     public List<Prenotazione> getTutte() {
         throw new UnsupportedOperationException();
@@ -200,6 +203,8 @@ public class GestorePrenotazioni {
      *
      * Due prenotazioni si sovrappongono se hanno la stessa data, intervalli che si
      * intersecano (l'ora di fine è esclusa) e stessa aula oppure stesso docente.
+     * 
+     * Controlla prima l'aula, poi il docente: se entrambe sono occupate, restituisce il primo conflitto.
      *
      * @param aula       aula da controllare
      * @param docente    docente da controllare
@@ -209,8 +214,7 @@ public class GestorePrenotazioni {
      * @return una descrizione del conflitto ("aula occupata" o "docente impegnato"),
      *         oppure {@code null} se non ci sono conflitti
      */
-    private String trovaConflitto(Aula aula, Docente docente, LocalDate data,
-            LocalTime oraInizio, LocalTime oraFine) {
+    private String trovaConflitto(Aula aula, Docente docente, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
         throw new UnsupportedOperationException();
     }
 
