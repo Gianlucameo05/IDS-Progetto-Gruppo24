@@ -20,5 +20,5 @@ public enum PercorsoFXML {
     public String getPercorso() {
         return percorso;
     }
-    
+
 }

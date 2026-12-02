@@ -1,5 +1,164 @@
 package gruppo24.controller;
 
-public class ControllerAule {
-    
+import gruppo24.model.Aula;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+
+/**
+ * @brief Controller della sezione dedicata alla gestione delle aule.
+ *
+ *        Gestisce la visualizzazione tabellare delle aule, la ricerca per nome,
+ *        codice o capienza minima e l'avvio delle operazioni di inserimento,
+ *        modifica ed eliminazione tramite {@link gruppo24.model.Applicazione}.
+ */
+public class ControllerAule extends ControllerSezione {
+
+    // =========================================================================
+    // 1. COMPONENTI FXML
+    // =========================================================================
+
+    // --- Tabella e colonne ---
+
+    /** Tabella principale che visualizza l'elenco delle aule. */
+    @FXML
+    private TableView<Aula> tabellaAule;
+
+    /** Colonna del codice identificativo univoco dell'aula. */
+    @FXML
+    private TableColumn<Aula, String> colCodice;
+
+    /** Colonna del nome dell'aula. */
+    @FXML
+    private TableColumn<Aula, String> colNome;
+
+    /** Colonna dell'edificio in cui si trova l'aula. */
+    @FXML
+    private TableColumn<Aula, String> colEdificio;
+
+    /** Colonna del piano dell'aula. */
+    @FXML
+    private TableColumn<Aula, Integer> colPiano;
+
+    /** Colonna della capienza massima dell'aula. */
+    @FXML
+    private TableColumn<Aula, Integer> colCapienza;
+
+    // --- Barra di ricerca ---
+
+    /** Campo di testo per inserire il valore di ricerca. */
+    @FXML
+    private TextField txtRicerca;
+
+    /** Selettore del criterio di ricerca (Nome, Codice, Capienza minima). */
+    @FXML
+    private ComboBox<String> cmbCriterioRicerca;
+
+    // --- Pulsanti azione ---
+
+    /** Pulsante per aprire il dialogo di modifica dell'aula selezionata. */
+    @FXML
+    private Button btnModifica;
+
+    /** Pulsante per eliminare l'aula selezionata. */
+    @FXML
+    private Button btnElimina;
+
+    // =========================================================================
+    // 2. METODI EREDITATI (da ControllerGenerico e ControllerSezione)
+    // =========================================================================
+
+    // --- Inizializzazione e aggiornamento dati ---
+
+    /**
+     * @brief Configura tabella, criteri di ricerca, binding dei pulsanti e carica
+     *        le aule.
+     */
+    @Override
+    protected void inizializzaDati() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Ricarica l'elenco completo delle aule dal Model e aggiorna la tabella.
+     */
+    @Override
+    protected void aggiornaTabella() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    // =========================================================================
+    // 3. GESTORI EVENTI INTERFACCIA (@FXML)
+    // =========================================================================
+
+    // --- Ricerca e filtri ---
+
+    /**
+     * @brief Esegue la ricerca delle aule in base al criterio e al valore inseriti.
+     */
+    @FXML
+    private void cercaAule() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Azzera i campi di ricerca e ripristina l'elenco completo delle aule.
+     */
+    @FXML
+    private void ripristinaRicerca() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    // --- Operazioni CRUD ---
+
+    /**
+     * @brief Apre la finestra di dialogo per l'inserimento di una nuova aula.
+     */
+    @FXML
+    private void apriInserimentoAula() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Apre la finestra di dialogo precompilata per modificare l'aula
+     *        selezionata.
+     */
+    @FXML
+    private void apriModificaAula() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Chiede conferma ed elimina l'aula selezionata se priva di
+     *        prenotazioni.
+     */
+    @FXML
+    private void eliminaAulaSelezionata() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    // =========================================================================
+    // 4. METODI DI SUPPORTO INTERNI
+    // =========================================================================
+
+    // --- Configurazione componenti grafici ---
+
+    /**
+     * @brief Associa le proprietà di {@link Aula} alle colonne della tabella e
+     *        imposta il placeholder vuoto.
+     */
+    private void configuraTabella() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
+
+    /**
+     * @brief Disabilita automaticamente i pulsanti Modifica ed Elimina quando
+     *        nessuna riga è selezionata.
+     */
+    private void configuraBindingPulsanti() {
+        throw new UnsupportedOperationException("Da implementare");
+    }
 }
