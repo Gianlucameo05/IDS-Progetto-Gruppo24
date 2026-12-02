@@ -40,7 +40,7 @@ public class Applicazione {
      * @throws ElementoDuplicatoException  se esiste già un'aula con lo stesso codice
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
-    public void inserisciAula (Aula aula) throws ElementoDuplicatoException, ErroreArchivioException {
+    public void inserisciAula(Aula aula) throws ElementoDuplicatoException, ErroreArchivioException {
     }
 
     /**
@@ -99,7 +99,7 @@ public class Applicazione {
     }
 
     /**
-     * @brief Inserisce una prenotazione singola e salva i dati
+     * @brief Inserisce una prenotazione singola e salva i dati.
      * 
      * @param aula  l'aula da prenotare
      * @param docente  il docente responsabile
@@ -124,10 +124,30 @@ public class Applicazione {
      * @param dataPrimaOccorrenza  la data della prima occorrenza
      * @param oraInizio  l'ora di inizio di ogni occorrenza
      * @param oraFine  l'ora di fine di ogni occorrenza
-     * @param dataTermine  la data dell'ultima occorrenza possibile
-     * @throws SovrapposizioneException  se almneo un'occorrenza è in conflitto; non viene inserita nessuna occorrenza
+     * @param dataTermine  la data dell'ultima occorrenza possibile, inclusa
+     * @throws SovrapposizioneException  se almeno un'occorrenza è in conflitto; non viene inserita nessuna occorrenza
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
-    public void InserisciPrenotazioneRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate dataPrimaOccorrenza, LocalTime oraInizio, LocalTime oraFine, LocalDate dataTermine) throws SovrapposizioneException, ErroreArchivioException {
+    public void inserisciPrenotazioneRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate dataPrimaOccorrenza, LocalTime oraInizio, LocalTime oraFine, LocalDate dataTermine) throws SovrapposizioneException, ErroreArchivioException {
+    }
+
+    /**
+     * @brief Cancella una singola prenotazione e salva i dati.
+     * 
+     * @param codice  il codice della prenotazione da cancellare
+     * @throws ElementoNonTrovatoException  se non esiste una prenotazione con quel codice
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void cancellaPrenotazione(int codice) throws ElementoNonTrovatoException, ErroreArchivioException {
+    }
+
+    /**
+     * @brief Cancella le occorrenze future di una serie e salva i dati. 
+     * 
+     * @param idSerie  l'identificativo della serie
+     * @param dataRiferimento  la data oltre la quale le occorrenze vengono cancellate
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void cancellaFutureDellaSerie(String idSerie, LocalDate dataRiferimento) throws ErroreArchivioException {
     }
 }
