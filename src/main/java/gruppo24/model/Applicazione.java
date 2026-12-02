@@ -30,4 +30,36 @@ public class Applicazione {
      */
     public void avvia() throws ErroreArchivioException {
     }
+
+    /**
+     * @brief Inserisce una nuova aula e salva i dati.
+     * 
+     * @param aula  l'aula da inserire
+     * @throws ElementoDuplicatoException  se esiste già un'aula con lo stesso codice
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void inserisciAula (Aula aula) throws ElementoDuplicatoException, ErroreArchivioException {
+    }
+
+    /**
+     * @brief Modifica i dati di un'aula esistente e salva i dati.
+     * 
+     * @param codice  il codice dell'aula da modificare
+     * @param nuoviDati  l'aula con i nuovi dati
+     * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void modificaAula(String codice, Aula nuoviDati) throws ElementoNonTrovatoException, ErroreArchivioException {
+    }
+
+    /**
+     * @brief Elimina un'aula senza prenotazioni e salva i dati (RF-AUL-03).
+     * 
+     * @param codice  il codice dell'aula da eliminare
+     * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
+     * @throws AulaInUsoException  se l'aula ha prenotazioni
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void eliminaAula(String codice) throws ElementoNonTrovatoException, AulaInUsoException, ErroreArchivioException {
+    }
 }
