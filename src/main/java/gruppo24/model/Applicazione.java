@@ -1,6 +1,8 @@
 package gruppo24.model;
 
 import gruppo24.exception.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 /**
  * @brief Coordina le operazioni dell'utente su aule, docenti e prenotazioni. Contiene i tre gestori e l'archivio. 
@@ -94,5 +96,38 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void eliminaDocente(String email) throws ElementoNonTrovatoException, DocenteInUsoException, ErroreArchivioException {
+    }
+
+    /**
+     * @brief Inserisce una prenotazione singola e salva i dati
+     * 
+     * @param aula  l'aula da prenotare
+     * @param docente  il docente responsabile
+     * @param tipo  il tipo di attività
+     * @param denominazione  il nome del corso o dell'evento
+     * @param data  la data della prenotazione
+     * @param oraInizio  l'ora di inizio
+     * @param oraFine  l'ora di fine, successiva all'ora di inizio
+     * @throws SovrapposizioneException  se l'aula è occupata o il docente è impegnato nella fascia
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void inserisciPrenotazioneSingola(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine) throws SovrapposizioneException, ErroreArchivioException {
+    }
+
+    /**
+     * @brief Inserisce una serie di prenotazioni settimanali e salva i dati.
+     * 
+     * @param aula  l'aula da prenotare
+     * @param docente  il docente responsabile
+     * @param tipo  il tipo di attività
+     * @param denominazione  il nome del corso o dell'evento
+     * @param dataPrimaOccorrenza  la data della prima occorrenza
+     * @param oraInizio  l'ora di inizio di ogni occorrenza
+     * @param oraFine  l'ora di fine di ogni occorrenza
+     * @param dataTermine  la data dell'ultima occorrenza possibile
+     * @throws SovrapposizioneException  se almneo un'occorrenza è in conflitto; non viene inserita nessuna occorrenza
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void InserisciPrenotazioneRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate dataPrimaOccorrenza, LocalTime oraInizio, LocalTime oraFine, LocalDate dataTermine) throws SovrapposizioneException, ErroreArchivioException {
     }
 }
