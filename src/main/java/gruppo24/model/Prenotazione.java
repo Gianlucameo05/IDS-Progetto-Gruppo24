@@ -9,15 +9,15 @@ import java.time.LocalTime;
  * Se la prenotazione fa parte di una serie ricorrente ha un idSerie, altrimenti idSerie è null.
  */
 public class Prenotazione {
-    private int codice;
-    private LocalDate data;
-    private LocalTime oraInizio;
-    private LocalTime oraFine;
-    private Docente docente;
-    private TipoAttivita tipoAttivita;
-    private String denominazione;
-    private Aula aula;
-    private String idSerie;
+    private final int codice;
+    private final LocalDate data;
+    private final LocalTime oraInizio;
+    private final LocalTime oraFine;
+    private final Docente docente;
+    private final TipoAttivita tipoAttivita;
+    private final String denominazione;
+    private final Aula aula;
+    private final String idSerie;
 
     /**
      * @brief Crea una nuova prenotazione.
@@ -120,10 +120,10 @@ public class Prenotazione {
     /**
      * @brief Controlla se la prenotazione è dopo un certo momento.
      *
-     * @param adesso  il momento da confrontare
-     * @return true se la prenotazione inizia dopo adesso
+     * @param dataRiferimento  il momento da confrontare
+     * @return true se la prenotazione inizia dopo dataRiferimento
      */
-    public boolean isFutura(LocalDateTime adesso) {
+    public boolean isFutura(LocalDateTime dataRiferimento) {
         return false;
     }
 
