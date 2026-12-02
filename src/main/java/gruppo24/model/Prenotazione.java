@@ -34,6 +34,15 @@ public class Prenotazione {
      */
     public Prenotazione(int codice, LocalDate data, LocalTime oraInizio, LocalTime oraFine,
             Docente docente, TipoAttivita tipoAttivita, String denominazione, Aula aula, String idSerie) {
+        this.codice = codice;
+        this.data = data;                       
+        this.oraInizio = oraInizio;
+        this.oraFine = oraFine;
+        this.docente = docente;
+        this.tipoAttivita = tipoAttivita;
+        this.denominazione = denominazione;
+        this.aula = aula;
+        this.idSerie = idSerie;
     }
 
     /**
@@ -42,7 +51,7 @@ public class Prenotazione {
      * @return la data
      */
     public LocalDate getData() {
-        return null;
+        return this.data;
     }
 
     /**
@@ -51,7 +60,7 @@ public class Prenotazione {
      * @return l'ora di inizio
      */
     public LocalTime getOraInizio() {
-        return null;
+        return this.oraInizio;
     }
 
     /**
@@ -60,7 +69,7 @@ public class Prenotazione {
      * @return l'ora di fine
      */
     public LocalTime getOraFine() {
-        return null;
+        return this.oraFine;
     }
 
     /**
@@ -69,7 +78,7 @@ public class Prenotazione {
      * @return il codice
      */
     public int getCodice() {
-        return 0;
+        return this.codice;
     }
 
     /**
@@ -78,7 +87,7 @@ public class Prenotazione {
      * @return il docente
      */
     public Docente getDocente() {
-        return null;
+        return this.docente;
     }
 
     /**
@@ -87,7 +96,7 @@ public class Prenotazione {
      * @return il tipo di attività
      */
     public TipoAttivita getTipoAttivita() {
-        return null;
+        return this.tipoAttivita;
     }
 
     /**
@@ -96,7 +105,7 @@ public class Prenotazione {
      * @return la denominazione
      */
     public String getDenominazione() {
-        return null;
+        return this.denominazione;
     }
 
     /**
@@ -105,7 +114,7 @@ public class Prenotazione {
      * @return l'aula
      */
     public Aula getAula() {
-        return null;
+        return this.aula;
     }
 
     /**
@@ -114,7 +123,7 @@ public class Prenotazione {
      * @return l'idSerie, oppure null se la prenotazione è singola
      */
     public String getIdSerie() {
-        return null;
+        return this.idSerie;
     }
 
     /**
