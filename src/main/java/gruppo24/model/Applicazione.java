@@ -62,4 +62,37 @@ public class Applicazione {
      */
     public void eliminaAula(String codice) throws ElementoNonTrovatoException, AulaInUsoException, ErroreArchivioException {
     }
+
+    /**
+     * @brief Inserisce un nuovo docente e salva i dati.
+     * 
+     * @param docente  il docente da inserire
+     * @throws ElementoDuplicatoException  se esiste già un docente con la stessa e-mail
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void inserisciDocente(Docente docente) throws ElementoDuplicatoException, ErroreArchivioException {
+    }
+
+    /**
+     * @brief Modifica i dati di un docente esistente e salva i dati.
+     * 
+     * @param email  l'e-mail attuale del docente da modificare
+     * @param nuoviDati  il docente con i nuovi dati
+     * @throws ElementoNonTrovatoException  se non esiste un docente con quell'e-mail
+     * @throws ElementoDuplicatoException  se la nuova e-mail è già usata da un altro docente
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void modificaDocente(String email, Docente nuoviDati) throws ElementoNonTrovatoException, ElementoDuplicatoException, ErroreArchivioException {
+    } 
+
+    /**
+     * @brief Elimina un docente senza prenotazioni e salva i dati (RF-DOC-04).
+     * 
+     * @param email  l'e-mail del docente da eliminare
+     * @throws ElementoNonTrovatoException  se non esiste un docente con quell'e-mail
+     * @throws DocenteInUsoException  se il docente ha prenotazioni
+     * @throws ErroreArchivioException  se il salvataggio su file non riesce
+     */
+    public void eliminaDocente(String email) throws ElementoNonTrovatoException, DocenteInUsoException, ErroreArchivioException {
+    }
 }
