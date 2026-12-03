@@ -25,7 +25,8 @@ public class Archivio {
      * @param prenotazioni  la lista delle prenotazioni da salvare
      * @throws ErroreArchivioException  se il file non è scrivibile
      */
-    public void salva(List<Aula> aule, List<Docente> docenti, List<Prenotazione> prenotazioni) throws ErroreArchivioException {  
+    public void salva(List<Aula> aule, List<Docente> docenti, List<Prenotazione> prenotazioni) throws ErroreArchivioException { 
+        throw new UnsupportedOperationException(); 
     }
 
     /**
@@ -35,6 +36,6 @@ public class Archivio {
      * @throws ErroreArchivioException  se il file non è leggibile
      */
     public DatiArchivio carica() throws ErroreArchivioException {
-        return null;
+        throw new UnsupportedOperationException();
     }
 }

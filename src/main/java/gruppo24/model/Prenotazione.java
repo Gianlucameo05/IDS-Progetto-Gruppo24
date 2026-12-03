@@ -133,7 +133,7 @@ public class Prenotazione {
      * @return true se la prenotazione inizia dopo dataRiferimento
      */
     public boolean isFutura(LocalDateTime dataRiferimento) {
-        return false;
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -145,7 +145,6 @@ public class Prenotazione {
      * @return true se la prenotazione e la fascia si sovrappongono
      */
     public boolean siSovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
-        return false;
+        throw new UnsupportedOperationException();
     }
 }
-

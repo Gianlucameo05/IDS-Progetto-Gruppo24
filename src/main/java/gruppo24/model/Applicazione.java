@@ -9,10 +9,10 @@ import java.time.LocalTime;
  * Dopo ogni operazione che modifica i dati salva automaticamente su file (RF-PER-01).
  */
 public class Applicazione {
-    private GestoreAule gestoreAule;
-    private GestoreDocenti gestoreDocenti;
-    private GestorePrenotazioni gestorePrenotazioni;
-    private Archivio archivio;
+    private final GestoreAule gestoreAule;
+    private final GestoreDocenti gestoreDocenti;
+    private final GestorePrenotazioni gestorePrenotazioni;
+    private final Archivio archivio;
 
     /**
      * @brief Crea l'applicazione con i gestori vuoti e l'archivio.
@@ -31,6 +31,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il file non è leggibile; l'applicazione parte senza dati
      */
     public void avvia() throws ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -41,6 +42,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void inserisciAula(Aula aula) throws ElementoDuplicatoException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -52,6 +54,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void modificaAula(String codice, Aula nuoviDati) throws ElementoNonTrovatoException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -63,6 +66,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void eliminaAula(String codice) throws ElementoNonTrovatoException, AulaInUsoException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -73,6 +77,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void inserisciDocente(Docente docente) throws ElementoDuplicatoException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -85,7 +90,8 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void modificaDocente(String email, Docente nuoviDati) throws ElementoNonTrovatoException, ElementoDuplicatoException, ErroreArchivioException {
-    } 
+        throw new UnsupportedOperationException();
+    }
 
     /**
      * @brief Elimina un docente senza prenotazioni e salva i dati (RF-DOC-04).
@@ -96,6 +102,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void eliminaDocente(String email) throws ElementoNonTrovatoException, DocenteInUsoException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -112,6 +119,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void inserisciPrenotazioneSingola(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine) throws SovrapposizioneException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -129,6 +137,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void inserisciPrenotazioneRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate dataPrimaOccorrenza, LocalTime oraInizio, LocalTime oraFine, LocalDate dataTermine) throws SovrapposizioneException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -139,6 +148,7 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void cancellaPrenotazione(int codice) throws ElementoNonTrovatoException, ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -149,5 +159,6 @@ public class Applicazione {
      * @throws ErroreArchivioException  se il salvataggio su file non riesce
      */
     public void cancellaFutureDellaSerie(String idSerie, LocalDate dataRiferimento) throws ErroreArchivioException {
+        throw new UnsupportedOperationException();
     }
 }

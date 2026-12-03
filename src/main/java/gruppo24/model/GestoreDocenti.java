@@ -91,7 +91,6 @@ public class GestoreDocenti {
      */
     public Docente cercaPerEmail(String email) { // Ritorna null se non esiste
         throw new UnsupportedOperationException();
-
     };
 
     /**
@@ -103,7 +102,6 @@ public class GestoreDocenti {
      */
     public List<Docente> cercaPerCognome(String cognome) { // Ritorna una lista se nessuno ha quel cognome
         throw new UnsupportedOperationException();
-
     };
 
     /**
@@ -117,6 +115,5 @@ public class GestoreDocenti {
      */
     public void carica(List<Docente> docenti) {
         throw new UnsupportedOperationException();
-
     };
 }
