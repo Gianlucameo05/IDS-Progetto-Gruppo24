@@ -29,7 +29,7 @@ public class GestoreDocenti {
         // Implementiamo un ArrayList temporanea per non avere errori dal compilatore
         this.listaDocenti = new ArrayList<>();
 
-    };
+    }
 
     /**
      * @brief Inserisce un nuovo docente nella collezione.
@@ -40,7 +40,8 @@ public class GestoreDocenti {
      */
     public void inserisci(Docente docente) throws ElementoDuplicatoException {
         throw new UnsupportedOperationException();
-    };
+
+    }
 
     /**
      * @brief Modifica i dati di un docente già presente in collezione.
@@ -56,7 +57,8 @@ public class GestoreDocenti {
     public void modifica(String email, Docente nuoviDati)
             throws ElementoNonTrovatoException, ElementoDuplicatoException {
         throw new UnsupportedOperationException();
-    };
+
+    }
 
     /**
      * @brief Rimuove un docente dalla collezione tramite la sua e-mail
@@ -68,7 +70,8 @@ public class GestoreDocenti {
      */
     public void elimina(String email) throws ElementoNonTrovatoException {
         throw new UnsupportedOperationException();
-    };
+
+    }
 
     /**
      * @brief Restituisce l'elenco completo dei docenti ordinato alfabeticamente.
@@ -80,7 +83,8 @@ public class GestoreDocenti {
      */
     public List<Docente> getTuttiOrdinati() { // Per cognome e poi per nome
         throw new UnsupportedOperationException();
-    };
+
+    }
 
     /**
      * @brief Ricerca un docente tramite il suo indirizzo e-mail istituzionale.
@@ -91,7 +95,8 @@ public class GestoreDocenti {
      */
     public Docente cercaPerEmail(String email) { // Ritorna null se non esiste
         throw new UnsupportedOperationException();
-    };
+
+    }
 
     /**
      * @brief Ricerca tutti i docenti che hanno il cognome specificato.
@@ -102,7 +107,8 @@ public class GestoreDocenti {
      */
     public List<Docente> cercaPerCognome(String cognome) { // Ritorna una lista se nessuno ha quel cognome
         throw new UnsupportedOperationException();
-    };
+
+    }
 
     /**
      * @brief Popola la collezione interna con una lista di docenti fornita
@@ -115,5 +121,6 @@ public class GestoreDocenti {
      */
     public void carica(List<Docente> docenti) {
         throw new UnsupportedOperationException();
-    };
+
+    }
 }
