@@ -1,7 +1,6 @@
 package gruppo24.model;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
@@ -127,12 +126,12 @@ public class Prenotazione {
     }
 
     /**
-     * @brief Controlla se la prenotazione è dopo un certo momento.
+     * @brief Controlla se la prenotazione è successiva ad una determinata data.
      *
-     * @param dataRiferimento  il momento da confrontare
-     * @return true se la prenotazione inizia dopo dataRiferimento
+     * @param dataRiferimento  la data da confrontare
+     * @return true se la prenotazione inizia dopo dataRiferimento, esclusa la data stessa.
      */
-    public boolean isFutura(LocalDateTime dataRiferimento) {
+    public boolean isFutura(LocalDate dataRiferimento) {
         throw new UnsupportedOperationException();
     }
 
