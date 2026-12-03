@@ -6,11 +6,17 @@ import gruppo24.exception.*;
 
 /**
  * @brief Gestisce il salvataggio e la lettura dei dati nel file dell'archivio.
- * Archivio
  */
 public class Archivio {
-    private File archivio;
+    private final File archivio;
 
+    /**
+     * @brief Crea un archivio che usa il file "archivio.txt" (RNF-03).
+     */
+    public Archivio() {
+        this.archivio = new File("archivio.txt");
+    }
+    
     /**
      * @brief Salva su file tutti i dati dell'applicazione.
      * 
