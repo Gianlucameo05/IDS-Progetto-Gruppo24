@@ -13,7 +13,7 @@ Una modifica al formato del file tocca quindi solo Archivio e una modifica alle 
 
 ## Accoppiamento
 
-I tre gestori non si conoscono tra loro: nessun gestore chiama un altro gestore. Il coordinamento è affidato ad Applicazione, che contiene i tre gestori e l'archivio e offre all'interfaccia un metodo per ogni operazione dell'utente. L'interfaccia grafica, che verrà realizzata nella fase di implementazione, dipenderà quindi da una sola classe e non dalla struttura interna del modello.
+I tre gestori non si conoscono tra loro: nessun gestore chiama un altro gestore. Il coordinamento è affidato ad Applicazione, che contiene i tre gestori e l'archivio. L'interfaccia grafica, che verrà realizzata nella fase di implementazione, parlerà solo con Applicazione e non con i gestori o con l'archivio, quindi non dipenderà dalla struttura interna del modello. 
 
 Prima di eliminare un'aula è Applicazione a chiedere a GestorePrenotazioni se esistono prenotazioni (haPrenotazioni) e, in quel caso, a lanciare AulaInUsoException. Se il controllo stesse in GestoreAule, questo dovrebbe conoscere GestorePrenotazioni; così invece i due gestori restano indipendenti. 
 
