@@ -9,7 +9,7 @@ import gruppo24.exception.*;
  * @brief Gestisce l'insieme delle aule del dipartimento.
  */
 public class GestoreAule {
-    private List<Aula> aule;
+    private final List<Aula> aule;
 
     /**
      * @brief Crea un gestore senza aule.
@@ -35,7 +35,7 @@ public class GestoreAule {
      * @param nuoviDati  l'aula con i nuovi dati
      * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
      */
-    public void modifica (String codice, Aula nuoviDati) throws ElementoNonTrovatoException {
+    public void modifica(String codice, Aula nuoviDati) throws ElementoNonTrovatoException {
         throw new UnsupportedOperationException();
     }
 
@@ -45,7 +45,7 @@ public class GestoreAule {
      * @param codice  il codice dell'aula da eliminare
      * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
      */
-    public void elimina (String codice) throws ElementoNonTrovatoException {
+    public void elimina(String codice) throws ElementoNonTrovatoException {
         throw new UnsupportedOperationException();
     }
 
