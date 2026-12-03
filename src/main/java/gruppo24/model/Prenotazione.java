@@ -131,14 +131,10 @@ public class Prenotazione {
      * @param dataRiferimento  il momento da confrontare
      * @return true se la prenotazione inizia dopo dataRiferimento
      */
-<<<<<<< HEAD
     public boolean isFutura(LocalDate dataRiferimento) {
         throw new UnsupportedOperationException("Non implementato");
-=======
-    public boolean isFutura(LocalDateTime dataRiferimento) {
-        throw new UnsupportedOperationException();
->>>>>>> bef99a39e3039468e938222f57d929dee630871c
     }
+    
 
     /**
      * @brief Controlla se la prenotazione si sovrappone a una fascia oraria.
