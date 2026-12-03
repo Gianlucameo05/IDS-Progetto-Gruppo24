@@ -79,7 +79,7 @@ public class GestoreDocenti {
      * @return Lista dei docenti ordinata per cognome e nome.
      */
     public List<Docente> getTuttiOrdinati() { // Per cognome e poi per nome
-        return null;
+        throw new UnsupportedOperationException();
     };
 
     /**
@@ -90,7 +90,7 @@ public class GestoreDocenti {
      *         alcun docente.
      */
     public Docente cercaPerEmail(String email) { // Ritorna null se non esiste
-        return null;
+        throw new UnsupportedOperationException();
 
     };
 
@@ -102,7 +102,8 @@ public class GestoreDocenti {
      *         non viene trovata alcuna corrispondenza.
      */
     public List<Docente> cercaPerCognome(String cognome) { // Ritorna una lista se nessuno ha quel cognome
-        return null;
+        throw new UnsupportedOperationException();
+
     };
 
     /**
@@ -115,6 +116,7 @@ public class GestoreDocenti {
      * @param docenti Lista di oggetti Docente da caricare nel gestore.
      */
     public void carica(List<Docente> docenti) {
+        throw new UnsupportedOperationException();
 
     };
 }
