@@ -5,7 +5,7 @@ package gruppo24.model;
  * Il codice identifica l'aula in modo univoco e non può essere modificato dopo l'inserimento.
  */
 public class Aula {
-    private String codice;
+    private final String codice;
     private String nome;
     private String edificio;
     private int piano;

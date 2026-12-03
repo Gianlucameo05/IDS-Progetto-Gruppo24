@@ -9,7 +9,7 @@ import gruppo24.exception.*;
  * @brief Gestisce l'insieme delle aule del dipartimento.
  */
 public class GestoreAule {
-    private List<Aula> aule;
+    private final List<Aula> aule;
 
     /**
      * @brief Crea un gestore senza aule.
