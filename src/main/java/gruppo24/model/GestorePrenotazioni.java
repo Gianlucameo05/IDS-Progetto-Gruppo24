@@ -96,7 +96,7 @@ public class GestorePrenotazioni {
      * @param data         data richiesta
      * @param oraInizio    ora di inizio della fascia
      * @param oraFine      ora di fine della fascia, successiva a {@code oraInizio}
-     * @return             le sole aule senza prenotazioni sovrapposte alla fascia; lista vuota se nessuna è libera
+     * @return             lista non modificabile contenente le sole aule senza prenotazioni sovrapposte alla fascia; lista vuota se nessuna è libera
      * @throws IllegalArgumentException se un parametro è nullo o {@code oraFine} non segue {@code oraInizio}
      */
     public List<Aula> aulePerFascia(List<Aula> tutteLeAule, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {

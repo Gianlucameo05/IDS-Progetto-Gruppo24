@@ -131,8 +131,13 @@ public class Prenotazione {
      * @param dataRiferimento  il momento da confrontare
      * @return true se la prenotazione inizia dopo dataRiferimento
      */
+<<<<<<< HEAD
     public boolean isFutura(LocalDate dataRiferimento) {
         throw new UnsupportedOperationException("Non implementato");
+=======
+    public boolean isFutura(LocalDateTime dataRiferimento) {
+        throw new UnsupportedOperationException();
+>>>>>>> bef99a39e3039468e938222f57d929dee630871c
     }
 
     /**
@@ -144,7 +149,6 @@ public class Prenotazione {
      * @return true se la prenotazione e la fascia si sovrappongono
      */
     public boolean siSovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
-        return false;
+        throw new UnsupportedOperationException();
     }
 }
-

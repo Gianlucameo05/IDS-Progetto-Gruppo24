@@ -4,12 +4,11 @@ import java.util.List;
 
 /**
  * @brief Contiene i dati letti dal file dell'archivio: aule, docenti e prenotazioni.
- * 
  */
 public class DatiArchivio {
-    private List<Aula> aule;
-    private List<Docente> docenti;
-    private List<Prenotazione> prenotazioni;
+    private final List<Aula> aule;
+    private final List<Docente> docenti;
+    private final List<Prenotazione> prenotazioni;
 
     /**
      * @brief Crea un oggetto con le tre liste di dati.
@@ -30,7 +29,7 @@ public class DatiArchivio {
      * @return  la lista delle aule
      */
     public List<Aula> getAule() {
-        return null;
+        return aule;
     }
 
     /**
@@ -39,7 +38,7 @@ public class DatiArchivio {
      * @return  la lista dei docenti
      */
     public List<Docente> getDocenti() {
-        return null;
+        return docenti;
     }
 
     /**
@@ -48,6 +47,7 @@ public class DatiArchivio {
      * @return  la lista delle prenotazioni
      */
     public List<Prenotazione> getPrenotazioni() {
-        return null;
+        return prenotazioni;
     }
 }
+

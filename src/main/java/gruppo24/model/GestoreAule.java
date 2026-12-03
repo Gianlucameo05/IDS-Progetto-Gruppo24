@@ -9,7 +9,7 @@ import gruppo24.exception.*;
  * @brief Gestisce l'insieme delle aule del dipartimento.
  */
 public class GestoreAule {
-    private List<Aula> aule;
+    private final List<Aula> aule;
 
     /**
      * @brief Crea un gestore senza aule.
@@ -25,6 +25,7 @@ public class GestoreAule {
      * @throws ElementoDuplicatoException  se esiste già un'aula con lo stesso codice
      */
     public void inserisci(Aula aula) throws ElementoDuplicatoException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -34,7 +35,8 @@ public class GestoreAule {
      * @param nuoviDati  l'aula con i nuovi dati
      * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
      */
-    public void modifica (String codice, Aula nuoviDati) throws ElementoNonTrovatoException {
+    public void modifica(String codice, Aula nuoviDati) throws ElementoNonTrovatoException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -43,7 +45,8 @@ public class GestoreAule {
      * @param codice  il codice dell'aula da eliminare
      * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
      */
-    public void elimina (String codice) throws ElementoNonTrovatoException {
+    public void elimina(String codice) throws ElementoNonTrovatoException {
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -52,7 +55,7 @@ public class GestoreAule {
      * @return  la lista di tutte le aule
      */
     public List<Aula> getTutte(){
-        return null;
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -62,7 +65,7 @@ public class GestoreAule {
      * @return  l'aula trovata, oppure null se non esiste
      */
     public Aula cercaPerCodice(String codice) {
-         return null;
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -72,7 +75,7 @@ public class GestoreAule {
      * @return la lista delle aule trovate, vuota se non ce ne sono
      */
     public List<Aula> cercaPerNome(String nome) {
-        return null;
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -81,7 +84,7 @@ public class GestoreAule {
      * @return la lista delle aule con capienza maggiore o uguale, vuota se non ce ne sono
      */
     public List<Aula> cercaPerCapienzaMinima(int capienza) {
-        return null;
+        throw new UnsupportedOperationException();
     }
 
     /**
@@ -90,5 +93,6 @@ public class GestoreAule {
      * @param aule la lista di aule da caricare
      */
     public void carica(List<Aula> aule) {
+        throw new UnsupportedOperationException();
     }
 }
