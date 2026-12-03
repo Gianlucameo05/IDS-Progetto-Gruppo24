@@ -126,13 +126,13 @@ public class Prenotazione {
     }
 
     /**
-     * @brief Controlla se la prenotazione è dopo un certo momento.
+     * @brief Controlla se la prenotazione è dopo una certa data.
      *
-     * @param dataRiferimento  il momento da confrontare
-     * @return true se la prenotazione inizia dopo dataRiferimento
+     * @param dataRiferimento  la data da confrontare
+     * @return true se la prenotazione inizia dopo dataRiferimento, esclusa la data stessa.
      */
     public boolean isFutura(LocalDate dataRiferimento) {
-        throw new UnsupportedOperationException("Non implementato");
+        throw new UnsupportedOperationException();
     }
     
 
