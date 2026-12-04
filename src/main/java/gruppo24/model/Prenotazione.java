@@ -138,12 +138,41 @@ public class Prenotazione {
     /**
      * @brief Controlla se la prenotazione si sovrappone a una fascia oraria.
      *
+     * Considera intervalli semiaperti [inizio, fine): l'ora di inizio è inclusa,
+     * mentre l'ora di fine è esclusa.
+     * 
      * @param data  il giorno da controllare
      * @param inizio  ora di inizio della fascia
      * @param fine  ora di fine della fascia
      * @return true se la prenotazione e la fascia si sovrappongono
      */
     public boolean siSovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Verifica l'uguaglianza logica tra questa prenotazione e un altro oggetto.
+     *
+     * Due istanze di Prenotazione sono considerate uguali se hanno lo stesso
+     * codice identificativo univoco generato dal sistema.
+     *
+     * @param obj Oggetto da confrontare con la prenotazione corrente.
+     * @return true se l'oggetto è una Prenotazione con lo stesso codice, false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Calcola il codice hash della prenotazione in modo coerente con equals.
+     *
+     * Il valore hash è derivato dal codice identificativo della prenotazione.
+     *
+     * @return Codice hash della prenotazione.
+     */
+    @Override
+    public int hashCode() {
         throw new UnsupportedOperationException();
     }
 }
