@@ -7,7 +7,7 @@ import javafx.stage.Stage;
  * @brief Classe di avvio dell'applicazione JavaFX.
  *
  * Inizializza il livello Model tramite {@link gruppo24.model.Applicazione},
- * carica la finestra principale da FXML e configura lo {@link Stage} primario.
+ * carica la finestra principale da FXML e configura lo Stage primario.
  */
 public class MainApp extends Application {
 
