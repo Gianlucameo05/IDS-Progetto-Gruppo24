@@ -1,7 +1,9 @@
 package gruppo24.model;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
 import gruppo24.exception.*;
 
 /**
@@ -17,17 +19,17 @@ public class GestoreDocenti {
 
     // Attributo d'istanza, final, evitiamo che la reference alla collezione venga
     // modificata
-    private final List<Docente> listaDocenti;
+    private final Map<String, Docente> mappaDocenti;
 
     /**
      * @brief Costruttore predefinito.
      *
-     *        Inizializza la collezione interna dei docenti come lista vuota.
+     *        Inizializza la collezione interna dei docenti come mappa vuota.
      */
     public GestoreDocenti() {
 
-        // Implementiamo un ArrayList temporanea per non avere errori dal compilatore
-        this.listaDocenti = new ArrayList<>();
+        // Implementiamo un LinkedHashMap temporanea per non avere errori dal compilatore
+        this.mappaDocenti = new LinkedHashMap<>();
 
     }
 

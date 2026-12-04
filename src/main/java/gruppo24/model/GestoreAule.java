@@ -1,7 +1,8 @@
 package gruppo24.model;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import gruppo24.exception.*;
 
@@ -9,13 +10,13 @@ import gruppo24.exception.*;
  * @brief Gestisce l'insieme delle aule del dipartimento.
  */
 public class GestoreAule {
-    private final List<Aula> aule;
+    private final Map<String, Aula> mappaAule;
 
     /**
      * @brief Crea un gestore senza aule.
      */
     public GestoreAule(){
-        this.aule = new ArrayList<>();
+        this.mappaAule = new LinkedHashMap<>();
     }
 
     /**
