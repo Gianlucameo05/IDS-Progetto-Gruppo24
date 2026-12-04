@@ -82,4 +82,31 @@ public class Docente {
         this.email = email;
     }
 
+    /**
+     * @brief Verifica l'uguaglianza logica tra questo docente e un altro oggetto.
+     *
+     *        Due istanze di Docente sono considerate uguali se hanno lo stesso
+     *        indirizzo e-mail istituzionale.
+     *
+     * @param obj Oggetto da confrontare con il docente corrente.
+     * @return true se l'oggetto è un Docente con la stessa e-mail istituzionale,
+     *         false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Calcola il codice hash del docente in modo coerente con equals.
+     *
+     *        Il valore hash è derivato dall'indirizzo e-mail istituzionale.
+     *
+     * @return Codice hash del docente.
+     */
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException();
+    }
+
 }

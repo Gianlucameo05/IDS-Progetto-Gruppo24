@@ -2,7 +2,8 @@ package gruppo24.model;
 
 /**
  * @brief Rappresenta un'aula universitaria prenotabile.
- * Il codice identifica l'aula in modo univoco e non può essere modificato dopo l'inserimento.
+ *        Il codice identifica l'aula in modo univoco e non può essere
+ *        modificato dopo l'inserimento.
  */
 public class Aula {
     private final String codice;
@@ -10,15 +11,15 @@ public class Aula {
     private String edificio;
     private int piano;
     private int capienza;
-    
+
     /**
      * @brief Crea una nuova aula.
      * 
-     * @param codice     codice identificativo univoco dell'aula
-     * @param nome       nome dell'aula
-     * @param edificio   edificio in cui si trova l'aula
-     * @param piano      piano dell'edificio
-     * @param capienza   numero di posti, maggiore di 0
+     * @param codice   codice identificativo univoco dell'aula
+     * @param nome     nome dell'aula
+     * @param edificio edificio in cui si trova l'aula
+     * @param piano    piano dell'edificio
+     * @param capienza numero di posti, maggiore di 0
      */
     public Aula(String codice, String nome, String edificio, int piano, int capienza) {
         this.codice = codice;
@@ -60,7 +61,7 @@ public class Aula {
      * 
      * @return il piano dell'aula
      */
-    public int getPiano() { 
+    public int getPiano() {
         return piano;
     }
 
@@ -79,7 +80,7 @@ public class Aula {
      * @param nome il nuovo nome dell'aula
      */
     public void setNome(String nome) {
-        this.nome=nome;
+        this.nome = nome;
     }
 
     /**
@@ -88,7 +89,7 @@ public class Aula {
      * @param edificio il nuovo edificio dell'aula
      */
     public void setEdificio(String edificio) {
-        this.edificio=edificio;
+        this.edificio = edificio;
     }
 
     /**
@@ -97,7 +98,7 @@ public class Aula {
      * @param piano il nuovo piano dell'aula
      */
     public void setPiano(int piano) {
-        this.piano=piano;
+        this.piano = piano;
     }
 
     /**
@@ -106,6 +107,33 @@ public class Aula {
      * @param capienza la nuova capienza, maggiore di 0
      */
     public void setCapienza(int capienza) {
-        this.capienza=capienza;
+        this.capienza = capienza;
+    }
+
+    /**
+     * @brief Verifica l'uguaglianza logica tra questa aula e un altro oggetto.
+     *
+     *        Due istanze di Aula sono considerate uguali se hanno lo stesso
+     *        codice identificativo univoco.
+     *
+     * @param obj Oggetto da confrontare con l'aula corrente.
+     * @return true se l'oggetto è un'Aula con lo stesso codice identificativo,
+     *         false altrimenti.
+     */
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException();
+    }
+
+    /**
+     * @brief Calcola il codice hash dell'aula in modo coerente con equals.
+     *
+     *        Il valore hash è derivato dal codice identificativo dell'aula.
+     *
+     * @return Codice hash dell'aula.
+     */
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException();
     }
 }
