@@ -2,7 +2,8 @@ package gruppo24.model;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 import gruppo24.exception.*;
@@ -20,7 +21,7 @@ import gruppo24.exception.*;
 public class GestorePrenotazioni {
 
     /** Prenotazioni attualmente registrate. */
-    private final List<Prenotazione> prenotazioni;
+    private final Map<Integer, Prenotazione> prenotazioni;
 
     /** Prossimo codice progressivo da assegnare a una prenotazione. */
     private int prossimoCodice;
@@ -32,7 +33,7 @@ public class GestorePrenotazioni {
      * @brief Crea un gestore senza prenotazioni.
      */
     public GestorePrenotazioni() {
-        this.prenotazioni = new ArrayList<>();
+        this.prenotazioni = new LinkedHashMap<>();
         this.prossimoCodice = 1;
         this.prossimaSerie = 1;
     }
@@ -114,7 +115,7 @@ public class GestorePrenotazioni {
     }
 
     /**
-     * @brief Restituisce le prenotazioni di una data aula (UC-PRG-02).
+     * @brief Restituisce le prenotazioni associate a una determinata aula (UC-PRG-02).
      *
      * @param aula  aula per cui filtrare
      * @return      lista non modificabile contenente le prenotazioni dell'aula, ordinate per data e ora (lista vuota se non ce ne sono)
@@ -124,7 +125,7 @@ public class GestorePrenotazioni {
     }
 
     /**
-     * @brief Restituisce le prenotazioni di un dato docente (UC-PRG-02).
+     * @brief Restituisce le prenotazioni associate a un determinato docente (UC-PRG-02).
      *
      * @param docente  docente per cui filtrare
      * @return         lista non modificabile contenente le prenotazioni del docente, ordinate per data e ora (lista vuota se non ce ne sono)

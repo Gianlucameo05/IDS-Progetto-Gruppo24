@@ -4,9 +4,9 @@
 
 `GestorePrenotazioni` ha **un'unica responsabilità**: mantenere l'insieme delle prenotazioni coerente con i vincoli del dominio (nessuna sovrapposizione di aula o di docente, gestione delle serie ricorrenti, cancellazioni). Non si occupa di anagrafiche, persistenza o interfaccia grafica, che competono rispettivamente a `GestoreAule`/`GestoreDocenti`, `Archivio` e all'interfaccia grafica, che verrà realizzata nella fase di implementazione.
 
-`Prenotazione` è una classe di dominio che contiene i dati di una prenotazione e semplici controlli su di essi (`isFutura`, `siSovrappone`). La coerenza dell'orario è controllata da `GestorePrenotazioni` (attraverso il metodo `validaOrario`), che lancia un'eccezione del tipo `IllegalArgumentException`.
+`Prenotazione` è una classe di dominio che contiene i dati di una prenotazione e semplici controlli su di essi (`isFutura`, `siSovrappone`). La coerenza dell'orario è controllata da `GestorePrenotazioni` attraverso il metodo `validaOrario`, che verifica che l'ora di fine sia successiva all'ora di inizio e lancia `IllegalArgumentException` in caso contrario.
 
-`TipoAttivita` è un enum: i valori ammessi sono verificati in compilazione e non a runtime, come accadrebbe con una String.
+`TipoAttivita` è un enum: consente di utilizzare esclusivamente i valori definiti, evitando errori dovuti all'inserimento di stringhe non valide.
 
 La regola di sovrapposizione è implementata in un unico punto, il metodo privato `trovaConflitto`, riusato dall'inserimento singolo e dall'inserimento ricorrente. Si evitano così duplicazioni e un'eventuale modifica alla regola si fa in un solo posto.
 
@@ -40,8 +40,10 @@ La collezione delle prenotazioni è privata e i metodi di lettura restituiscono 
 
     Il chiamante può catturare `SovrapposizioneException` e distinguere così le sovrapposizioni dagli altri errori.
 
-- **Cancellazione delle occorrenze future di una serie ricorrente**: il metodo `cancellaFutureDellaSerie` riceve come parametro una data di riferimento e cancella le occorrenze della serie con data successiva a quella di riferimento (esclusa) e restituisce il numero di prenotazioni cancellate. 
+- **Cancellazione delle occorrenze future di una serie ricorrente**: il metodo `cancellaFutureDellaSerie` di `GestorePrenotazioni` riceve come parametro una data di riferimento e cancella le occorrenze della serie con data successiva a quella di riferimento (esclusa) e restituisce il numero di prenotazioni cancellate. 
     
     In questo modo, il comportamento del metodo non dipende dalla data di sistema e può essere verificato attraverso test con date prestabilite.
+
+    `Applicazione` coordina l'operazione e richiede il salvataggio dei dati aggiornati all'Archivio.
 
 - **Identificazione di una serie di prenotazioni ricorrente**: l'attributo `idSerie` è una stringa (`String`) generata dal gestore in maniera univoca. Tutte le prenotazioni appartenenti alla stessa serie ricorrente condividono il medesimo identificativo, consentendo di riconoscerle e gestirle come un unico insieme.
