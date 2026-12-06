@@ -85,14 +85,14 @@
             <children>
                 <TableView fx:id="tabellaPrenotazioni" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="modern-table" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colCodice" maxWidth="95.0" minWidth="60.0" prefWidth="72.0" styleClass="col-muted" text="Codice" />
+                        <TableColumn fx:id="colCodice" maxWidth="115.0" minWidth="85.0" prefWidth="90.0" styleClass="col-muted" text="Codice" />
                         <TableColumn fx:id="colData" minWidth="90.0" prefWidth="105.0" text="Data" />
                         <TableColumn fx:id="colOrario" minWidth="100.0" prefWidth="118.0" styleClass="col-bold" text="Orario" />
                         <TableColumn fx:id="colDenominazione" minWidth="160.0" prefWidth="220.0" text="Attività" />
                         <TableColumn fx:id="colTipo" minWidth="90.0" prefWidth="105.0" text="Tipo" />
                         <TableColumn fx:id="colAula" minWidth="110.0" prefWidth="145.0" text="Aula" />
                         <TableColumn fx:id="colDocente" minWidth="110.0" prefWidth="135.0" text="Docente" />
-                        <TableColumn fx:id="colSerie" minWidth="140.0" prefWidth="170.0" text="Ricorrenza" />
+                        <TableColumn fx:id="colSerie" minWidth="230.0" prefWidth="250.0" text="Ricorrenza" />
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />

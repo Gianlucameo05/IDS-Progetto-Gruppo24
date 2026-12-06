@@ -1,5 +1,17 @@
 package gruppo24.controller;
 
+import gruppo24.model.Aula;
+import gruppo24.model.Docente;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.shape.SVGPath;
 import gruppo24.model.Prenotazione;
 import gruppo24.model.TipoAttivita;
 import java.time.LocalDate;
@@ -34,6 +46,11 @@ public class ControllerPrenotazioni extends ControllerSezione {
     private boolean ordineCrescente;
 
     // --- Tabella e colonne ---
+    /** Formattatore per la data in tabella (es. "Gio 03/12"). */
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("EEE dd/MM", Locale.ITALIAN);
+
+    /** Formattatore per gli orari di inizio e fine (es. "09:00"). */
+    private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
 
     /** Tabella principale che visualizza le prenotazioni registrate. */
     @FXML

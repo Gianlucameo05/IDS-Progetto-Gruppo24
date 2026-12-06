@@ -1,11 +1,23 @@
 package gruppo24.controller;
 
-import java.net.URL;
 import gruppo24.model.Applicazione;
+import java.net.URL;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Control;
 import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.text.TextAlignment;
 
 /**
  * @brief Classe astratta di base per tutti i controller dell'interfaccia
@@ -27,10 +39,9 @@ public abstract class ControllerGenerico {
 
     /** Classe CSS applicata ai campi di input che contengono valori non validi. */
     protected static final String CLASSE_ERRORE = "campo-errore";
+
+    /** Percorso del foglio di stile CSS applicato alle finestre Alert. */
     private static final String PERCORSO_CSS = "/css/style.css";
-    private static final String CLASSE_ALERT_ERRORE = "alert-error";
-    private static final String CLASSE_ALERT_INFO = "alert-info";
-    private static final String CLASSE_ALERT_CONFERMA = "alert-confirm";
 
     // --- Riferimenti al Model ---
 
@@ -74,7 +85,7 @@ public abstract class ControllerGenerico {
      * @param messaggio Testo descrittivo dell'errore da visualizzare all'operatore.
      */
     protected void mostraErrore(String messaggio) {
-        creaAlert(Alert.AlertType.ERROR, "Errore", messaggio, CLASSE_ALERT_ERRORE).showAndWait();
+        creaAlert(Alert.AlertType.ERROR, "Errore", messaggio).showAndWait();
     }
 
     /**
@@ -82,7 +93,7 @@ public abstract class ControllerGenerico {
      * @param messaggio Testo informativo da visualizzare all'operatore.
      */
     protected void mostraInfo(String messaggio) {
-        creaAlert(Alert.AlertType.INFORMATION, "Informazione", messaggio, CLASSE_ALERT_INFO).showAndWait();
+        creaAlert(Alert.AlertType.INFORMATION, "Informazione", messaggio).showAndWait();
     }
 
     /**
@@ -92,7 +103,7 @@ public abstract class ControllerGenerico {
      * @return {@code true} se l'operatore conferma, {@code false} se annulla.
      */
     protected boolean chiediConferma(String messaggio) {
-        Alert alert = creaAlert(Alert.AlertType.CONFIRMATION, "Conferma operazione", messaggio, CLASSE_ALERT_CONFERMA);
+        Alert alert = creaAlert(Alert.AlertType.CONFIRMATION, "Conferma operazione", messaggio);
         return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
@@ -114,18 +125,157 @@ public abstract class ControllerGenerico {
         throw new UnsupportedOperationException("Da implementare");
     }
 
-    private Alert creaAlert(Alert.AlertType tipo, String titolo, String messaggio, String classeCss) {
+    // =========================================================================
+    // 4. METODI DI SUPPORTO INTERNI
+    // =========================================================================
+
+    // --- Costruzione Alert a Card verticale ---
+
+    /**
+     * @brief Crea una finestra {@link Alert} stilizzata come card verticale.
+     * @param tipo      Tipologia dell'avviso (ERROR, CONFIRMATION, INFORMATION).
+     * @param titolo    Titolo mostrato sotto l'icona e nella barra della finestra.
+     * @param messaggio Testo descrittivo del messaggio.
+     * @return Istanza di {@link Alert} pronta per essere visualizzata.
+     */
+    private Alert creaAlert(Alert.AlertType tipo, String titolo, String messaggio) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titolo);
-        alert.setHeaderText(titolo);
-        alert.setContentText(messaggio);
+        alert.setHeaderText(null);
+        alert.setGraphic(null);
 
         DialogPane pane = alert.getDialogPane();
+        pane.getStyleClass().removeAll("alert", "error", "confirmation", "information");
+        pane.getStyleClass().add("alert-card");
+        pane.setPadding(Insets.EMPTY);
+        pane.setPrefWidth(340);
+        pane.setMinWidth(340);
+        pane.setMaxWidth(340);
+
         URL cssUrl = getClass().getResource(PERCORSO_CSS);
         if (cssUrl != null) {
             pane.getStylesheets().add(cssUrl.toExternalForm());
         }
-        pane.getStyleClass().add(classeCss);
+
+        for (ButtonType bt : pane.getButtonTypes()) {
+            Node btn = pane.lookupButton(bt);
+            if (btn != null) {
+                btn.setVisible(false);
+                btn.setManaged(false);
+            }
+        }
+
+        Node icona = creaIconaAlert(tipo);
+
+        Label lblTitolo = new Label(titolo);
+        lblTitolo.getStyleClass().addAll("alert-card-title", classeTitoloAlert(tipo));
+        VBox.setMargin(lblTitolo, new Insets(16, 0, 0, 0));
+
+        Region spacerSopra = new Region();
+        spacerSopra.setMinHeight(18);
+        VBox.setVgrow(spacerSopra, Priority.ALWAYS);
+
+        Label lblMessaggio = new Label(messaggio);
+        lblMessaggio.getStyleClass().add("alert-card-message");
+        lblMessaggio.setWrapText(true);
+        lblMessaggio.setTextAlignment(TextAlignment.CENTER);
+        lblMessaggio.setAlignment(Pos.CENTER);
+        lblMessaggio.setMaxWidth(276);
+
+        Region spacerSotto = new Region();
+        spacerSotto.setMinHeight(18);
+        VBox.setVgrow(spacerSotto, Priority.ALWAYS);
+
+        Node barraAzioni = creaPulsantiAlert(alert, tipo);
+
+        VBox card = new VBox(0, icona, lblTitolo, spacerSopra, lblMessaggio, spacerSotto, barraAzioni);
+        card.setAlignment(Pos.TOP_CENTER);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setPrefHeight(340);
+        card.setMinHeight(340);
+        card.getStyleClass().add("alert-card-box");
+
+        pane.setContent(card);
         return alert;
+    }
+
+    /**
+     * @brief Restituisce la classe CSS del titolo abbinata al tipo di Alert.
+     */
+    private String classeTitoloAlert(Alert.AlertType tipo) {
+        if (tipo == Alert.AlertType.ERROR) {
+            return "alert-title-error";
+        } else if (tipo == Alert.AlertType.CONFIRMATION) {
+            return "alert-title-confirm";
+        }
+        return "alert-title-info";
+    }
+
+    /**
+     * @brief Crea il badge circolare con icona vettoriale per l'intestazione della
+     *        card.
+     */
+    private Node creaIconaAlert(Alert.AlertType tipo) {
+        SVGPath svg = new SVGPath();
+        svg.getStyleClass().add("alert-card-svg");
+        String classeColore;
+
+        if (tipo == Alert.AlertType.ERROR) {
+            svg.setContent("M0 0 L22 22 M22 0 L0 22");
+            classeColore = "alert-icon-error";
+        } else if (tipo == Alert.AlertType.CONFIRMATION) {
+            svg.setContent("M0 11 L8 19 L24 3");
+            classeColore = "alert-icon-confirm";
+        } else {
+            svg.setContent("M0 0 V1 M0 7 V22");
+            classeColore = "alert-icon-info";
+        }
+
+        StackPane badge = new StackPane(svg);
+        badge.getStyleClass().addAll("alert-card-icon-badge", classeColore);
+        return badge;
+    }
+
+    /**
+     * @brief Crea i pulsanti di conferma/chiusura in fondo alla card.
+     */
+    private Node creaPulsantiAlert(Alert alert, Alert.AlertType tipo) {
+        if (tipo == Alert.AlertType.CONFIRMATION) {
+            Button btnAnnulla = new Button("Annulla");
+            btnAnnulla.getStyleClass().add("alert-card-btn-cancel");
+            btnAnnulla.setMaxWidth(Double.MAX_VALUE);
+            btnAnnulla.setCancelButton(true);
+            btnAnnulla.setOnAction(e -> {
+                alert.setResult(ButtonType.CANCEL);
+                alert.close();
+            });
+
+            Button btnOk = new Button("Conferma");
+            btnOk.getStyleClass().add("alert-card-btn-confirm");
+            btnOk.setMaxWidth(Double.MAX_VALUE);
+            btnOk.setDefaultButton(true);
+            btnOk.setOnAction(e -> {
+                alert.setResult(ButtonType.OK);
+                alert.close();
+            });
+
+            HBox.setHgrow(btnAnnulla, Priority.ALWAYS);
+            HBox.setHgrow(btnOk, Priority.ALWAYS);
+            HBox box = new HBox(10, btnAnnulla, btnOk);
+            box.setMaxWidth(Double.MAX_VALUE);
+            return box;
+        }
+
+        Button btnOk = new Button("OK");
+        btnOk.getStyleClass().add(tipo == Alert.AlertType.ERROR
+                ? "alert-card-btn-error"
+                : "alert-card-btn-info");
+        btnOk.setMaxWidth(Double.MAX_VALUE);
+        btnOk.setDefaultButton(true);
+        btnOk.setOnAction(e -> {
+            alert.setResult(ButtonType.OK);
+            alert.close();
+        });
+        return btnOk;
     }
 }
