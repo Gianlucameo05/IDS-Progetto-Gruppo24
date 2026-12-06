@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox prefHeight="760.0" prefWidth="1040.0" spacing="20.0" styleClass="section-container" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gruppo24.controller.ControllerPrenotazioni">
+    <padding>
+        <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
+    </padding>
+    <children>
+        <!-- ==================== INTESTAZIONE SEZIONE ==================== -->
+        <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="section-header">
+            <children>
+                <VBox spacing="4.0">
+                    <children>
+                        <Label styleClass="page-title" text="Prenotazioni" />
+                        <Label styleClass="page-subtitle" text="Gestione e monitoraggio delle prenotazioni delle aule" />
+                    </children>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <HBox alignment="CENTER_RIGHT" spacing="12.0">
+                    <children>
+                        <Button graphicTextGap="8.0" mnemonicParsing="false" onAction="#apriNuovaPrenotazione" styleClass="btn-primary" text="Nuova Prenotazione">
+                            <graphic>
+                                <SVGPath content="M6 1 V11 M1 6 H11" styleClass="icon-white" />
+                            </graphic>
+                        </Button>
+                        <Button graphicTextGap="8.0" mnemonicParsing="false" onAction="#apriAuleDisponibili" styleClass="btn-secondary-blue" text="Aule Disponibili">
+                            <graphic>
+                                <SVGPath content="M1 1 H5 V5 H1 Z M7 1 H11 V5 H7 Z M1 7 H5 V11 H1 Z M7 7 H11 V11 H7 Z" styleClass="icon-blue" />
+                            </graphic>
+                        </Button>
+                    </children>
+                </HBox>
+            </children>
+        </HBox>
+
+        <!-- ==================== CARD FILTRI E ORDINAMENTO ==================== -->
+        <HBox alignment="CENTER_LEFT" spacing="14.0" styleClass="card-panel">
+            <padding>
+                <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
+            </padding>
+            <children>
+                <Label styleClass="filter-label" text="Codice Aula" />
+                <TextField fx:id="txtFiltroAula" prefWidth="190.0" promptText="Es. Aula P1" styleClass="input-field" />
+
+                <Label styleClass="filter-label" text="Email Docente">
+                    <HBox.margin>
+                        <Insets left="6.0" />
+                    </HBox.margin>
+                </Label>
+                <TextField fx:id="txtFiltroDocente" prefWidth="210.0" promptText="Es. m.rossi@unisa.it" styleClass="input-field" />
+
+                <Button mnemonicParsing="false" onAction="#applicaFiltri" styleClass="btn-filter" text="Filtra" />
+                <Button mnemonicParsing="false" onAction="#ripristinaFiltri" styleClass="btn-ghost" text="Ripristina" />
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                    <children>
+                        <ToggleButton fx:id="tglOrdinaData" alignment="CENTER_LEFT" mnemonicParsing="false" onAction="#invertiOrdine" styleClass="toggle-switch" text="">
+                            <graphic>
+                                <Region maxHeight="18.0" maxWidth="18.0" minHeight="18.0" minWidth="18.0" prefHeight="18.0" prefWidth="18.0" styleClass="toggle-thumb" />
+                            </graphic>
+                        </ToggleButton>
+                        <Label styleClass="filter-label" text="Ordina per Data" />
+                    </children>
+                </HBox>
+            </children>
+        </HBox>
+
+        <!-- ==================== CARD TABELLA + FOOTER AZIONI ==================== -->
+        <VBox spacing="0.0" styleClass="card-table" VBox.vgrow="ALWAYS">
+            <children>
+                <TableView fx:id="tabellaPrenotazioni" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="modern-table" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colCodice" maxWidth="95.0" minWidth="60.0" prefWidth="72.0" styleClass="col-muted" text="Codice" />
+                        <TableColumn fx:id="colData" minWidth="90.0" prefWidth="105.0" text="Data" />
+                        <TableColumn fx:id="colOrario" minWidth="100.0" prefWidth="118.0" styleClass="col-bold" text="Orario" />
+                        <TableColumn fx:id="colDenominazione" minWidth="160.0" prefWidth="220.0" text="Attività" />
+                        <TableColumn fx:id="colTipo" minWidth="90.0" prefWidth="105.0" text="Tipo" />
+                        <TableColumn fx:id="colAula" minWidth="110.0" prefWidth="145.0" text="Aula" />
+                        <TableColumn fx:id="colDocente" minWidth="110.0" prefWidth="135.0" text="Docente" />
+                        <TableColumn fx:id="colSerie" minWidth="140.0" prefWidth="170.0" text="Ricorrenza" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                    <placeholder>
+                        <Label styleClass="table-placeholder" text="Nessuna prenotazione presente." />
+                    </placeholder>
+                </TableView>
+
+                <Separator styleClass="card-separator" />
+
+                <!-- Footer interno alla card tabella -->
+                <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="table-footer">
+                    <padding>
+                        <Insets bottom="14.0" left="20.0" right="20.0" top="14.0" />
+                    </padding>
+                    <children>
+                        <Label styleClass="table-footer-info" text="Seleziona una prenotazione per gestire le azioni" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnCancellaSingola" mnemonicParsing="false" onAction="#cancellaPrenotazioneSingola" styleClass="btn-danger-outline" text="Cancella Singola" />
+                        <Button fx:id="btnCancellaSerie" mnemonicParsing="false" onAction="#cancellaFutureDellaSerie" styleClass="btn-danger-outline" text="Cancella Future Serie" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</VBox>

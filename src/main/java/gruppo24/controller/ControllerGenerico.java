@@ -1,7 +1,11 @@
 package gruppo24.controller;
 
+import java.net.URL;
 import gruppo24.model.Applicazione;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Control;
+import javafx.scene.control.DialogPane;
 
 /**
  * @brief Classe astratta di base per tutti i controller dell'interfaccia
@@ -23,6 +27,10 @@ public abstract class ControllerGenerico {
 
     /** Classe CSS applicata ai campi di input che contengono valori non validi. */
     protected static final String CLASSE_ERRORE = "campo-errore";
+    private static final String PERCORSO_CSS = "/css/style.css";
+    private static final String CLASSE_ALERT_ERRORE = "alert-error";
+    private static final String CLASSE_ALERT_INFO = "alert-info";
+    private static final String CLASSE_ALERT_CONFERMA = "alert-confirm";
 
     // --- Riferimenti al Model ---
 
@@ -66,7 +74,7 @@ public abstract class ControllerGenerico {
      * @param messaggio Testo descrittivo dell'errore da visualizzare all'operatore.
      */
     protected void mostraErrore(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        creaAlert(Alert.AlertType.ERROR, "Errore", messaggio, CLASSE_ALERT_ERRORE).showAndWait();
     }
 
     /**
@@ -74,7 +82,7 @@ public abstract class ControllerGenerico {
      * @param messaggio Testo informativo da visualizzare all'operatore.
      */
     protected void mostraInfo(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        creaAlert(Alert.AlertType.INFORMATION, "Informazione", messaggio, CLASSE_ALERT_INFO).showAndWait();
     }
 
     /**
@@ -84,7 +92,8 @@ public abstract class ControllerGenerico {
      * @return {@code true} se l'operatore conferma, {@code false} se annulla.
      */
     protected boolean chiediConferma(String messaggio) {
-        throw new UnsupportedOperationException("Da implementare");
+        Alert alert = creaAlert(Alert.AlertType.CONFIRMATION, "Conferma operazione", messaggio, CLASSE_ALERT_CONFERMA);
+        return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
     // --- Validazione grafica dei campi (CSS) ---
@@ -103,5 +112,20 @@ public abstract class ControllerGenerico {
      */
     protected void pulisciErrori(Control... campi) {
         throw new UnsupportedOperationException("Da implementare");
+    }
+
+    private Alert creaAlert(Alert.AlertType tipo, String titolo, String messaggio, String classeCss) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titolo);
+        alert.setHeaderText(titolo);
+        alert.setContentText(messaggio);
+
+        DialogPane pane = alert.getDialogPane();
+        URL cssUrl = getClass().getResource(PERCORSO_CSS);
+        if (cssUrl != null) {
+            pane.getStylesheets().add(cssUrl.toExternalForm());
+        }
+        pane.getStyleClass().add(classeCss);
+        return alert;
     }
 }
