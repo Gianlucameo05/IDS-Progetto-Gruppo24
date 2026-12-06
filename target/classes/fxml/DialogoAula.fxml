@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxWidth="480.0" minWidth="440.0" prefWidth="460.0" spacing="0.0" styleClass="dialog-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gruppo24.controller.ControllerDialogoAula">
+    <children>
+        <!-- ==================== INTESTAZIONE DIALOGO ==================== -->
+        <VBox spacing="4.0" styleClass="dialog-header">
+            <padding>
+                <Insets bottom="16.0" left="24.0" right="24.0" top="22.0" />
+            </padding>
+            <children>
+                <Label fx:id="lblTitolo" styleClass="dialog-title" text="Nuova Aula" />
+                <Label styleClass="dialog-subtitle" text="Inserisci o aggiorna i dati identificativi e strutturali dell'aula" />
+            </children>
+        </VBox>
+
+        <Separator styleClass="card-separator" />
+
+        <!-- ==================== CORPO DEL MODULO ==================== -->
+        <VBox spacing="16.0" styleClass="dialog-body">
+            <padding>
+                <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+            </padding>
+            <children>
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="form-label" text="Codice Aula *" />
+                        <TextField fx:id="txtCodice" promptText="Es. P1, A01, LAB-E" styleClass="input-field" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="form-label" text="Nome Aula *" />
+                        <TextField fx:id="txtNome" promptText="Es. Aula P1, Aula Seminari" styleClass="input-field" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="form-label" text="Edificio *" />
+                        <TextField fx:id="txtEdificio" promptText="Es. Edificio E, Edificio F" styleClass="input-field" />
+                    </children>
+                </VBox>
+
+                <GridPane hgap="16.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints vgrow="SOMETIMES" />
+                    </rowConstraints>
+                    <children>
+                        <VBox spacing="6.0" GridPane.columnIndex="0">
+                            <children>
+                                <Label styleClass="form-label" text="Piano *" />
+                                <TextField fx:id="txtPiano" promptText="Es. 0, 1, 2" styleClass="input-field" />
+                            </children>
+                        </VBox>
+                        <VBox spacing="6.0" GridPane.columnIndex="1">
+                            <children>
+                                <Label styleClass="form-label" text="Capienza (posti) *" />
+                                <TextField fx:id="txtCapienza" promptText="Es. 120" styleClass="input-field" />
+                            </children>
+                        </VBox>
+                    </children>
+                </GridPane>
+            </children>
+        </VBox>
+
+        <Separator styleClass="card-separator" />
+
+        <!-- ==================== FOOTER PULSANTI ==================== -->
+        <HBox alignment="CENTER_RIGHT" spacing="12.0" styleClass="dialog-footer">
+            <padding>
+                <Insets bottom="16.0" left="24.0" right="24.0" top="16.0" />
+            </padding>
+            <children>
+                <Label styleClass="form-hint" text="* Campi obbligatori" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button cancelButton="true" mnemonicParsing="false" onAction="#annulla" styleClass="btn-ghost" text="Annulla" />
+                <Button defaultButton="true" mnemonicParsing="false" onAction="#conferma" styleClass="btn-primary" text="Conferma" />
+            </children>
+        </HBox>
+    </children>
+</VBox>

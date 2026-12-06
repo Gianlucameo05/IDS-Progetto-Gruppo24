@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane fx:id="rootPane" minHeight="640.0" minWidth="1024.0" prefHeight="760.0" prefWidth="1280.0" styleClass="root-pane" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gruppo24.controller.ControllerFinestraPrincipale">
+    <left>
+        <VBox maxWidth="240.0" minWidth="240.0" prefWidth="240.0" styleClass="sidebar" BorderPane.alignment="CENTER">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="sidebar-header">
+                    <children>
+                       <ImageView fitHeight="108.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../images/logo_unisa.png" />
+                            </image>
+                        </ImageView>
+                        <VBox alignment="CENTER_LEFT" spacing="2.0">
+                            <children>
+                                <Label styleClass="sidebar-title" text="Segreteria&#10;Aule" />
+                                <Label styleClass="sidebar-subtitle" text="DIEM - Università" />
+                            </children>
+                        </VBox>
+                    </children>
+                    <padding>
+                        <Insets bottom="22.0" left="20.0" right="18.0" top="26.0" />
+                    </padding>
+                </HBox>
+                <Separator styleClass="sidebar-separator" />
+                <VBox spacing="8.0" styleClass="sidebar-nav">
+                    <children>
+                        <Button fx:id="btnPrenotazioni" alignment="CENTER_LEFT" graphicTextGap="12.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#vaiAPrenotazioni" text="Prenotazioni">
+                            <styleClass>
+                                <String fx:value="nav-button" />
+                                <String fx:value="nav-button-active" />
+                            </styleClass>
+                            <graphic>
+                                <SVGPath content="M3 4 H13 A1 1 0 0 1 14 5 V13 A1 1 0 0 1 13 14 H3 A1 1 0 0 1 2 13 V5 A1 1 0 0 1 3 4 Z M2 7 H14 M5 2 V5 M11 2 V5" styleClass="nav-icon" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnAule" alignment="CENTER_LEFT" graphicTextGap="12.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#vaiAdAule" styleClass="nav-button" text="Aule">
+                            <graphic>
+                                <SVGPath content="M4 14 V3 A1 1 0 0 1 5 2 H11 A1 1 0 0 1 12 3 V14 M2 14 H14 M9.5 8.5 H10.5" styleClass="nav-icon" />
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnDocenti" alignment="CENTER_LEFT" graphicTextGap="12.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#vaiADocenti" styleClass="nav-button" text="Docenti">
+                            <graphic>
+                                <SVGPath content="M6 8 A2.5 2.5 0 1 0 6 3 A2.5 2.5 0 1 0 6 8 Z M1.5 14 C1.5 11.5 3.5 10 6 10 C8.5 10 10.5 11.5 10.5 14 M11.5 7.5 A2 2 0 1 0 11.5 3.5 M11.5 10 C13.2 10.2 14.5 11.5 14.5 13.5" styleClass="nav-icon" />
+                            </graphic>
+                        </Button>
+                    </children>
+                    <padding>
+                        <Insets bottom="16.0" left="14.0" right="14.0" top="20.0" />
+                    </padding>
+                </VBox>
+                <Region VBox.vgrow="ALWAYS" />
+                <Separator styleClass="sidebar-separator" />
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="sidebar-footer">
+                    <children>
+                        <SVGPath content="M9 1 A8 8 0 1 0 9 17 A8 8 0 1 0 9 1 Z M9 9.5 A2.5 2.5 0 1 0 9 4.5 A2.5 2.5 0 1 0 9 9.5 Z M4.5 14.5 C5.5 12.2 7.1 11.5 9 11.5 C10.9 11.5 12.5 12.2 13.5 14.5" styleClass="footer-icon" />
+                        <Label styleClass="sidebar-footer-label" text="Operatore: Segreteria" />
+                    </children>
+                    <padding>
+                        <Insets bottom="18.0" left="20.0" right="16.0" top="18.0" />
+                    </padding>
+                </HBox>
+            </children>
+        </VBox>
+    </left>
+    <center>
+        <StackPane styleClass="content-area" BorderPane.alignment="CENTER" />
+    </center>
+</BorderPane>

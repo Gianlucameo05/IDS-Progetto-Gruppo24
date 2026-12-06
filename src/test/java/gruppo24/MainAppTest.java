@@ -1,13 +1,13 @@
 package gruppo24;
 
-import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.assertTrue;
 
+import org.junit.Test;
 
 /**
  * Unit test for simple App.
  */
-public class AppTest 
+public class MainAppTest 
 {
     /**
      * Rigorous Test :-)

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox maxWidth="480.0" minWidth="440.0" prefWidth="460.0" spacing="0.0" styleClass="dialog-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gruppo24.controller.ControllerDialogoDocente">
+    <children>
+        <!-- ==================== INTESTAZIONE DIALOGO ==================== -->
+        <VBox spacing="4.0" styleClass="dialog-header">
+            <padding>
+                <Insets bottom="16.0" left="24.0" right="24.0" top="22.0" />
+            </padding>
+            <children>
+                <Label fx:id="lblTitolo" styleClass="dialog-title" text="Nuovo Docente" />
+                <Label styleClass="dialog-subtitle" text="Inserisci o aggiorna i dati anagrafici e l'e-mail istituzionale del docente" />
+            </children>
+        </VBox>
+
+        <Separator styleClass="card-separator" />
+
+        <!-- ==================== CORPO DEL MODULO ==================== -->
+        <VBox spacing="16.0" styleClass="dialog-body">
+            <padding>
+                <Insets bottom="22.0" left="24.0" right="24.0" top="20.0" />
+            </padding>
+            <children>
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="form-label" text="Nome *" />
+                        <TextField fx:id="txtNome" promptText="Es. Mario" styleClass="input-field" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="form-label" text="Cognome *" />
+                        <TextField fx:id="txtCognome" promptText="Es. Rossi" styleClass="input-field" />
+                    </children>
+                </VBox>
+
+                <VBox spacing="6.0">
+                    <children>
+                        <Label styleClass="form-label" text="E-mail Istituzionale *" />
+                        <TextField fx:id="txtEmail" promptText="Es. m.rossi@unisa.it" styleClass="input-field" />
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+
+        <Separator styleClass="card-separator" />
+
+        <!-- ==================== FOOTER PULSANTI ==================== -->
+        <HBox alignment="CENTER_RIGHT" spacing="12.0" styleClass="dialog-footer">
+            <padding>
+                <Insets bottom="16.0" left="24.0" right="24.0" top="16.0" />
+            </padding>
+            <children>
+                <Label styleClass="form-hint" text="* Campi obbligatori" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button cancelButton="true" mnemonicParsing="false" onAction="#annulla" styleClass="btn-ghost" text="Annulla" />
+                <Button defaultButton="true" mnemonicParsing="false" onAction="#conferma" styleClass="btn-primary" text="Conferma" />
+            </children>
+        </HBox>
+    </children>
+</VBox>
