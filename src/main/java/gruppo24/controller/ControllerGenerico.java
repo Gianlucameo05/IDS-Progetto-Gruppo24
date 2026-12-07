@@ -75,7 +75,9 @@ public abstract class ControllerGenerico {
      *                     dall'app.
      */
     public void setApplicazione(Applicazione applicazione) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.applicazione = applicazione;
+        
+        inizializzaDati();
     }
 
     // --- Finestre di notifica e conferma (Alert) ---
@@ -114,7 +116,8 @@ public abstract class ControllerGenerico {
      * @param campo Controllo JavaFX a cui applicare lo stile di errore.
      */
     protected void segnaErrore(Control campo) {
-        throw new UnsupportedOperationException("Da implementare");
+        if(campo != null && !campo.getStyleClass().contains(CLASSE_ERRORE))
+            campo.getStyleClass().add(CLASSE_ERRORE);
     }
 
     /**
@@ -122,7 +125,10 @@ public abstract class ControllerGenerico {
      * @param campi Elenco variabile di controlli JavaFX da ripristinare.
      */
     protected void pulisciErrori(Control... campi) {
-        throw new UnsupportedOperationException("Da implementare");
+        for (Control c : campi){
+            if(c != null)
+                c.getStyleClass().removeAll(CLASSE_ERRORE);
+        }
     }
 
     // =========================================================================
