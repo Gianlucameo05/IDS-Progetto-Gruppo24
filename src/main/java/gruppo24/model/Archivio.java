@@ -18,6 +18,16 @@ public class Archivio {
     }
     
     /**
+     * @brief Crea un archivio che usa il file indicato.
+     * Serve ai test per lavorare su un file di prova senza toccare il vero archivio.txt.
+     * 
+     * @param archivio  il file da usare come archivio
+     */
+    public Archivio(File archivio) {
+        this.archivio =archivio;
+    }
+
+    /**
      * @brief Salva su file tutti i dati dell'applicazione.
      * 
      * @param aule  la lista delle aule da salvare
