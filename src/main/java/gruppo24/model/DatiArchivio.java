@@ -1,6 +1,7 @@
 package gruppo24.model;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * @brief Contiene i dati letti dal file dell'archivio: aule, docenti e prenotazioni.
@@ -18,9 +19,29 @@ public class DatiArchivio {
      * @param prenotazioni  la lista delle prenotazioni
      */
     public DatiArchivio(List<Aula> aule, List<Docente> docenti, List<Prenotazione> prenotazioni) {
-        this.aule = aule;
-        this.docenti = docenti;
-        this.prenotazioni = prenotazioni;
+        /* Se una lista è nulla, uso una lista vuota al suo posto, così chi usa DatiArchivio può sempre usare le liste
+        senza controllare il null (evita NullPointerException). */
+
+        if(aule == null) {
+            this.aule = new ArrayList<>();   //nessuna aula: lista vuota
+        }
+        else {
+            this.aule = aule;
+        }
+
+        if(docenti == null) {
+            this.docenti = new ArrayList<>();   //nessun docente: lista vuota  
+        }
+        else {
+            this.docenti = docenti;
+        }
+
+        if(prenotazioni == null) {
+            this.prenotazioni = new ArrayList<>();   //nessuna prenotazione: lista vuota
+        }
+        else {
+            this.prenotazioni = prenotazioni;
+        }
     }
 
     /**
