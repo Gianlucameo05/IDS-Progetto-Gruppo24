@@ -1,13 +1,20 @@
 package gruppo24.controller;
 
+import java.io.IOException;
 import java.util.function.Consumer;
+import java.net.URL;
+
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 
 /**
  * @brief Classe astratta per i controller delle sezioni principali con tabella.
  *
  *        Definisce il contratto di aggiornamento della tabella e centralizza
- *        l'apertura
- *        delle finestre di dialogo modali con iniezione automatica del Model.
+ *        l'apertura delle finestre di dialogo modali con iniezione automatica del Model.
  */
 public abstract class ControllerSezione extends ControllerGenerico {
 
@@ -41,10 +48,43 @@ public abstract class ControllerSezione extends ControllerGenerico {
      * @return {@code true} se l'operatore ha confermato l'operazione nel dialogo,
      *         {@code false} altrimenti.
      */
-    protected <T extends ControllerFinestraDialogo> boolean apriDialogo(
-            PercorsoFXML vista,
-            String titolo,
-            Consumer<T> configuratore) {
-        throw new UnsupportedOperationException("Da implementare");
+    protected <T extends ControllerFinestraDialogo> boolean apriDialogo(PercorsoFXML vista, String titolo, Consumer<T> configuratore) {
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(vista.getPercorso()));
+            Parent root = loader.load();
+
+            T controller = loader.getController();
+            controller.setApplicazione(this.applicazione);
+
+            if (configuratore != null)
+                configuratore.accept(controller);
+
+            Stage stage = new Stage();
+
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setTitle(titolo);
+            stage.setResizable(false);
+
+            Scene scena = new Scene(root);
+
+            URL cssUrl = getClass().getResource("/css/style.css");
+
+            if (cssUrl != null)
+                scena.getStylesheets().add(cssUrl.toExternalForm());
+
+            stage.setScene(scena);
+
+            stage.showAndWait();
+
+            if (controller.isConfermato())
+                aggiornaTabella();
+
+            return controller.isConfermato();
+
+        } catch (IOException e) {
+            mostraErrore("Impossibile aprire la finestra richiesta.");
+            return false;
+        }
     }
 }
