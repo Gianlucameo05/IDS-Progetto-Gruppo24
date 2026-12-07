@@ -19,7 +19,7 @@ public class DatiArchivio {
      * @param prenotazioni  la lista delle prenotazioni
      */
     public DatiArchivio(List<Aula> aule, List<Docente> docenti, List<Prenotazione> prenotazioni) {
-        /* Se una lista è nulla, uso una lista vuota al suo posto, così chi usa DatiArchivio può sempre usare le liste
+        /* Se una lista è null, al suo posto viene usata una lista vuota, così chi usa DatiArchivio può sempre usare le liste
         senza controllare il null (evita NullPointerException). */
 
         if(aule == null) {
