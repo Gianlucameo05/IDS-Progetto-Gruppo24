@@ -5,10 +5,13 @@ import java.io.BufferedWriter;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.format.DateTimeParseException;
 
 import gruppo24.exception.*;
 import java.io.IOException;
@@ -214,12 +217,50 @@ public class Archivio {
                        Serve alle prenotazioni, che tramite l'email ritrovano il docente corrispondente. 
                        Dall'email vengono tolti gli spazi e viene messa in minuscolo. */
                     mappaDocenti.put(campi[2].trim().toLowerCase(), docente);
+               
+                } else if (sezione.equals("PRENOTAZIONI")) {
+                    // Formato: codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; oraFine; idSerie
+                    if(campi.length != 9) {
+                        throw new ErroreArchivioException();
+                    }
+
+                    /* Si cercano nelle mappe gli oggetti Aula e Docente letti prima. 
+                       Codice ed email essendo univoci vengono usati per la ricerca 
+                       e vengono ripuliti allo stesso modo usato per inserirli (trim e maiuscolo/minuscolo), altrimenti la ricerca potrebbe fallire. */
+                    Aula aula = mappaAule.get(campi[1].trim().toUpperCase());
+                    Docente docente = mappaDocenti.get(campi[2].trim().toLowerCase());
+
+                    // Se l'aula o il docente non sono presenti nel file, la prenotazione non è valida
+                    if(aula == null || docente == null) {
+                        throw new ErroreArchivioException();
+                    }
+
+                    // I campi di testo vengono convertiti nei tipi richiesti dal costruttore di Prenotazione
+                    int codice = Integer.parseInt(campi[0]);
+                    TipoAttivita tipo = TipoAttivita.valueOf(campi[3]);
+                    LocalDate data = LocalDate.parse(campi[5]);
+                    LocalTime oraInizio = LocalTime.parse(campi[6]);
+                    LocalTime oraFine = LocalTime.parse(campi[7]);
+
+                    // Un idSerie vuoto indica una prenotazione singola
+                    String idSerie = null;
+                    if(!campi[8].isEmpty()) {
+                        idSerie = campi[8];
+                    }
+
+                    Prenotazione prenotazione = new Prenotazione(codice, data, oraInizio, oraFine, docente, tipo, campi[4], aula, idSerie);
+                    prenotazioni.add(prenotazione);
+                } else {
+                    // Riga che non appartiene a nessuna sezione: file non valido
+                    throw new ErroreArchivioException();
                 }
             }
 
-        } catch (IOException | IllegalArgumentException e) {
+        } catch (IOException | IllegalArgumentException | DateTimeParseException e) {
             /* IOException: il file non si riesce a leggere.
-               IllegalArgumentException: un numero scritto male nel file (parseInt fallisce) */
+               IllegalArgumentException: un numero scritto male nel file (parseInt fallisce) o tipo di attività inesistente.
+               DateTimeParseException: data o ora scritte male. 
+               In tutti i casi il file è considerato corrotto (RNF-04). */
             throw new ErroreArchivioException();
         }
 
