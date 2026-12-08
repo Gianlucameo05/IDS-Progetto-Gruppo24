@@ -64,4 +64,5 @@ public abstract class ControllerFinestraDialogo extends ControllerGenerico {
         if (stage != null) {
             stage.close();
         }
+    }
 }
