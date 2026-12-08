@@ -12,6 +12,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
  * @brief Controller della finestra di dialogo per la ricerca delle aule
@@ -120,7 +121,12 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *        risultati.
      */
     private void configuraTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+                // collego ogni colonna al getter di Aula
+        colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
+        colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+        colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
+        colPiano.setCellValueFactory(new PropertyValueFactory<>("piano"));
+        colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
     }
 
     /**
