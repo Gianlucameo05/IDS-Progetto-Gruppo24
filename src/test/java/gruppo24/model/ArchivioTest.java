@@ -189,4 +189,40 @@ public class ArchivioTest {
 
         assertThrows(ErroreArchivioException.class, () -> archivio.carica());
     }
+
+    /**
+     * @brief Se il file non si può scrivere (cartella inesistente),
+     *        salva() lancia ErroreArchivioException (RF-PER-01).
+     */
+    @Test
+    public void testSalvaPercorsoNonValido() {
+        // Archivio che punta a un file dentro una cartella che non esiste
+        Archivio archivioNonValido = new Archivio(new File("target/cartella_inesistente/archivio.txt"));
+
+        // Anche con liste vuote, il file non si può creare: salva() deve lanciare ErroreArchivioException
+        assertThrows(ErroreArchivioException.class,
+                () -> archivioNonValido.salva(new ArrayList<>(), new ArrayList<>(), new ArrayList<>()));
+    }
+
+    /**
+     * @brief Se nel file una prenotazione ha una data impossibile,
+     *        carica() lancia ErroreArchivioException (RNF-04).
+     */
+    @Test
+    public void testCaricaDataNonValida() throws IOException {
+        // La data 2026-13-45 non esiste (mese 13, giorno 45)
+        List<String> righe = Arrays.asList(
+                "[AULE]",
+                "codice; nome; edificio; piano; capienza",
+                "A01;Aula Magna;Edificio F;0;200",
+                "[DOCENTI]",
+                "nome; cognome; email",
+                "Mario;Rossi;m.rossi@unisa.it",
+                "[PRENOTAZIONI]",
+                "codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; oraFine; idSerie",
+                "1;A01;m.rossi@unisa.it;LEZIONE;Algoritmi;2026-13-45;09:00;11:00;");
+        Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
+
+        assertThrows(ErroreArchivioException.class, () -> archivio.carica());
+    }
 }
