@@ -20,19 +20,27 @@ public class Aula {
      * @param edificio edificio in cui si trova l'aula
      * @param piano    piano dell'edificio
      * @param capienza numero di posti, maggiore di 0
+     * @throws IllegalArgumentException  se codice, nome o edificio sono vuoti o la capienza non è maggiore di 0
      */
     public Aula(String codice, String nome, String edificio, int piano, int capienza) {
+        
+        // Il codice non ha un setter (non è modificabile), quindi viene controllato qui
+        if(codice == null || codice.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il codice dell'aula non può essere vuoto");
+        }
         this.codice = codice;
-        this.nome = nome;
-        this.edificio = edificio;
-        this.piano = piano;
-        this.capienza = capienza;
+        
+        // Gli altri campi passano dai setter che contengono già i controlli
+        setNome(nome);
+        setEdificio(edificio);
+        setPiano(piano);
+        setCapienza(capienza);
     }
 
     /**
      * @brief Restituisce il codice identificativo dell'aula.
      * 
-     * @return il codice dell'aula
+     * @return  il codice dell'aula
      */
     public String getCodice() {
         return codice;
@@ -41,7 +49,7 @@ public class Aula {
     /**
      * @brief Restituisce il nome dell'aula.
      * 
-     * @return il nome dell'aula
+     * @return  il nome dell'aula
      */
     public String getNome() {
         return nome;
@@ -50,7 +58,7 @@ public class Aula {
     /**
      * @brief Restituisce l'edificio in cui si trova l'aula.
      * 
-     * @return l'edificio dell'aula
+     * @return  l'edificio dell'aula
      */
     public String getEdificio() {
         return edificio;
@@ -59,7 +67,7 @@ public class Aula {
     /**
      * @brief Restituisce il piano dell'aula.
      * 
-     * @return il piano dell'aula
+     * @return  il piano dell'aula
      */
     public int getPiano() {
         return piano;
@@ -68,7 +76,7 @@ public class Aula {
     /**
      * @brief Restituisce la capienza dell'aula.
      * 
-     * @return il numero di posti dell'aula
+     * @return  il numero di posti dell'aula
      */
     public int getCapienza() {
         return capienza;
@@ -77,18 +85,26 @@ public class Aula {
     /**
      * @brief Modifica il nome dell'aula.
      * 
-     * @param nome il nuovo nome dell'aula
+     * @param nome  il nuovo nome dell'aula
+     * @throws IllegalArgumentException  se il nome è vuoto
      */
     public void setNome(String nome) {
+        if(nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("Il nome dell'aula non può essere vuoto");
+        }
         this.nome = nome;
     }
 
     /**
      * @brief Modifica l'edificio dell'aula.
      * 
-     * @param edificio il nuovo edificio dell'aula
+     * @param edificio  il nuovo edificio dell'aula
+     * @throws IllegalArgumentException  se l'edificio è vuoto
      */
     public void setEdificio(String edificio) {
+        if(edificio == null || edificio.trim().isEmpty()) {
+            throw new IllegalArgumentException("L'edificio non può essere vuoto");
+        }
         this.edificio = edificio;
     }
 
@@ -105,8 +121,12 @@ public class Aula {
      * @brief Modifica la capienza dell'aula.
      * 
      * @param capienza la nuova capienza, maggiore di 0
+     * @throws IllegalArgumentException  se la capienza non è maggiore di 0
      */
     public void setCapienza(int capienza) {
+        if(capienza <= 0) {
+            throw new IllegalArgumentException("La capienza deve essere maggiore di 0");
+        }
         this.capienza = capienza;
     }
 
