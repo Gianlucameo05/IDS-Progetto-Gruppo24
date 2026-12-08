@@ -199,9 +199,24 @@ public class Archivio {
                        Dal codice vengono tolti gli spazi e viene messo in maiuscolo, 
                        in modo che "a01" e "A01" vengano considerati la stessa aula. */
                     mappaAule.put(campi[0].trim().toUpperCase(), aula);      
+                
+                } else if (sezione.equals("DOCENTI")) {
+                    // Formato: nome; cognome; email
+                    if(campi.length != 3) {
+                        throw new ErroreArchivioException();
+                    }
+
+                    Docente docente = new Docente(campi[0], campi[1], campi[2]);
+
+                    docenti.add(docente);
+
+                    /* Il docente viene salvato anche nella mappa: chiave = email, valore = oggetto Docente.
+                       Serve alle prenotazioni, che tramite l'email ritrovano il docente corrispondente. 
+                       Dall'email vengono tolti gli spazi e viene messa in minuscolo. */
+                    mappaDocenti.put(campi[2].trim().toLowerCase(), docente);
                 }
-            
             }
+
         } catch (IOException | IllegalArgumentException e) {
             /* IOException: il file non si riesce a leggere.
                IllegalArgumentException: un numero scritto male nel file (parseInt fallisce) */
