@@ -45,7 +45,8 @@ public abstract class ControllerFinestraDialogo extends ControllerGenerico {
      * @param nodo Un qualsiasi nodo grafico appartenente alla finestra da chiudere.
      */
     protected void confermaEChiudi(Node nodo) {
-        throw new UnsupportedOperationException("Da implementare");
+        confermato = true;
+        chiudiFinestra(nodo);
     }
 
     /**
