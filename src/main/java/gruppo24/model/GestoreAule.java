@@ -159,8 +159,8 @@ public class GestoreAule {
      * @brief Cerca le aule con una capienza minima.
      * 
      * @param capienza la capienza minima richiesta
-     * @throws IllegalArgumentException  se la capieza minima è negativa
      * @return la lista delle aule con capienza maggiore o uguale, vuota se non ce ne sono
+     * @throws IllegalArgumentException  se la capienza minima è negativa
      */
     public List<Aula> cercaPerCapienzaMinima(int capienza) {
         
