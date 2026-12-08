@@ -84,7 +84,9 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+                // preparo la tabella e mostro tutte le aule in archivio
+        configuraTabella();
+        tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(applicazione.getTutteAule()));
     }
 
     // =========================================================================
