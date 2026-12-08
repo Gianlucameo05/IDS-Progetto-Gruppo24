@@ -136,16 +136,47 @@ public class GestoreAule {
      * @return la lista delle aule trovate, vuota se non ce ne sono
      */
     public List<Aula> cercaPerNome(String nome) {
-        throw new UnsupportedOperationException();
+
+        // Nessun nome da cercare: si restituiscono tutte le aule
+        if(nome == null || nome.trim().isEmpty()) {
+            return getTutte();
+        }
+        
+        // Il testo cercato e i nomi delle aule vengono confrontati in minuscolo
+        String filtro = nome.trim().toLowerCase();
+
+        List<Aula> risultato = new ArrayList<>();
+        for (Aula a : mappaAule.values()) {
+            // contains: il nome dell'aula contiene il testo cercato (anche solo una parte)
+            if (a.getNome().toLowerCase().contains(filtro)) {
+                risultato.add(a);
+            }
+        }
+        return risultato;
     }
 
     /**
      * @brief Cerca le aule con una capienza minima.
+     * 
      * @param capienza la capienza minima richiesta
+     * @throws IllegalArgumentException  se la capieza minima è negativa
      * @return la lista delle aule con capienza maggiore o uguale, vuota se non ce ne sono
      */
     public List<Aula> cercaPerCapienzaMinima(int capienza) {
-        throw new UnsupportedOperationException();
+        
+        // Una capienza minima negativa non ha senso
+        if(capienza < 0) {
+            throw new IllegalArgumentException("La capienza minima non può essere negativa");
+        }
+
+        // Si tengono solo le aule con almeno quel numero di posti (RF-AUL-05)
+        List<Aula> risultato = new ArrayList<>();
+        for(Aula a : mappaAule.values()) {
+            if(a.getCapienza() >= capienza) {
+                risultato.add(a);
+            }
+        }
+        return risultato;
     }
 
     /**
@@ -154,6 +185,21 @@ public class GestoreAule {
      * @param aule la lista di aule da caricare
      */
     public void carica(List<Aula> aule) {
-        throw new UnsupportedOperationException();
+        
+        // Si riparte da una mappa vuota: le aule caricate sostituiscono quelle presenti
+        mappaAule.clear();
+
+        // Nessuna lista: il gestore resta vuoto
+        if(aule == null) {
+            return;
+        }
+
+        /* Ogni aula (non null) viene messa nella mappa.
+           La chiave si calcola come in inserisci (trim e maiuscolo), così poi cercaPerCodice trova le aule caricate (RF-PER-02) */
+        for (Aula a : aule) {
+            if (a != null) {
+                mappaAule.put(a.getCodice().trim().toUpperCase(), a);
+            }
+        }
     }
 }
