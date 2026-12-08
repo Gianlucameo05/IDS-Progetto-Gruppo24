@@ -5,6 +5,9 @@ import java.time.LocalTime;
 import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 import gruppo24.exception.*;
 
@@ -57,7 +60,24 @@ public class GestorePrenotazioni {
     public Prenotazione inserisciSingola(Aula aula, Docente docente, TipoAttivita tipo,
             String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine)
             throws SovrapposizioneException {
-        throw new UnsupportedOperationException();
+        
+        if(aula == null || docente == null || tipo == null || data == null || denominazione.equals(""))
+            throw new IllegalArgumentException();
+
+        validaOrario(oraInizio, oraFine);
+
+        String conflict = trovaConflitto(aula, docente, data, oraInizio, oraFine);
+
+        if(conflict == "AULA")
+            throw new SovrapposizioneAulaException(data, oraInizio, oraFine);
+        else if (conflict == "DOCENTE")
+            throw new SovrapposizioneDocenteException(data, oraInizio, oraFine);
+
+        Prenotazione p = new Prenotazione(prossimoCodice++, data, oraInizio, oraFine, docente, tipo, denominazione, aula, null);
+
+        prenotazioni.put(null, p);
+
+        return p;
     }
 
     /**
@@ -87,7 +107,52 @@ public class GestorePrenotazioni {
     public List<Prenotazione> inserisciRicorrente(Aula aula, Docente docente, TipoAttivita tipo,
             String denominazione, LocalDate dataPrimaOccorrenza, LocalTime oraInizio,
             LocalTime oraFine, LocalDate dataTermine) throws SovrapposizioneException {
-        throw new UnsupportedOperationException();
+        
+        if(aula == null || docente == null || tipo == null || denominazione.equals("") 
+            || dataPrimaOccorrenza == null || dataTermine == null 
+            || dataTermine.isBefore(dataPrimaOccorrenza)){
+
+            throw new IllegalArgumentException();
+        }
+            
+        validaOrario(oraInizio, oraFine);
+
+        final List<LocalDate> date = new ArrayList<>();
+        for(LocalDate d = dataPrimaOccorrenza; !d.isAfter(dataTermine); d = d.plusWeeks(1)){
+            date.add(d);
+        }
+
+        final List<LocalDate> conflittiAula = new ArrayList<>();
+        final List<LocalDate> conflittiDocente = new ArrayList<>();
+        String conflict = "";
+
+        for(LocalDate d : date){
+            conflict = trovaConflitto(aula, docente, d, oraInizio, oraFine);
+
+            if("AULA".equals(conflict))
+                conflittiAula.add(d);
+
+            else if ("DOCENTE".equals(conflict))
+                conflittiDocente.add(d);
+        }
+
+        if(!conflittiAula.isEmpty())
+            throw new SovrapposizioneAulaException(conflittiAula);
+        
+        else if(!conflittiDocente.isEmpty())
+            throw new SovrapposizioneDocenteException(conflittiDocente);
+
+        String idSerie = "SERIE - " + (prossimaSerie++);
+        Prenotazione p;
+        List<Prenotazione> list = new ArrayList<>();
+
+        for(LocalDate d : date){
+            p = new Prenotazione(prossimoCodice++, d, oraInizio, oraFine, docente, tipo, denominazione, aula, idSerie);
+            prenotazioni.put(p.getCodice(), p);
+            list.add(p);
+        }
+
+        return list;
     }
 
     /**
@@ -101,7 +166,31 @@ public class GestorePrenotazioni {
      * @throws IllegalArgumentException se un parametro è nullo o {@code oraFine} non segue {@code oraInizio}
      */
     public List<Aula> aulePerFascia(List<Aula> tutteLeAule, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException();
+        if(data == null)
+            throw new IllegalArgumentException();
+
+        validaOrario(oraInizio, oraFine);
+
+        List<Aula> list = new ArrayList<>();
+
+        if(tutteLeAule == null)
+            return list;
+
+        for (Aula a : tutteLeAule){
+            boolean occupata = false;
+
+            for(Prenotazione p : prenotazioni.values()){
+                if(p.getAula().equals(a) && p.siSovrappone(data, oraInizio, oraFine)){
+                    occupata = true;
+                    break;
+                }
+            }
+
+            if(!occupata)
+                list.add(a);
+        }
+
+        return list;
     }
 
     /**
@@ -111,7 +200,19 @@ public class GestorePrenotazioni {
      * @return          lista ordinata non modificabile
      */
     public List<Prenotazione> getTutteOrdinate(boolean crescente) {
-        throw new UnsupportedOperationException();
+        List<Prenotazione> list = new ArrayList<>(prenotazioni.values());
+
+        list.sort(
+            Comparator.comparing((Prenotazione p) -> p.getData())
+                .thenComparing(p -> p.getOraInizio())
+                .thenComparing(p -> p.getOraFine())
+                .thenComparing(p -> p.getCodice())
+        );
+    
+        if(!crescente)
+            Collections.reverse(list);
+
+        return list;
     }
 
     /**
@@ -121,7 +222,19 @@ public class GestorePrenotazioni {
      * @return      lista non modificabile contenente le prenotazioni dell'aula, ordinate per data e ora (lista vuota se non ce ne sono)
      */
     public List<Prenotazione> filtraPerAula(Aula aula) {
-        throw new UnsupportedOperationException();
+        if(aula == null)
+            throw new IllegalArgumentException();
+
+        final List<Prenotazione> filteredList = new ArrayList<>();
+
+        List<Prenotazione> list = getTutteOrdinate(true);
+
+        for (Prenotazione p : list){
+            if(p.getAula().equals(aula))
+                filteredList.add(p);
+        }
+
+        return Collections.unmodifiableList(filteredList);
     }
 
     /**
@@ -131,7 +244,19 @@ public class GestorePrenotazioni {
      * @return         lista non modificabile contenente le prenotazioni del docente, ordinate per data e ora (lista vuota se non ce ne sono)
      */
     public List<Prenotazione> filtraPerDocente(Docente docente) {
-        throw new UnsupportedOperationException();
+        if(docente == null)
+            throw new IllegalArgumentException();
+
+        final List<Prenotazione> filteredList = new ArrayList<>();
+
+        List<Prenotazione> list = getTutteOrdinate(true);
+
+        for (Prenotazione p : list){
+            if(p.getDocente().equals(docente))
+                filteredList.add(p);
+        }
+
+        return Collections.unmodifiableList(filteredList);
     }
 
     /**
@@ -141,7 +266,9 @@ public class GestorePrenotazioni {
      * @throws ElementoNonTrovatoException se non esiste una prenotazione con quel codice
      */
     public void cancella(int codice) throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+
+        if(prenotazioni.remove(codice) == null)
+            throw new ElementoNonTrovatoException();
     }
 
     /**
@@ -216,7 +343,20 @@ public class GestorePrenotazioni {
      *         oppure {@code null} se non ci sono conflitti
      */
     private String trovaConflitto(Aula aula, Docente docente, LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException();
+
+        for(Prenotazione p : prenotazioni.values()){
+
+            if(p.siSovrappone(data, oraInizio, oraFine)){
+
+                if(p.getAula().equals(aula))
+                    return "AULA";
+
+                else if(p.getDocente().equals(docente))
+                    return "DOCENTE";
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -227,6 +367,7 @@ public class GestorePrenotazioni {
      * @throws IllegalArgumentException se uno dei due è nullo o {@code oraFine} non segue {@code oraInizio}
      */
     private void validaOrario(LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException();
+        if(oraInizio == null || oraFine == null || !oraFine.isAfter(oraInizio))
+            throw new IllegalArgumentException();
     }
 }
