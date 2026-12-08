@@ -132,7 +132,7 @@ public class Prenotazione {
      * @return true se la prenotazione inizia dopo dataRiferimento.
      */
     public boolean isFutura(LocalDate dataRiferimento) {
-        return !this.data.isBefore(dataRiferimento);
+        return this.data.isAfter(dataRiferimento);
     }
 
     /**
