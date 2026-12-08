@@ -1,6 +1,12 @@
 package gruppo24.controller;
 
 import gruppo24.model.Aula;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
@@ -20,7 +26,8 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
     // =========================================================================
     // 1. COMPONENTI FXML
     // =========================================================================
-
+    //aggiunto formato delle ore inserite  
+    private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
     // --- Campi di ricerca ---
 
     /** Selettore della data in cui verificare la disponibilità delle aule. */
