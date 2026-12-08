@@ -1,10 +1,15 @@
 package gruppo24.model;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import gruppo24.exception.*;
 import java.io.IOException;
 
@@ -122,6 +127,87 @@ public class Archivio {
      * @throws ErroreArchivioException  se il file non è leggibile
      */
     public DatiArchivio carica() throws ErroreArchivioException {
-        throw new UnsupportedOperationException();
+        List<Aula> aule = new ArrayList<>();
+        List<Docente> docenti = new ArrayList<>();
+        List<Prenotazione> prenotazioni = new ArrayList<>();
+
+        // Se il file non esiste (es. primo avvio) non è un errore: si restituiscono liste vuote (RNF-04)
+        if(!archivio.exists()) {
+            return new DatiArchivio(aule, docenti, prenotazioni);
+        }
+
+        /* Mappe temporanee usate per ritrovare l'aula e il docente di ogni prenotazione 
+           a partire dal codice e dall'email scritti nel file */
+        Map<String, Aula> mappaAule = new HashMap<>();
+        Map<String, Docente> mappaDocenti = new HashMap<>();
+
+        // Il file viene aperto in lettura con codifica UTF-8 e chiuso automaticamente alla fine del try
+        try (BufferedReader reader = Files.newBufferedReader(archivio.toPath(), StandardCharsets.UTF_8)) {
+
+            String sezione = "";  // sezione in cui ci si trova: "AULE", "DOCENTI" o "PRENOTAZIONI"
+            String riga;
+
+            // readLine() restituisce la riga successiva del file, oppure null quando il file è finito
+            while ((riga = reader.readLine()) != null) {
+                
+                /* Le righe vuote vengono ignorate. trim() toglie gli spazi all'inizio e alla fine, 
+                   così anche una riga che contiene solo spazi viene considerata vuota */
+                if(riga.trim().isEmpty()) {
+                    continue;
+                }
+
+                /* Se la riga è il titolo di una sezione, si annota in "sezione" quale parte del file inizia.
+                   La riga successiva contiene solo i nomi dei campi, dunque viene letta e scartata. */
+                if(riga.equals("[AULE]")) {
+                    sezione = "AULE";
+                    reader.readLine();
+                    continue;
+                }
+
+                if(riga.equals("[DOCENTI]")) {
+                    sezione = "DOCENTI";
+                    reader.readLine();
+                    continue;
+                }
+
+                if(riga.equals("[PRENOTAZIONI]")) {
+                    sezione = "PRENOTAZIONI";
+                    reader.readLine();
+                    continue;
+                }
+
+                /* La riga viene divisa nei suoi campi a ogni ';'. Il -1 fa tenere anche i campi vuoti 
+                   alla fine della riga (idSerie delle prenotazioni singole) */
+                String[] campi = riga.split(";", -1);
+
+                if(sezione.equals("AULE")) {
+                    // Formato: codice; nome; edificio; piano; capienza
+                    if(campi.length != 5) {
+                        throw new ErroreArchivioException();
+                    }
+                
+                    /* piano e capienza nel file sono testo, dunque parseInt li trasforma in numeri interi, 
+                       come richiesto dal costruttore di Aula */
+                    int piano = Integer.parseInt(campi[3]);
+                    int capienza = Integer.parseInt(campi[4]);
+                    Aula aula = new Aula(campi[0], campi[1], campi[2], piano, capienza);
+
+                    aule.add(aula);
+
+                    /* L'aula viene salvata anche nella mappa: chiave = codice dell'aula, valore = oggetto Aula.
+                       Serve alle prenotazioni che tramite il codice ritrovano l'aula corrispondente. 
+                       Dal codice vengono tolti gli spazi e viene messo in maiuscolo, 
+                       in modo che "a01" e "A01" vengano considerati la stessa aula. */
+                    mappaAule.put(campi[0].trim().toUpperCase(), aula);      
+                }
+            
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            /* IOException: il file non si riesce a leggere.
+               IllegalArgumentException: un numero scritto male nel file (parseInt fallisce) */
+            throw new ErroreArchivioException();
+        }
+
+        return new DatiArchivio(aule, docenti, prenotazioni);
     }
 }
