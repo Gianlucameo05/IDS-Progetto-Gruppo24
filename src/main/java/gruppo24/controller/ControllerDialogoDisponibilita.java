@@ -101,7 +101,23 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @FXML
     private void cercaAuleDisponibili() {
-        throw new UnsupportedOperationException("Da implementare");
+        // se i campi non sono validi mi fermo
+        if (!validaCampi()) {
+            return;
+        }
+        LocalDate data = dpData.getValue();
+        LocalTime inizio = leggiOra(txtOraInizio);
+        LocalTime fine = leggiOra(txtOraFine);
+        try {
+            // chiedo al model le aule libere e le metto in tabella
+            List<Aula> libere = applicazione.auleDisponibili(data, inizio, fine);
+            tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(libere));
+            if (libere.isEmpty()) {
+                mostraInfo("Nessuna aula disponibile nella fascia indicata.");
+            }
+        } catch (IllegalArgumentException e) {
+            mostraErrore(e.getMessage());
+        }
     }
 
     /**
@@ -109,7 +125,8 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @FXML
     private void chiudi() {
-        throw new UnsupportedOperationException("Da implementare");
+        // chiudo senza confermare, qui non si modifica niente
+        chiudiFinestra(tabellaAuleDisponibili);
     }
 
     // =========================================================================
@@ -138,6 +155,43 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *         altrimenti.
      */
     private boolean validaCampi() {
-        throw new UnsupportedOperationException("Da implementare");
+                // tolgo eventuali errori della ricerca precedente
+        pulisciErrori(dpData, txtOraInizio, txtOraFine);
+        StringBuilder errori = new StringBuilder();
+
+        if (dpData.getValue() == null) {
+            segnaErrore(dpData);
+            errori.append("Seleziona una data.\n");
+        }
+        LocalTime inizio = leggiOra(txtOraInizio);
+        if (inizio == null) {
+            segnaErrore(txtOraInizio);
+            errori.append("Ora di inizio non valida (formato HH:MM).\n");
+        }
+        LocalTime fine = leggiOra(txtOraFine);
+        if (fine == null) {
+            segnaErrore(txtOraFine);
+            errori.append("Ora di fine non valida (formato HH:MM).\n");
+        }
+        // la fine deve venire dopo l'inizio
+        if (inizio != null && fine != null && !fine.isAfter(inizio)) {
+            segnaErrore(txtOraFine);
+            errori.append("L'ora di fine deve essere successiva all'ora di inizio.\n");
+        }
+
+        if (errori.length() > 0) {
+            mostraErrore(errori.toString().trim());
+            return false;
+        }
+        return true;
+    }
+        // legge l'ora dal campo, null se non è valida
+    private LocalTime leggiOra(TextField campo) {
+        String testo = campo.getText() == null ? "" : campo.getText().trim();
+        try {
+            return LocalTime.parse(testo, FORMATO_ORA);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 }
