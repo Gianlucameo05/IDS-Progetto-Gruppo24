@@ -51,9 +51,27 @@ public class GestoreAule {
      * @param codice  il codice dell'aula da modificare
      * @param nuoviDati  l'aula con i nuovi dati
      * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
+     * @throws IllegalArgumentException  se codice o nuoviDati sono null
      */
     public void modifica (String codice, Aula nuoviDati) throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+        
+        // Servono sia il codice sia i nuovi dati
+        if(codice == null || nuoviDati == null) {
+            throw new IllegalArgumentException("Codice e nuovi dati non possono essere null");
+        }
+
+        // Si cerca l'aula esistente con il codice normalizzato (trim e maiuscolo)
+        Aula esistente = mappaAule.get(codice.trim().toUpperCase());
+        if(esistente == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        /* Si aggiornano i campi dell'aula già presente, senza sostituirla con un nuovo oggetto (RF-AUL-02).
+           Il codice non viene modificato */
+        esistente.setNome(nuoviDati.getNome());
+        esistente.setEdificio(nuoviDati.getEdificio());
+        esistente.setPiano(nuoviDati.getPiano());
+        esistente.setCapienza(nuoviDati.getCapienza());
     }
 
     /**
@@ -63,7 +81,22 @@ public class GestoreAule {
      * @throws ElementoNonTrovatoException  se non esiste un'aula con quel codice
      */
     public void elimina (String codice) throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+        
+        // Un codice null non corrisponde a nessuna aula
+        if(codice == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        String chiave = codice.trim().toUpperCase();
+
+        // Se non esiste un'aula con quel codice, non c'è niente da eliminare
+        if(!mappaAule.containsKey(chiave)) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        /* L'aula viene rimossa dalla mappa. Il controllo che non abbia prenotazioni
+           lo fa Applicazione prima di chiamare questo metodo (RF-AUL-03) */
+        mappaAule.remove(chiave);
     }
 
     /**
