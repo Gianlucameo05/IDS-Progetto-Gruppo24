@@ -1,6 +1,7 @@
 package gruppo24.controller;
 
 import javafx.scene.Node;
+import javafx.stage.Stage;
 
 /**
  * @brief Classe astratta per i controller delle finestre di dialogo modali.
@@ -34,7 +35,7 @@ public abstract class ControllerFinestraDialogo extends ControllerGenerico {
      *         annullata.
      */
     public boolean isConfermato() {
-        throw new UnsupportedOperationException("Da implementare");
+        return confermato;
     }
 
     // --- Gestione chiusura finestra ---
@@ -53,6 +54,13 @@ public abstract class ControllerFinestraDialogo extends ControllerGenerico {
      * @param nodo Un qualsiasi nodo grafico appartenente alla finestra da chiudere.
      */
     protected void chiudiFinestra(Node nodo) {
-        throw new UnsupportedOperationException("Da implementare");
-    }
+               // se il nodo non è in una finestra non c'è niente da chiudere
+        if (nodo == null || nodo.getScene() == null) {
+            return;
+        }
+        // risalgo dal nodo alla finestra e la chiudo
+        Stage stage = (Stage) nodo.getScene().getWindow();
+        if (stage != null) {
+            stage.close();
+        }
 }
