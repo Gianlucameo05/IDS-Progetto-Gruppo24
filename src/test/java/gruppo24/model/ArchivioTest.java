@@ -1,12 +1,15 @@
 package gruppo24.model;
 
 import static org.junit.jupiter.api.Assertions.*;
-
 import java.io.File;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import gruppo24.exception.ErroreArchivioException;
 
@@ -64,5 +67,83 @@ public class ArchivioTest {
         assertTrue(dati.getAule().isEmpty());
         assertTrue(dati.getDocenti().isEmpty());
         assertTrue(dati.getPrenotazioni().isEmpty());
+    }
+
+    /**
+     * @brief Salva 2 aule, 2 docenti e 2 prenotazioni, le ricarica dal file
+     *        e controlla che siano tornate uguali (RF-PER-01, RF-PER-02).
+     */
+    @Test
+    public void testSalvaECarica() throws ErroreArchivioException {
+        // ===== 1. Preparazione dei dati =====
+        Aula aula1 = new Aula("A01", "Aula Magna", "Edificio F", 0, 200);
+        Aula aula2 = new Aula("B12", "Laboratorio Info", "Edificio F2", 1, 45);
+
+        Docente docente1 = new Docente("Mario", "Rossi", "m.rossi@unisa.it");
+        Docente docente2 = new Docente("Anna", "Bianchi", "a.bianchi@unisa.it");
+
+        // Una prenotazione singola (idSerie null) e una di una serie ricorrente (idSerie "SERIE-1")
+        Prenotazione singola = new Prenotazione(1, LocalDate.of(2026, 12, 10),
+                LocalTime.of(9, 0), LocalTime.of(11, 0),
+                docente1, TipoAttivita.LEZIONE, "Ingegneria del Software", aula1, null);
+        Prenotazione ricorrente = new Prenotazione(2, LocalDate.of(2026, 12, 11),
+                LocalTime.of(14, 0), LocalTime.of(16, 0),
+                docente2, TipoAttivita.ESAME, "Algoritmi", aula2, "SERIE-1");
+
+        List<Aula> aule = new ArrayList<>();
+        aule.add(aula1);
+        aule.add(aula2);
+
+        List<Docente> docenti = new ArrayList<>();
+        docenti.add(docente1);
+        docenti.add(docente2);
+
+        List<Prenotazione> prenotazioni = new ArrayList<>();
+        prenotazioni.add(singola);
+        prenotazioni.add(ricorrente);
+
+        // ===== 2. Salvataggio e ricaricamento =====
+        archivio.salva(aule, docenti, prenotazioni);
+        DatiArchivio dati = archivio.carica();
+
+        // ===== 3. Controlli =====
+        // Il numero di elementi letti è uguale a quello salvato
+        assertEquals(2, dati.getAule().size());
+        assertEquals(2, dati.getDocenti().size());
+        assertEquals(2, dati.getPrenotazioni().size());
+
+        // Tutti i campi della prima aula sono stati riletti correttamente
+        Aula aulaLetta = dati.getAule().get(0);
+        assertEquals("A01", aulaLetta.getCodice());
+        assertEquals("Aula Magna", aulaLetta.getNome());
+        assertEquals("Edificio F", aulaLetta.getEdificio());
+        assertEquals(0, aulaLetta.getPiano());
+        assertEquals(200, aulaLetta.getCapienza());
+
+        // Tutti i campi del primo docente sono stati riletti correttamente
+        Docente docenteLetto = dati.getDocenti().get(0);
+        assertEquals("Mario", docenteLetto.getNome());
+        assertEquals("Rossi", docenteLetto.getCognome());
+        assertEquals("m.rossi@unisa.it", docenteLetto.getEmail());
+
+        // Prenotazione singola: tutti i campi, e idSerie torna null
+        Prenotazione singolaLetta = dati.getPrenotazioni().get(0);
+        assertEquals(1, singolaLetta.getCodice());
+        assertEquals(LocalDate.of(2026, 12, 10), singolaLetta.getData());
+        assertEquals(LocalTime.of(9, 0), singolaLetta.getOraInizio());
+        assertEquals(LocalTime.of(11, 0), singolaLetta.getOraFine());
+        assertEquals(TipoAttivita.LEZIONE, singolaLetta.getTipoAttivita());
+        assertEquals("Ingegneria del Software", singolaLetta.getDenominazione());
+        assertNull(singolaLetta.getIdSerie());
+
+        // Prenotazione ricorrente: l'idSerie viene riletto
+        Prenotazione ricorrenteLetta = dati.getPrenotazioni().get(1);
+        assertEquals("SERIE-1", ricorrenteLetta.getIdSerie());
+
+        // Ogni prenotazione punta agli STESSI oggetti Aula e Docente presenti nelle liste lette
+        assertSame(dati.getAule().get(0), singolaLetta.getAula());
+        assertSame(dati.getDocenti().get(0), singolaLetta.getDocente());
+        assertSame(dati.getAule().get(1), ricorrenteLetta.getAula());
+        assertSame(dati.getDocenti().get(1), ricorrenteLetta.getDocente());
     }
 }
