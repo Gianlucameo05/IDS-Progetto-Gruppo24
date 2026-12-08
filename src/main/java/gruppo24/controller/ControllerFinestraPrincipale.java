@@ -1,8 +1,11 @@
 package gruppo24.controller;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.Parent;
+import java.io.IOException;
 
 /**
  * @brief Controller della finestra principale dell'applicazione (App Shell).
@@ -50,7 +53,7 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+        vaiAPrenotazioni();
     }
 
     // =========================================================================
@@ -64,7 +67,7 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
      */
     @FXML
     private void vaiAPrenotazioni() {
-        throw new UnsupportedOperationException("Da implementare");
+        caricaSezione(PercorsoFXML.SEZIONE_PRENOTAZIONI, btnPrenotazioni);
     }
 
     /**
@@ -72,7 +75,7 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
      */
     @FXML
     private void vaiAdAule() {
-        throw new UnsupportedOperationException("Da implementare");
+        caricaSezione(PercorsoFXML.SEZIONE_AULE, btnAule);
     }
 
     /**
@@ -80,7 +83,7 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
      */
     @FXML
     private void vaiADocenti() {
-        throw new UnsupportedOperationException("Da implementare");
+        caricaSezione(PercorsoFXML.SEZIONE_DOCENTI, btnDocenti);
     }
 
     // =========================================================================
@@ -97,6 +100,26 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
      * @param pulsanteAttivo Pulsante della sidebar da evidenziare come attivo.
      */
     private void caricaSezione(PercorsoFXML vista, Button pulsanteAttivo) {
-        throw new UnsupportedOperationException("Da implementare");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(vista.getPercorso()));
+            Parent nodo = loader.load();
+
+            ControllerSezione controller = loader.getController();
+            controller.setApplicazione(this.applicazione);
+
+            rootPane.setCenter(nodo);
+            btnPrenotazioni.getStyleClass().remove(CLASSE_ATTIVO);
+            btnAule.getStyleClass().remove(CLASSE_ATTIVO);
+            btnDocenti.getStyleClass().remove(CLASSE_ATTIVO);
+
+            pulsanteAttivo.getStyleClass().add(CLASSE_ATTIVO);
+
+        } catch (IOException e) {
+            mostraErrore("Impossibile caricare la sezione selezionata.");
+        }
+        
     }
+
+
+
 }
