@@ -1,5 +1,6 @@
 package gruppo24.model;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,19 +52,19 @@ public class GestoreDocenti {
 
         // Verifica preliminare sulla variabile docente e la relativa email
         if (docente == null || docente.getEmail() == null || docente.getEmail().trim().isEmpty()) {
-            throw new IllegalArgumentException("Il docente da inseire e la sua email non possono essere nulli o vuoti");
+            throw new IllegalArgumentException("Il docente da inserire e la sua email non possono essere nulli o vuoti");
         }
 
         // Normalizzazione della email
-        String emailNormalizzata = normalizzaEmail(docente.getEmail());
+        String chiave = normalizzaEmail(docente.getEmail());
 
         // Verifica di presenza della chiave (email) all'interno della mappa 
-        if (this.mappaDocenti.containsKey(emailNormalizzata)) {
+        if (this.mappaDocenti.containsKey(chiave)) {
             throw new ElementoDuplicatoException();
         }
 
         // Arrivati a questo punto possiamo passare all'inserimento 
-        this.mappaDocenti.put(emailNormalizzata, docente);
+        this.mappaDocenti.put(chiave, docente);
 
     }
 
@@ -79,7 +80,37 @@ public class GestoreDocenti {
      *                                     appartiene già a un altro docente.
      */
     public void modifica(String email, Docente nuoviDati) throws ElementoNonTrovatoException, ElementoDuplicatoException {
-        throw new UnsupportedOperationException();
+
+        // Verifica preliminare
+        if (email == null || nuoviDati == null || nuoviDati.getEmail() == null || nuoviDati.getEmail().trim().isEmpty()) {
+            throw new IllegalArgumentException("L'email e i nuovi dati del docente non possono essere nulli o vuoti.");
+        }
+
+        // Normalizziamo l'email e otteniamo la chiave di ricerca
+        String chiave = normalizzaEmail(email);
+
+        // Cerchiamo nella mappa se esiste un docente corrispondente da modificare
+        if (!this.mappaDocenti.containsKey(chiave)) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // Controllo di non duplicazione in caso di cambio e-mail
+        String nuovaChiave = normalizzaEmail(nuoviDati.getEmail());
+        if (!chiave.equals(nuovaChiave) && this.mappaDocenti.containsKey(nuovaChiave)) {
+            throw new ElementoDuplicatoException();
+        }
+
+        // Aggiorniamo tutti i campi sull'istanza esistente (così le prenotazioni restano allineate)
+        Docente docente = this.mappaDocenti.get(chiave);
+        docente.setCognome(nuoviDati.getCognome());
+        docente.setNome(nuoviDati.getNome());
+        docente.setEmail(nuoviDati.getEmail());
+
+        // Se la chiave normalizzata è cambiata, spostiamo il docente sotto la nuova chiave
+        if (!chiave.equals(nuovaChiave)) {
+            this.mappaDocenti.remove(chiave);
+            this.mappaDocenti.put(nuovaChiave, docente);
+        }
 
     }
 
@@ -92,7 +123,19 @@ public class GestoreDocenti {
      *                                     specificata.
      */
     public void elimina(String email) throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+
+        // Verifica preliminare prima di normalizzare
+        if (email == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        String chiaveDiRicerca = normalizzaEmail(email);
+        if (!this.mappaDocenti.containsKey(chiaveDiRicerca)) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // Rimozione dalla mappa
+        this.mappaDocenti.remove(chiaveDiRicerca);
 
     }
 
@@ -104,8 +147,21 @@ public class GestoreDocenti {
      *
      * @return Lista dei docenti ordinata per cognome e nome.
      */
-    public List<Docente> getTuttiOrdinati() { // Per cognome e poi per nome
-        throw new UnsupportedOperationException();
+    public List<Docente> getTuttiOrdinati() {
+
+        // Creiamo e popoliamo la lista tramite il metodo values() messo a disposizione da Map
+        List<Docente> listaOrdinata = new ArrayList<>(this.mappaDocenti.values());
+
+        listaOrdinata.sort((docente1, docente2) -> {
+            int confrontoCognome = docente1.getCognome().compareToIgnoreCase(docente2.getCognome());
+
+            if (confrontoCognome == 0) {
+                return docente1.getNome().compareToIgnoreCase(docente2.getNome());
+            }
+            return confrontoCognome;
+        });
+
+        return listaOrdinata;
 
     }
 
@@ -116,8 +172,21 @@ public class GestoreDocenti {
      * @return L'istanza di Docente corrispondente, oppure null se non viene trovato
      *         alcun docente.
      */
-    public Docente cercaPerEmail(String email) { // Ritorna null se non esiste
-        throw new UnsupportedOperationException();
+    public Docente cercaPerEmail(String email) {
+
+        // Verifica prelimianre 
+        if (email == null || email.trim().isEmpty()) {
+            return null;
+        }
+
+        // Normalizzmao la chiave e restituiamo il rispettivo doce se esiste 
+        String chiave = normalizzaEmail(email);
+        if (this.mappaDocenti.containsKey(chiave)) {
+            return this.mappaDocenti.get(chiave);
+        }
+
+        // Altrimenti ritorniamo null
+        return null;
 
     }
 
@@ -128,8 +197,24 @@ public class GestoreDocenti {
      * @return Lista dei docenti con il cognome indicato, oppure una lista vuota se
      *         non viene trovata alcuna corrispondenza.
      */
-    public List<Docente> cercaPerCognome(String cognome) { // Ritorna una lista se nessuno ha quel cognome
-        throw new UnsupportedOperationException();
+    public List<Docente> cercaPerCognome(String cognome) {
+
+        // Verifica preliminare, in caso restituiamo comunqe la lista ordinata per cognome e nome 
+        if (cognome == null || cognome.trim().isEmpty()) {
+            return getTuttiOrdinati();
+        }
+
+        // Scorriamo direttamente getTuttiOrdinati() così la lista finale resta già ordinato per cognome e nome
+        List<Docente> listaPerCognome = new ArrayList<>();
+        String cognomeNormalizzato = cognome.toLowerCase().trim();
+
+        for (Docente d : getTuttiOrdinati()) {
+            if (d.getCognome().toLowerCase().trim().contains(cognomeNormalizzato)) {
+                listaPerCognome.add(d);
+            }
+        }
+
+        return listaPerCognome;
 
     }
 
@@ -143,7 +228,18 @@ public class GestoreDocenti {
      * @param docenti Lista di oggetti Docente da caricare nel gestore.
      */
     public void carica(List<Docente> docenti) {
-        throw new UnsupportedOperationException();
+
+        // Puliamo la mappa corrente per far spazio ai dati persistenti
+        this.mappaDocenti.clear();
+
+        // Se la lista di docenti non è vuota (non iniziamo con file vuoto) aggiungiamo tutti i docenti alla Map
+        if (docenti != null) {
+            for (Docente d : docenti) {
+                if (d != null && d.getEmail() != null && !d.getEmail().trim().isEmpty()) {
+                    this.mappaDocenti.put(normalizzaEmail(d.getEmail()), d);
+                }
+            }
+        }
 
     }
 }
