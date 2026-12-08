@@ -3,6 +3,7 @@ package gruppo24.model;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 import gruppo24.exception.*;
 
@@ -24,9 +25,24 @@ public class GestoreAule {
      * 
      * @param aula  l'aula da inserire  
      * @throws ElementoDuplicatoException  se esiste già un'aula con lo stesso codice
+     * @throws IllegalArgumentException  se l'aula è null
      */
     public void inserisci(Aula aula) throws ElementoDuplicatoException {
-        throw new UnsupportedOperationException();
+        
+        // Un'aula null non si può inserire
+        if(aula == null) {
+            throw new IllegalArgumentException("L'aula non può essere null");
+        }
+
+        // Chiave della mappa: codice senza spazi all'inizio e alla fine e in maiuscolo
+        String chiave = aula.getCodice().trim().toUpperCase();
+
+        // Il codice deve essere univoco (RF-AUL-01): se esiste già, l'aula non viene inserita
+        if(mappaAule.containsKey(chiave)) {
+            throw new ElementoDuplicatoException();
+        }
+
+        mappaAule.put(chiave, aula);
     }
 
     /**
@@ -56,7 +72,10 @@ public class GestoreAule {
      * @return  la lista di tutte le aule
      */
     public List<Aula> getTutte(){
-        throw new UnsupportedOperationException();
+        
+        /* Restituisce una nuova lista con tutte le aule (RF-AUL-04). 
+           È una copia: chi la riceve può modificarla senza cambiare la mappa del gestore */
+        return new ArrayList<>(mappaAule.values());
     }
 
     /**
@@ -66,7 +85,15 @@ public class GestoreAule {
      * @return  l'aula trovata, oppure null se non esiste
      */
     public Aula cercaPerCodice(String codice) {
-        throw new UnsupportedOperationException();
+        
+        // Nessun codice da cercare
+        if(codice == null) {
+            return null;
+        }
+
+        /* Il codice viene normalizzato come nell'inserimento (trim e maiuscolo).
+           get restituisce l'aula con quella chiave oppure null se non esiste (RF-AUL-05) */
+        return mappaAule.get(codice.trim().toUpperCase());
     }
 
     /**
