@@ -132,28 +132,39 @@ public class Aula {
 
     /**
      * @brief Verifica l'uguaglianza logica tra questa aula e un altro oggetto.
+     * Due istanze di Aula sono considerate uguali se hanno lo stesso codice identificativo univoco.
      *
-     *        Due istanze di Aula sono considerate uguali se hanno lo stesso
-     *        codice identificativo univoco.
-     *
-     * @param obj Oggetto da confrontare con l'aula corrente.
-     * @return true se l'oggetto è un'Aula con lo stesso codice identificativo,
-     *         false altrimenti.
+     * @param obj  Oggetto da confrontare con l'aula corrente
+     * @return  true se l'oggetto è un'Aula con lo stesso codice identificativo, false altrimenti
      */
     @Override
     public boolean equals(Object obj) {
-        throw new UnsupportedOperationException();
+        
+        // Stesso oggetto in memoria: sicuramente uguale
+        if(this == obj) {
+            return true;
+        }
+
+        // Se obj è null o non è un'Aula, non può essere uguale
+        if(!(obj instanceof Aula)) {
+            return false;
+        }
+
+        // Due aule sono uguali se hanno lo stesso codice, senza contare spazi e maiuscole/minuscole
+        Aula altra = (Aula) obj;
+        return this.codice.trim().toUpperCase().equals(altra.codice.trim().toUpperCase());
     }
 
     /**
      * @brief Calcola il codice hash dell'aula in modo coerente con equals.
+     * Il valore hash è derivato dal codice identificativo dell'aula.
      *
-     *        Il valore hash è derivato dal codice identificativo dell'aula.
-     *
-     * @return Codice hash dell'aula.
+     * @return Codice hash dell'aula
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        
+        // Calcolato sul codice normalizzato: due aule uguali per equals devono avere lo stesso hashCode
+        return codice.trim().toUpperCase().hashCode();
     }
 }
