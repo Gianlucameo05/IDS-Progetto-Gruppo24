@@ -11,6 +11,11 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Arrays;
+
 import gruppo24.exception.ErroreArchivioException;
 
 /**
@@ -145,5 +150,43 @@ public class ArchivioTest {
         assertSame(dati.getDocenti().get(0), singolaLetta.getDocente());
         assertSame(dati.getAule().get(1), ricorrenteLetta.getAula());
         assertSame(dati.getDocenti().get(1), ricorrenteLetta.getDocente());
+    }
+
+    /**
+     * @brief Se nel file una capienza non è un numero, carica() lancia ErroreArchivioException (RNF-04).
+     */
+    @Test
+    public void testCaricaCapienzaNonNumerica() throws IOException {
+        // Si scrive a mano un file con la capienza "abc" al posto di un numero
+        List<String> righe = Arrays.asList(
+                "[AULE]",
+                "codice; nome; edificio; piano; capienza",
+                "A01;Aula Magna;Edificio F;0;abc");
+        Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
+
+        // carica() deve accorgersi dell'errore e lanciare ErroreArchivioException
+        assertThrows(ErroreArchivioException.class, () -> archivio.carica());
+    }
+
+    /**
+     * @brief Se una prenotazione si riferisce a un'aula che non esiste nel file,
+     *        carica() lancia ErroreArchivioException (RNF-04).
+     */
+    @Test
+    public void testCaricaPrenotazioneConAulaInesistente() throws IOException {
+        // Nel file c'è solo l'aula A01, ma la prenotazione si riferisce all'aula Z99
+        List<String> righe = Arrays.asList(
+                "[AULE]",
+                "codice; nome; edificio; piano; capienza",
+                "A01;Aula Magna;Edificio F;0;200",
+                "[DOCENTI]",
+                "nome; cognome; email",
+                "Mario;Rossi;m.rossi@unisa.it",
+                "[PRENOTAZIONI]",
+                "codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; oraFine; idSerie",
+                "1;Z99;m.rossi@unisa.it;LEZIONE;Algoritmi;2026-12-10;09:00;11:00;");
+        Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
+
+        assertThrows(ErroreArchivioException.class, () -> archivio.carica());
     }
 }
