@@ -129,10 +129,10 @@ public class Prenotazione {
      * @brief Controlla se la prenotazione è successiva ad una determinata data.
      *
      * @param dataRiferimento  la data da confrontare
-     * @return true se la prenotazione inizia dopo dataRiferimento, esclusa la data stessa.
+     * @return true se la prenotazione inizia dopo dataRiferimento.
      */
     public boolean isFutura(LocalDate dataRiferimento) {
-        throw new UnsupportedOperationException();
+        return !this.data.isBefore(dataRiferimento);
     }
 
     /**
@@ -147,7 +147,7 @@ public class Prenotazione {
      * @return true se la prenotazione e la fascia si sovrappongono
      */
     public boolean siSovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
-        throw new UnsupportedOperationException();
+        return this.data.equals(data) && this.oraInizio.isBefore(fine) && inizio.isBefore(this.oraFine);
     }
 
     /**
@@ -161,7 +161,14 @@ public class Prenotazione {
      */
     @Override
     public boolean equals(Object obj) {
-        throw new UnsupportedOperationException();
+        if(this == obj)
+            return true;
+
+        if (!(obj instanceof Prenotazione))
+            return false;
+
+        Prenotazione other = (Prenotazione)obj;
+        return this.codice == other.codice;
     }
 
     /**
@@ -173,6 +180,6 @@ public class Prenotazione {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        return Integer.hashCode(codice);
     }
 }
