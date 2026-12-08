@@ -27,10 +27,17 @@ public class GestoreDocenti {
      *        Inizializza la collezione interna dei docenti come mappa vuota.
      */
     public GestoreDocenti() {
-
-        // Implementiamo un LinkedHashMap temporanea per non avere errori dal compilatore
         this.mappaDocenti = new LinkedHashMap<>();
+    }
 
+    /**
+     * @brief Metodo di servizio che normalizza una email passata come parametro 
+     * 
+     * @param email email da normalizzare 
+     * @return email normalizzata da usare come key nella map 
+     */
+    private String normalizzaEmail(String email) {
+        return email.toLowerCase().trim();
     }
 
     /**
@@ -41,7 +48,22 @@ public class GestoreDocenti {
      *                                    stessa e-mail istituzionale.
      */
     public void inserisci(Docente docente) throws ElementoDuplicatoException {
-        throw new UnsupportedOperationException();
+
+        // Verifica preliminare sulla variabile docente e la relativa email
+        if (docente == null || docente.getEmail() == null || docente.getEmail().trim().isEmpty()) {
+            throw new IllegalArgumentException("Il docente da inseire e la sua email non possono essere nulli o vuoti");
+        }
+
+        // Normalizzazione della email
+        String emailNormalizzata = normalizzaEmail(docente.getEmail());
+
+        // Verifica di presenza della chiave (email) all'interno della mappa 
+        if (this.mappaDocenti.containsKey(emailNormalizzata)) {
+            throw new ElementoDuplicatoException();
+        }
+
+        // Arrivati a questo punto possiamo passare all'inserimento 
+        this.mappaDocenti.put(emailNormalizzata, docente);
 
     }
 
@@ -56,8 +78,7 @@ public class GestoreDocenti {
      * @throws ElementoDuplicatoException  Se la nuova e-mail istituzionale
      *                                     appartiene già a un altro docente.
      */
-    public void modifica(String email, Docente nuoviDati)
-            throws ElementoNonTrovatoException, ElementoDuplicatoException {
+    public void modifica(String email, Docente nuoviDati) throws ElementoNonTrovatoException, ElementoDuplicatoException {
         throw new UnsupportedOperationException();
 
     }

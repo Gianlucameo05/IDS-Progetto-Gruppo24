@@ -8,10 +8,23 @@ import gruppo24.exception.ErroreArchivioException;
 import gruppo24.model.Applicazione;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 
 /**
@@ -50,14 +63,7 @@ public class MainApp extends Application {
             applicazione.avvia();
         } catch (ErroreArchivioException e) {
             // Si è verificato un errore nel caricamento pertanto mostriamo un Alert di errore 
-            Alert alertErrore = new Alert(AlertType.ERROR);
-            alertErrore.setTitle("Errore");
-            alertErrore.setHeaderText("Errore d'archivio");
-            alertErrore.setContentText(e.getMessage() + "\nL'applicazione si avvierà con archivio vuoto.");
-        
-            // Colleghiamo il css
-            alertErrore.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
-            alertErrore.showAndWait();
+            mostraAlertErrore(e.getMessage() + "L'applicazione si avvierà con archivio vuoto");
         }
 
         // Dopo che è stato premuto ok all'interno dell'Alert si passa avanti quindi carichiamo la finestra principale
@@ -77,6 +83,83 @@ public class MainApp extends Application {
         primaryStage.setScene(scenaPrimaria);
         primaryStage.setTitle(TITOLO_APPLICAZIONE);
         primaryStage.show();
+    }
+
+    /**
+     * @brief Mostra una finestra di dialogo di errore stilizzata come card verticale.
+     * @param messaggio Testo descrittivo dell'errore da visualizzare all'operatore.
+     */
+    private void mostraAlertErrore(String messaggio) {
+        Alert alert = new Alert(AlertType.ERROR);
+        alert.setTitle("Errore");
+        alert.setHeaderText(null);
+        alert.setGraphic(null);
+
+        DialogPane pane = alert.getDialogPane();
+        pane.getStyleClass().removeAll("alert", "error", "confirmation", "information");
+        pane.getStyleClass().add("alert-card");
+        pane.setPadding(Insets.EMPTY);
+        pane.setPrefWidth(340);
+        pane.setMinWidth(340);
+        pane.setMaxWidth(340);
+
+        URL cssUrl = getClass().getResource(PERCORSO_CSS);
+        if (cssUrl != null) {
+            pane.getStylesheets().add(cssUrl.toExternalForm());
+        }
+
+        for (ButtonType bt : pane.getButtonTypes()) {
+            Node btn = pane.lookupButton(bt);
+            if (btn != null) {
+                btn.setVisible(false);
+                btn.setManaged(false);
+            }
+        }
+
+        SVGPath svg = new SVGPath();
+        svg.getStyleClass().add("alert-card-svg");
+        svg.setContent("M0 0 L22 22 M22 0 L0 22");
+
+        StackPane icona = new StackPane(svg);
+        icona.getStyleClass().addAll("alert-card-icon-badge", "alert-icon-error");
+
+        Label lblTitolo = new Label("Errore");
+        lblTitolo.getStyleClass().addAll("alert-card-title", "alert-title-error");
+        VBox.setMargin(lblTitolo, new Insets(16, 0, 0, 0));
+
+        Region spacerSopra = new Region();
+        spacerSopra.setMinHeight(18);
+        VBox.setVgrow(spacerSopra, Priority.ALWAYS);
+
+        Label lblMessaggio = new Label(messaggio);
+        lblMessaggio.getStyleClass().add("alert-card-message");
+        lblMessaggio.setWrapText(true);
+        lblMessaggio.setTextAlignment(TextAlignment.CENTER);
+        lblMessaggio.setAlignment(Pos.CENTER);
+        lblMessaggio.setMaxWidth(276);
+
+        Region spacerSotto = new Region();
+        spacerSotto.setMinHeight(18);
+        VBox.setVgrow(spacerSotto, Priority.ALWAYS);
+
+        Button btnOk = new Button("OK");
+        btnOk.getStyleClass().add("alert-card-btn-error");
+        btnOk.setMaxWidth(Double.MAX_VALUE);
+        btnOk.setDefaultButton(true);
+        btnOk.setOnAction(e -> {
+            alert.setResult(ButtonType.OK);
+            alert.close();
+        });
+
+        VBox card = new VBox(0, icona, lblTitolo, spacerSopra, lblMessaggio, spacerSotto, btnOk);
+        card.setAlignment(Pos.TOP_CENTER);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setPrefHeight(340);
+        card.setMinHeight(340);
+        card.getStyleClass().add("alert-card-box");
+
+        pane.setContent(card);
+        alert.showAndWait();
     }
 
     /**

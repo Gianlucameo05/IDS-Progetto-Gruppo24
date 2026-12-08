@@ -94,7 +94,21 @@ public class Docente {
      */
     @Override
     public boolean equals(Object obj) {
-        throw new UnsupportedOperationException();
+
+        if (obj == null) {
+            return false;
+        }
+
+        if (obj == this) {
+            return true;
+        }
+
+        if (obj instanceof Docente) {
+            Docente altro = (Docente) obj;
+            return this.email.equals(altro.email);
+        }
+
+        return false;
     }
 
     /**
@@ -106,7 +120,7 @@ public class Docente {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        return this.email.hashCode();
     }
 
 }
