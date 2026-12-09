@@ -8,6 +8,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
 
 /**
  * @brief Controller della sezione dedicata alla gestione delle aule.
@@ -80,7 +81,19 @@ public class ControllerAule extends ControllerSezione {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Collega ogni colonna della tabella al dato dell'aula da mostrare (codice, nome, ...)
+        configuraTabella();
+
+        // Riempie il menu a tendina "Cerca per" con i tre criteri di ricerca e seleziona "Nome" come criterio di ricerca di partenza
+        cmbCriterioRicerca.setItems(FXCollections.observableArrayList("Nome", "Codice", "Capienza minima"));
+        cmbCriterioRicerca.setValue("Nome");
+
+        // Rende i pulsanti Modifica ed Elimina cliccabili solo quando è selezionata un'aula
+        configuraBindingPulsanti();
+
+        // Mostra nella tabella tutte le aule presenti
+        aggiornaTabella();
     }
 
     /**
@@ -88,7 +101,10 @@ public class ControllerAule extends ControllerSezione {
      */
     @Override
     protected void aggiornaTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Chiede ad Applicazione l'elenco di tutte le aule e lo mostra nella tabella (UC-AUL-04).
+           FXCollections.observableArrayList trasforma la lista nel tipo richiesto dalla TableView */
+        tabellaAule.setItems(FXCollections.observableArrayList(applicazione.getTutteAule()));
     }
 
     // =========================================================================
@@ -110,7 +126,15 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void ripristinaRicerca() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Svuota il campo di ricerca
+        txtRicerca.clear();
+
+        // Toglie il bordo rosso dal campo, se era rimasto da una ricerca sbagliata
+        pulisciErrori(txtRicerca);
+
+        // Torna a mostrare l'elenco completo delle aule
+        aggiornaTabella();
     }
 
     // --- Operazioni CRUD ---
