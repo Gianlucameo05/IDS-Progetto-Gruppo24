@@ -1,14 +1,16 @@
 package gruppo24.controller;
 
 import gruppo24.model.Aula;
-import java.time.LocalDate;
+
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -86,7 +88,9 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
     protected void inizializzaDati() {
                 // preparo la tabella e mostro tutte le aule in archivio
         configuraTabella();
-        tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(applicazione.getTutteAule()));
+        pulisciErrori(dpData, txtOraInizio, txtOraFine);
+        tabellaAuleDisponibili.setItems(
+                FXCollections.observableArrayList(applicazione.getTutteAule()));
     }
 
     // =========================================================================
@@ -105,18 +109,14 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         if (!validaCampi()) {
             return;
         }
-        LocalDate data = dpData.getValue();
-        LocalTime inizio = leggiOra(txtOraInizio);
-        LocalTime fine = leggiOra(txtOraFine);
-        try {
-            // chiedo al model le aule libere e le metto in tabella
-            List<Aula> libere = applicazione.auleDisponibili(data, inizio, fine);
-            tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(libere));
-            if (libere.isEmpty()) {
-                mostraInfo("Nessuna aula disponibile nella fascia indicata.");
-            }
-        } catch (IllegalArgumentException e) {
-            mostraErrore(e.getMessage());
+        LocalTime oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), FORMATO_ORA);
+        LocalTime oraFine = LocalTime.parse(txtOraFine.getText().trim(), FORMATO_ORA);
+
+        List<Aula> disponibili = applicazione.auleDisponibili(dpData.getValue(), oraInizio, oraFine);
+        tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(disponibili));
+
+        if (disponibili.isEmpty()) {
+            mostraInfo("Nessuna aula disponibile nella data e fascia oraria indicate.");
         }
     }
 
@@ -126,7 +126,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
     @FXML
     private void chiudi() {
         // chiudo senza confermare, qui non si modifica niente
-        chiudiFinestra(tabellaAuleDisponibili);
+        chiudiFinestra(dpData);
     }
 
     // =========================================================================
@@ -146,7 +146,9 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
         colPiano.setCellValueFactory(new PropertyValueFactory<>("piano"));
         colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
+        tabellaAuleDisponibili.setPlaceholder(new Label("Nessuna aula disponibile."));
     }
+    
 
     /**
      * @brief Verifica che data, ora di inizio e ora di fine siano valide e
@@ -170,6 +172,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         }
         LocalTime fine = leggiOra(txtOraFine);
         if (fine == null) {
+            segnaErrore(txtOraInizio);
             segnaErrore(txtOraFine);
             errori.append("Ora di fine non valida (formato HH:MM).\n");
         }
@@ -185,9 +188,17 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         }
         return true;
     }
-        // legge l'ora dal campo, null se non è valida
+     /**
+     * @brief Legge un'ora da un campo di testo nel formato HH:mm.
+     *
+     * @param campo il campo da leggere.
+     * @return l'ora letta, oppure null se il campo è vuoto o non è nel formato HH:mm.
+     */
     private LocalTime leggiOra(TextField campo) {
         String testo = campo.getText() == null ? "" : campo.getText().trim();
+        if (testo.isEmpty()) {
+            return null;
+        }
         try {
             return LocalTime.parse(testo, FORMATO_ORA);
         } catch (DateTimeParseException e) {

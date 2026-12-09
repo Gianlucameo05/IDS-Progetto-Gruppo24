@@ -21,7 +21,7 @@ public abstract class ControllerFinestraDialogo extends ControllerGenerico {
     /**
      * Indica se l'operatore ha confermato con successo l'operazione nel dialogo.
      */
-    private boolean confermato;
+    private boolean confermato = false;
 
     // =========================================================================
     // 2. METODI CONCRETI (implementati in ControllerFinestraDialogo)
@@ -54,13 +54,8 @@ public abstract class ControllerFinestraDialogo extends ControllerGenerico {
      *        su Annulla).
      * @param nodo Un qualsiasi nodo grafico appartenente alla finestra da chiudere.
      */
-    protected void chiudiFinestra(Node nodo) {
-               // se il nodo non è in una finestra non c'è niente da chiudere
-        if (nodo == null || nodo.getScene() == null) {
-            return;
-        }
+       protected void chiudiFinestra(Node nodo) {
         // risalgo dal nodo alla finestra e la chiudo
-        Stage stage = (Stage) nodo.getScene().getWindow();
         if (nodo != null && nodo.getScene() != null
                 && nodo.getScene().getWindow() instanceof Stage) {
             Stage stage = (Stage) nodo.getScene().getWindow();
