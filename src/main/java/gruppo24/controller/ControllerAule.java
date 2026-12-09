@@ -9,6 +9,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.collections.FXCollections;
+import java.util.List;
+import gruppo24.exception.ElementoNonTrovatoException;
 
 /**
  * @brief Controller della sezione dedicata alla gestione delle aule.
@@ -118,7 +120,66 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void cercaAule() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Toglie il bordo rosso lasciato da una ricerca precedente sbagliata
+        pulisciErrori(txtRicerca);
+
+        /* Testo scritto dall'utente senza spazi all'inizio e alla fine.
+        Se è vuoto non c'è niente da cercare: si mostrano tutte le aule */
+        String testo = txtRicerca.getText().trim();
+        if(testo.isEmpty()) {
+            aggiornaTabella();
+            return;
+        }
+
+        // Criterio scelto nel menu "Cerca per"
+        String criterio = cmbCriterioRicerca.getValue();
+
+        if("Nome".equals(criterio)) {
+            
+            // Aule il cui nome contiene il testo cercato
+            List<Aula> trovate = applicazione.cercaAulePerNome(testo);
+            tabellaAule.setItems(FXCollections.observableArrayList(trovate));
+            if(trovate.isEmpty()) {
+                mostraInfo("Nessuna aula trovata con il nome indicato.");
+            }
+        
+        } else if ("Codice".equals(criterio)) {
+            
+            // Una sola aula con quel codice; se non esiste, Applicazione lancia ElementoNonTrovatoException
+            try {
+                Aula trovata = applicazione.cercaAulaPerCodice(testo);
+                tabellaAule.setItems(FXCollections.observableArrayList(trovata));
+            } catch (ElementoNonTrovatoException e) {
+                tabellaAule.setItems(FXCollections.observableArrayList());
+                mostraInfo(e.getMessage());
+            }
+        
+        } else if ("Capienza minima".equals(criterio)) {
+            
+            /* Il testo deve essere un numero maggiore di 0. 
+               Se non è un numero, parseInt lancia NumberFormatException e la capienza resta 0 (non valida) */
+            int capienza = 0;
+            try {
+                capienza = Integer.parseInt(testo);
+            } catch (NumberFormatException e) {
+                capienza = 0;
+            }
+
+            if (capienza <= 0) {
+                
+                //Valore non valido: bordo rosso sul campo e messaggio di errore. La tabella non cambia
+                segnaErrore(txtRicerca);
+                mostraErrore("Inserire un numero intero positivo per la capienza minima.");
+                return;
+            }
+
+            List<Aula> trovate = applicazione.cercaAulePerCapienzaMinima(capienza);
+            tabellaAule.setItems(FXCollections.observableArrayList(trovate));
+            if(trovate.isEmpty()) {
+                mostraInfo("Nessuna aula ha una capienza di almeno " + capienza + " posti.");
+            }
+        }
     }
 
     /**
