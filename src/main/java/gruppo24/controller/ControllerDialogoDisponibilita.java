@@ -1,11 +1,20 @@
 package gruppo24.controller;
 
 import gruppo24.model.Aula;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
  * @brief Controller della finestra di dialogo per la ricerca delle aule
@@ -20,7 +29,8 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
     // =========================================================================
     // 1. COMPONENTI FXML
     // =========================================================================
-
+    //aggiunto formato delle ore inserite  
+    private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
     // --- Campi di ricerca ---
 
     /** Selettore della data in cui verificare la disponibilità delle aule. */
@@ -76,7 +86,11 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+                // preparo la tabella e mostro tutte le aule in archivio
+        configuraTabella();
+        pulisciErrori(dpData, txtOraInizio, txtOraFine);
+        tabellaAuleDisponibili.setItems(
+                FXCollections.observableArrayList(applicazione.getTutteAule()));
     }
 
     // =========================================================================
@@ -91,7 +105,19 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @FXML
     private void cercaAuleDisponibili() {
-        throw new UnsupportedOperationException("Da implementare");
+        // se i campi non sono validi mi fermo
+        if (!validaCampi()) {
+            return;
+        }
+        LocalTime oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), FORMATO_ORA);
+        LocalTime oraFine = LocalTime.parse(txtOraFine.getText().trim(), FORMATO_ORA);
+
+        List<Aula> disponibili = applicazione.auleDisponibili(dpData.getValue(), oraInizio, oraFine);
+        tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(disponibili));
+
+        if (disponibili.isEmpty()) {
+            mostraInfo("Nessuna aula disponibile nella data e fascia oraria indicate.");
+        }
     }
 
     /**
@@ -99,7 +125,8 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @FXML
     private void chiudi() {
-        throw new UnsupportedOperationException("Da implementare");
+        // chiudo senza confermare, qui non si modifica niente
+        chiudiFinestra(dpData);
     }
 
     // =========================================================================
@@ -113,8 +140,15 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *        risultati.
      */
     private void configuraTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+                // collego ogni colonna al getter di Aula
+        colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
+        colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+        colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
+        colPiano.setCellValueFactory(new PropertyValueFactory<>("piano"));
+        colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
+        tabellaAuleDisponibili.setPlaceholder(new Label("Nessuna aula disponibile."));
     }
+    
 
     /**
      * @brief Verifica che data, ora di inizio e ora di fine siano valide e
@@ -123,6 +157,52 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *         altrimenti.
      */
     private boolean validaCampi() {
-        throw new UnsupportedOperationException("Da implementare");
+                // tolgo eventuali errori della ricerca precedente
+        pulisciErrori(dpData, txtOraInizio, txtOraFine);
+        StringBuilder errori = new StringBuilder();
+
+        if (dpData.getValue() == null) {
+            segnaErrore(dpData);
+            errori.append("Seleziona una data.\n");
+        }
+        LocalTime inizio = leggiOra(txtOraInizio);
+        if (inizio == null) {
+            segnaErrore(txtOraInizio);
+            errori.append("Ora di inizio non valida (formato HH:MM).\n");
+        }
+        LocalTime fine = leggiOra(txtOraFine);
+        if (fine == null) {
+            segnaErrore(txtOraInizio);
+            segnaErrore(txtOraFine);
+            errori.append("Ora di fine non valida (formato HH:MM).\n");
+        }
+        // la fine deve venire dopo l'inizio
+        if (inizio != null && fine != null && !fine.isAfter(inizio)) {
+            segnaErrore(txtOraFine);
+            errori.append("L'ora di fine deve essere successiva all'ora di inizio.\n");
+        }
+
+        if (errori.length() > 0) {
+            mostraErrore(errori.toString().trim());
+            return false;
+        }
+        return true;
+    }
+     /**
+     * @brief Legge un'ora da un campo di testo nel formato HH:mm.
+     *
+     * @param campo il campo da leggere.
+     * @return l'ora letta, oppure null se il campo è vuoto o non è nel formato HH:mm.
+     */
+    private LocalTime leggiOra(TextField campo) {
+        String testo = campo.getText() == null ? "" : campo.getText().trim();
+        if (testo.isEmpty()) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(testo, FORMATO_ORA);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 }
