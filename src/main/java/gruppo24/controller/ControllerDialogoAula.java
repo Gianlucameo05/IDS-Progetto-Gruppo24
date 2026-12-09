@@ -66,7 +66,15 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
      * @param aula Istanza di {@link Aula} da modificare e precompilare nel modulo.
      */
     public void setAulaDaModificare(Aula aula) {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Si memorizza l'aula: se non è null il dialogo lavora in modalità modifica
+        this.aulaDaModificare = aula;
+
+        // In modalità modifica cambia il titolo e i campi vengono riempiti con i dati dell'aula (UC-AUL-02)
+        if(aula != null) {
+            lblTitolo.setText("Modifica Aula");
+            precompilaCampi();
+        }
     }
 
     // =========================================================================
@@ -81,7 +89,13 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Toglie gli eventuali bordi rossi rimasti sui campi
+        pulisciErrori(txtCodice, txtNome, txtEdificio, txtPiano, txtCapienza);
+
+        // Stato iniziale: modalità inserimento con il titolo "Nuova Aula" e il codice modificabile
+        lblTitolo.setText("Nuova Aula");
+        txtCodice.setDisable(false);
     }
 
     // =========================================================================
@@ -105,7 +119,9 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
      */
     @FXML
     private void annulla() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Chiude la finestra senza salvare niente. txtCodice indica quale finestra chiudere
+        chiudiFinestra(txtCodice);
     }
 
     // =========================================================================
@@ -129,6 +145,21 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
      *        blocca il codice.
      */
     private void precompilaCampi() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Senza un'aula da modificare non c'è niente da precompilare
+        if(aulaDaModificare == null) {
+            return;
+        }
+
+        /* Ogni campo di testo viene riempito con il dato attuale dell'aula.
+           Piano e capienza essendo numeri, bisogna trasformarli in testo per il campo (String.valueOf) */
+        txtCodice.setText(aulaDaModificare.getCodice());
+        txtNome.setText(aulaDaModificare.getNome());
+        txtEdificio.setText(aulaDaModificare.getEdificio());
+        txtPiano.setText(String.valueOf(aulaDaModificare.getPiano()));
+        txtCapienza.setText(String.valueOf(aulaDaModificare.getCapienza()));
+
+        // Il codice identifica l'aula e non si può modificare, dunque viene disabilitato
+        txtCodice.setDisable(true);
     }
 }
