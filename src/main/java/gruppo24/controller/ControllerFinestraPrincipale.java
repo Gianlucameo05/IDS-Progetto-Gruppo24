@@ -115,11 +115,9 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
             pulsanteAttivo.getStyleClass().add(CLASSE_ATTIVO);
 
         } catch (IOException e) {
-            mostraErrore("Impossibile caricare la sezione selezionata.");
+            mostraErrore("Errore nel caricamento della sezione: " + e.getMessage());
         }
         
     }
-
-
 
 }
