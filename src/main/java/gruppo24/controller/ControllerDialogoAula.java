@@ -1,5 +1,8 @@
 package gruppo24.controller;
 
+import gruppo24.exception.ElementoDuplicatoException;
+import gruppo24.exception.ElementoNonTrovatoException;
+import gruppo24.exception.ErroreArchivioException;
 import gruppo24.model.Aula;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -110,7 +113,47 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
      */
     @FXML
     private void conferma() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Se almeno un campo non è valido la finestra resta aperta per la correzione
+        if(!validaCampi()) {
+            return;
+        }
+
+        // I campi sono già stati controllati da validaCampi: si leggono i valori
+        String codice = txtCodice.getText().trim();
+        String nome = txtNome.getText().trim();
+        String edificio = txtEdificio.getText().trim();
+        int piano = Integer.parseInt(txtPiano.getText().trim());
+        int capienza = Integer.parseInt(txtCapienza.getText().trim());
+
+        try {
+            // Nuova aula con i dati del modulo
+            Aula dati = new Aula(codice, nome, edificio, piano, capienza);
+
+            if(aulaDaModificare == null) {
+                
+                // Modalità inserimento
+                applicazione.inserisciAula(dati);
+            
+            } else {
+
+                // Modalità modifica: si aggiorna l'aula con il codice originale
+                applicazione.modificaAula(aulaDaModificare.getCodice(), dati);
+                mostraInfo("Aula modificata con successo.");
+            }
+
+            // Operazione riuscita: la finestra si chiude come confermata
+            confermaEChiudi(txtCodice);
+        
+        } catch (ElementoDuplicatoException e) {
+            // Codice già usato da un'altra aula: bordo rosso sul codice
+            segnaErrore(txtCodice);
+            mostraErrore(e.getMessage());
+        
+        } catch (ElementoNonTrovatoException | ErroreArchivioException | IllegalArgumentException e) {
+            // Altri problemi: messaggio di errore, la finestra resta aperta
+            mostraErrore(e.getMessage());
+        }
     }
 
     /**
