@@ -61,7 +61,9 @@ public abstract class ControllerFinestraDialogo extends ControllerGenerico {
         }
         // risalgo dal nodo alla finestra e la chiudo
         Stage stage = (Stage) nodo.getScene().getWindow();
-        if (stage != null) {
+        if (nodo != null && nodo.getScene() != null
+                && nodo.getScene().getWindow() instanceof Stage) {
+            Stage stage = (Stage) nodo.getScene().getWindow();
             stage.close();
         }
     }
