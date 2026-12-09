@@ -7,6 +7,13 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.collections.FXCollections;
+import java.util.List;
+import gruppo24.exception.ElementoNonTrovatoException;
+import gruppo24.exception.AulaInUsoException;
+import gruppo24.exception.ErroreArchivioException;
+import javafx.scene.control.Label;
 
 /**
  * @brief Controller della sezione dedicata alla gestione delle aule.
@@ -79,7 +86,19 @@ public class ControllerAule extends ControllerSezione {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Collega ogni colonna della tabella al dato dell'aula da mostrare (codice, nome, ...)
+        configuraTabella();
+
+        // Riempie il menu a tendina "Cerca per" con i tre criteri di ricerca e seleziona "Nome" come criterio di ricerca di partenza
+        cmbCriterioRicerca.setItems(FXCollections.observableArrayList("Nome", "Codice", "Capienza minima"));
+        cmbCriterioRicerca.setValue("Nome");
+
+        // Rende i pulsanti Modifica ed Elimina cliccabili solo quando è selezionata un'aula
+        configuraBindingPulsanti();
+
+        // Mostra nella tabella tutte le aule presenti
+        aggiornaTabella();
     }
 
     /**
@@ -87,7 +106,10 @@ public class ControllerAule extends ControllerSezione {
      */
     @Override
     protected void aggiornaTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Chiede ad Applicazione l'elenco di tutte le aule e lo mostra nella tabella (UC-AUL-04).
+           FXCollections.observableArrayList trasforma la lista nel tipo richiesto dalla TableView */
+        tabellaAule.setItems(FXCollections.observableArrayList(applicazione.getTutteAule()));
     }
 
     // =========================================================================
@@ -101,7 +123,66 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void cercaAule() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Toglie il bordo rosso lasciato da una ricerca precedente sbagliata
+        pulisciErrori(txtRicerca);
+
+        /* Testo scritto dall'utente senza spazi all'inizio e alla fine.
+        Se è vuoto non c'è niente da cercare: si mostrano tutte le aule */
+        String testo = txtRicerca.getText().trim();
+        if(testo.isEmpty()) {
+            aggiornaTabella();
+            return;
+        }
+
+        // Criterio scelto nel menu "Cerca per"
+        String criterio = cmbCriterioRicerca.getValue();
+
+        if("Nome".equals(criterio)) {
+            
+            // Aule il cui nome contiene il testo cercato
+            List<Aula> trovate = applicazione.cercaAulePerNome(testo);
+            tabellaAule.setItems(FXCollections.observableArrayList(trovate));
+            if(trovate.isEmpty()) {
+                mostraInfo("Nessuna aula trovata con il nome indicato.");
+            }
+        
+        } else if ("Codice".equals(criterio)) {
+            
+            // Una sola aula con quel codice; se non esiste, Applicazione lancia ElementoNonTrovatoException
+            try {
+                Aula trovata = applicazione.cercaAulaPerCodice(testo);
+                tabellaAule.setItems(FXCollections.observableArrayList(trovata));
+            } catch (ElementoNonTrovatoException e) {
+                tabellaAule.setItems(FXCollections.observableArrayList());
+                mostraInfo(e.getMessage());
+            }
+        
+        } else if ("Capienza minima".equals(criterio)) {
+            
+            /* Il testo deve essere un numero maggiore di 0. 
+               Se non è un numero, parseInt lancia NumberFormatException e la capienza resta 0 (non valida) */
+            int capienza = 0;
+            try {
+                capienza = Integer.parseInt(testo);
+            } catch (NumberFormatException e) {
+                capienza = 0;
+            }
+
+            if (capienza <= 0) {
+                
+                //Valore non valido: bordo rosso sul campo e messaggio di errore. La tabella non cambia
+                segnaErrore(txtRicerca);
+                mostraErrore("Inserire un numero intero positivo per la capienza minima.");
+                return;
+            }
+
+            List<Aula> trovate = applicazione.cercaAulePerCapienzaMinima(capienza);
+            tabellaAule.setItems(FXCollections.observableArrayList(trovate));
+            if(trovate.isEmpty()) {
+                mostraInfo("Nessuna aula ha una capienza di almeno " + capienza + " posti.");
+            }
+        }
     }
 
     /**
@@ -109,7 +190,15 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void ripristinaRicerca() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Svuota il campo di ricerca
+        txtRicerca.clear();
+
+        // Toglie il bordo rosso dal campo, se era rimasto da una ricerca sbagliata
+        pulisciErrori(txtRicerca);
+
+        // Torna a mostrare l'elenco completo delle aule
+        aggiornaTabella();
     }
 
     // --- Operazioni CRUD ---
@@ -119,7 +208,11 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void apriInserimentoAula() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Apre la finestra di dialogo vuota per inserire una nuova aula (UC-AUL-01).
+           Inoltre, non ci sono dati da passare al dialogo, dunque l'ultimo parametro è null.
+           Se l'utente conferma, apriDialogo aggiorna da solo la tabella */
+        apriDialogo(PercorsoFXML.DIALOGO_AULA, "Nuova Aula", null);
     }
 
     /**
@@ -128,7 +221,16 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void apriModificaAula() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Aula selezionata nella tabella; se nessuna è selezionata non c'è niente da modificare
+        Aula selezionata = tabellaAule.getSelectionModel().getSelectedItem();
+        if(selezionata == null) {
+            return;
+        }
+
+        /* Apre lo stesso dialogo, ma prima di mostrarlo gli passa l'aula da modificare, 
+           così i campi vengono precompilati con i suoi dati (UC-AUL-02) */
+        apriDialogo(PercorsoFXML.DIALOGO_AULA, "Modifica Aula", (ControllerDialogoAula c) -> c.setAulaDaModificare(selezionata));
     }
 
     /**
@@ -137,7 +239,30 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void eliminaAulaSelezionata() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Aula selezionata nella tabella; se nessuna è selezionata non c'è niente da eliminare
+        Aula selezionata = tabellaAule.getSelectionModel().getSelectedItem();
+        if(selezionata == null) {
+            return;
+        }
+
+        // Prima di un'operazione irreversibile si chiede conferma all'utente 
+        boolean confermato = chiediConferma("Eliminare definitivamente l'aula " 
+                + selezionata.getCodice() + " (" + selezionata.getNome() + ")?");
+        if(!confermato) {
+            return;
+        }
+
+        /* Applicazione elimina l'aula solo se non ha prenotazioni e poi salva su file (UC-AUL-03).
+           In caso di problema l'aula resta e viene mostrato il messaggio dell'eccezione */
+        try {
+            applicazione.eliminaAula(selezionata.getCodice());
+            aggiornaTabella();                
+            mostraInfo("Aula eliminata con successo.");
+        
+        } catch (AulaInUsoException | ElementoNonTrovatoException | ErroreArchivioException e) {
+            mostraErrore(e.getMessage());
+        }
     }
 
     // =========================================================================
@@ -147,11 +272,20 @@ public class ControllerAule extends ControllerSezione {
     // --- Configurazione componenti grafici ---
 
     /**
-     * @brief Associa le proprietà di {@link Aula} alle colonne della tabella e
-     *        imposta il placeholder vuoto.
+     * @brief Associa le proprietà di {@link Aula} alle colonne della tabella e imposta il placeholder vuoto.
      */
     private void configuraTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Ogni colonna mostra un dato dell'aula: PropertyValueFactory("codice") chiama getCodice() 
+           su ogni aula della tabella, "nome" chiama getNome() e così via */
+        colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
+        colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+        colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
+        colPiano.setCellValueFactory(new PropertyValueFactory<>("piano"));
+        colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
+
+        // Messaggio mostrato al centro della tabella quando non ci sono aule (UC-AUL-04)
+        tabellaAule.setPlaceholder(new Label("Nessuna aula presente."));
     }
 
     /**
@@ -159,6 +293,10 @@ public class ControllerAule extends ControllerSezione {
      *        nessuna riga è selezionata.
      */
     private void configuraBindingPulsanti() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Modifica ed elimina sono disabilitati quando nessuna riga è selezionata (UC-AUL-02, UC-AUL-03).
+           Il binding collega lo stato dei pulsanti alla selezione: si aggiornano da soli a ogni cambio */
+        btnModifica.disableProperty().bind(tabellaAule.getSelectionModel().selectedItemProperty().isNull());
+        btnElimina.disableProperty().bind(tabellaAule.getSelectionModel().selectedItemProperty().isNull());
     }
 }
