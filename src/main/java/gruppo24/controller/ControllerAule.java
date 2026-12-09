@@ -13,6 +13,7 @@ import java.util.List;
 import gruppo24.exception.ElementoNonTrovatoException;
 import gruppo24.exception.AulaInUsoException;
 import gruppo24.exception.ErroreArchivioException;
+import javafx.scene.control.Label;
 
 /**
  * @brief Controller della sezione dedicata alla gestione delle aule.
@@ -271,8 +272,7 @@ public class ControllerAule extends ControllerSezione {
     // --- Configurazione componenti grafici ---
 
     /**
-     * @brief Associa le proprietà di {@link Aula} alle colonne della tabella. 
-     * Il messaggio per la tabella vuota è definito nel file FXML.
+     * @brief Associa le proprietà di {@link Aula} alle colonne della tabella e imposta il placeholder vuoto.
      */
     private void configuraTabella() {
         
@@ -283,6 +283,9 @@ public class ControllerAule extends ControllerSezione {
         colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
         colPiano.setCellValueFactory(new PropertyValueFactory<>("piano"));
         colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
+
+        // Messaggio mostrato al centro della tabella quando non ci sono aule (UC-AUL-04)
+        tabellaAule.setPlaceholder(new Label("Nessuna aula presente."));
     }
 
     /**
