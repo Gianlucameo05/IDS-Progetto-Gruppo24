@@ -123,4 +123,12 @@ public class Docente {
         return this.email.toLowerCase().hashCode();
     }
 
+    /**   
+     * @brief Override del toString()
+     * @return ritorna il nome e cognome del docente
+     */
+    @Override
+    public String toString() {
+        return this.nome + " " + this.cognome;
+    }
 }
