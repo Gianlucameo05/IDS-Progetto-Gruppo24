@@ -157,7 +157,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
                 applicazione.getPrenotazioniOrdinate(ordineCrescente)
             )
         );
-
+        this.tabellaPrenotazioni.refresh();
         aggiornaStatoPulsanti();
     }
 
@@ -439,15 +439,15 @@ public class ControllerPrenotazioni extends ControllerSezione {
                 pill.setMinWidth(Region.USE_PREF_SIZE);
 
                 switch (item) {
-                    case SEMINARIO:
+                    case Seminario:
                         pill.setText("Seminario");
                         pill.getStyleClass().add("badge-seminario");
                         break;
-                    case ESAME:
+                    case Esame:
                         pill.setText("Esame");
                         pill.getStyleClass().add("badge-esame");
                         break;
-                    case LEZIONE:
+                    case Lezione:
                         pill.setText("Lezione");
                         pill.getStyleClass().add("badge-lezione");
                         break;

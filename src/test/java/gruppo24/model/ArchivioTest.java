@@ -90,10 +90,10 @@ public class ArchivioTest {
         // Una prenotazione singola (idSerie null) e una di una serie ricorrente (idSerie "SERIE-1")
         Prenotazione singola = new Prenotazione(1, LocalDate.of(2026, 12, 10),
                 LocalTime.of(9, 0), LocalTime.of(11, 0),
-                docente1, TipoAttivita.LEZIONE, "Ingegneria del Software", aula1, null);
+                docente1, TipoAttivita.Lezione, "Ingegneria del Software", aula1, null);
         Prenotazione ricorrente = new Prenotazione(2, LocalDate.of(2026, 12, 11),
                 LocalTime.of(14, 0), LocalTime.of(16, 0),
-                docente2, TipoAttivita.ESAME, "Algoritmi", aula2, "SERIE-1");
+                docente2, TipoAttivita.Esame, "Algoritmi", aula2, "SERIE-1");
 
         List<Aula> aule = new ArrayList<>();
         aule.add(aula1);
@@ -137,7 +137,7 @@ public class ArchivioTest {
         assertEquals(LocalDate.of(2026, 12, 10), singolaLetta.getData());
         assertEquals(LocalTime.of(9, 0), singolaLetta.getOraInizio());
         assertEquals(LocalTime.of(11, 0), singolaLetta.getOraFine());
-        assertEquals(TipoAttivita.LEZIONE, singolaLetta.getTipoAttivita());
+        assertEquals(TipoAttivita.Lezione, singolaLetta.getTipoAttivita());
         assertEquals("Ingegneria del Software", singolaLetta.getDenominazione());
         assertNull(singolaLetta.getIdSerie());
 

@@ -98,6 +98,7 @@ public class ControllerDocenti extends ControllerSezione {
 
         // Aggiorniamo l'observableArrayList della tabella camuffando la lista docenti in un'observable
         this.tabellaDocenti.setItems(FXCollections.observableArrayList(listaDocenti));
+        this.tabellaDocenti.refresh();
     }
 
     // =========================================================================

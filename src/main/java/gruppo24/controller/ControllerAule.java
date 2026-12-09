@@ -110,6 +110,7 @@ public class ControllerAule extends ControllerSezione {
         /* Chiede ad Applicazione l'elenco di tutte le aule e lo mostra nella tabella (UC-AUL-04).
            FXCollections.observableArrayList trasforma la lista nel tipo richiesto dalla TableView */
         tabellaAule.setItems(FXCollections.observableArrayList(applicazione.getTutteAule()));
+        this.tabellaAule.refresh();
     }
 
     // =========================================================================
