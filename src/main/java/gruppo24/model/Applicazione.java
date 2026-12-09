@@ -3,6 +3,8 @@ package gruppo24.model;
 import gruppo24.exception.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -23,7 +25,7 @@ public class Applicazione {
     private final Archivio archivio;
 
     // =========================================================================
-    // 2. COSTRUTTORE E AVVIO
+    // 2. COSTRUTTORE E AVVIO + metodo di servizio private
     // =========================================================================
 
     /**
@@ -44,9 +46,25 @@ public class Applicazione {
      * parte senza dati
      */
     public void avvia() throws ErroreArchivioException {
-        throw new UnsupportedOperationException();
+
+        // Ci restitusce l'oggetto DatiArchivio contenente le 3 liste
+        DatiArchivio listeIniziali = archivio.carica();
+
+        // Forniamo le tre liste iniziali (anche vuote) ai relativi gestori
+        this.gestoreAule.carica(listeIniziali.getAule());
+        this.gestoreDocenti.carica(listeIniziali.getDocenti());
+        this.gestorePrenotazioni.carica(listeIniziali.getPrenotazioni());
+
     }
 
+    /**
+     * - @brief Metodo di servizio necessario ad evitare le duplicazioni
+     * - dell'invocazione del metodo salva() sull'oggetto archivio
+     * - ogniqualvolta di verifichi un cambiamento di stato
+     */
+    private void salvaArchivio() throws ErroreArchivioException {
+        archivio.salva(this.gestoreAule.getTutte(), this.gestoreDocenti.getTuttiOrdinati(), this.gestorePrenotazioni.getTutte());
+    }
     // =========================================================================
     // 3. GESTIONE AULE
     // =========================================================================
@@ -62,7 +80,8 @@ public class Applicazione {
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
     public void inserisciAula(Aula aula) throws ElementoDuplicatoException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+        this.gestoreAule.inserisci(aula);
+        salvaArchivio();
     }
 
     /**
@@ -73,9 +92,9 @@ public class Applicazione {
      * - @throws ElementoNonTrovatoException se non esiste un'aula con quel codice
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
-    public void modificaAula(String codice, Aula nuoviDati)
-            throws ElementoNonTrovatoException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+    public void modificaAula(String codice, Aula nuoviDati) throws ElementoNonTrovatoException, ErroreArchivioException {
+        this.gestoreAule.modifica(codice, nuoviDati);
+        salvaArchivio();
     }
 
     /**
@@ -86,9 +105,25 @@ public class Applicazione {
      * - @throws AulaInUsoException se l'aula ha prenotazioni
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
-    public void eliminaAula(String codice)
-            throws ElementoNonTrovatoException, AulaInUsoException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+    public void eliminaAula(String codice) throws ElementoNonTrovatoException, AulaInUsoException, ErroreArchivioException {
+        // Salviamo l'aula da eliminare temporaneamente in una variabile
+        Aula aulaDaEliminare = this.gestoreAule.cercaPerCodice(codice);
+
+        // Verifichiamo che l'aula esista a tutti gli effetti 
+        if (aulaDaEliminare == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // In caso esista ma ha anche solo una prenotazione associata non possiamo
+        // eliminarla
+        if (this.gestorePrenotazioni.haPrenotazioni(aulaDaEliminare)) {
+            throw new AulaInUsoException(aulaDaEliminare);
+        }
+
+        // In caso esista e non ha nemmeno una prenotazione associata la eliminiamo e
+        // salviamo
+        this.gestoreAule.elimina(codice);
+        salvaArchivio();
     }
 
     // --- Consultazione e ricerca ---
@@ -99,7 +134,7 @@ public class Applicazione {
      * @return la lista di tutte le aule presenti in archivio
      */
     public List<Aula> getTutteAule() {
-        throw new UnsupportedOperationException();
+        return this.gestoreAule.getTutte();
     }
 
     /**
@@ -110,7 +145,13 @@ public class Applicazione {
      * @throws ElementoNonTrovatoException se non esiste un'aula con quel codice
      */
     public Aula cercaAulaPerCodice(String codice) throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+        Aula aula = this.gestoreAule.cercaPerCodice(codice);
+
+        // Se l'aula non esiste allora lanciamo l'eccezione ElementoNonTrovatoException
+        if (aula == null) {
+            throw new ElementoNonTrovatoException();
+        }
+        return aula;
     }
 
     /**
@@ -120,7 +161,7 @@ public class Applicazione {
      * @return la lista delle aule corrispondenti
      */
     public List<Aula> cercaAulePerNome(String nome) {
-        throw new UnsupportedOperationException();
+        return this.gestoreAule.cercaPerNome(nome);
     }
 
     /**
@@ -131,7 +172,7 @@ public class Applicazione {
      * @return la lista delle aule che soddisfano il requisito di capienza
      */
     public List<Aula> cercaAulePerCapienzaMinima(int capienzaMinima) {
-        throw new UnsupportedOperationException();
+        return this.gestoreAule.cercaPerCapienzaMinima(capienzaMinima);
     }
 
     // =========================================================================
@@ -149,7 +190,8 @@ public class Applicazione {
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
     public void inserisciDocente(Docente docente) throws ElementoDuplicatoException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+        this.gestoreDocenti.inserisci(docente);
+        salvaArchivio();
     }
 
     /**
@@ -163,9 +205,9 @@ public class Applicazione {
      * altro docente
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
-    public void modificaDocente(String email, Docente nuoviDati)
-            throws ElementoNonTrovatoException, ElementoDuplicatoException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+    public void modificaDocente(String email, Docente nuoviDati) throws ElementoNonTrovatoException, ElementoDuplicatoException, ErroreArchivioException {
+        this.gestoreDocenti.modifica(email, nuoviDati);
+        salvaArchivio();
     }
 
     /**
@@ -177,9 +219,25 @@ public class Applicazione {
      * - @throws DocenteInUsoException se il docente ha prenotazioni
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
-    public void eliminaDocente(String email)
-            throws ElementoNonTrovatoException, DocenteInUsoException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+    public void eliminaDocente(String email) throws ElementoNonTrovatoException, DocenteInUsoException, ErroreArchivioException {
+
+        // Salviamo il Docente in una variabile temporanea per effettuare le opportune verifiche 
+        Docente docente = this.gestoreDocenti.cercaPerEmail(email);
+
+        // Controlliamo se efettivamente esiste
+        if (docente == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // Se esiste allora controlliamo se è associato a qualche prenotazione, in caso non possiamo eliminarlo 
+        if (this.gestorePrenotazioni.haPrenotazioni(docente)) {
+            throw new DocenteInUsoException(docente);
+        }
+
+        // Se esiste e non è associato ad alcuna prenotazione lo eliminiamo e salviamo
+        this.gestoreDocenti.elimina(email);
+        salvaArchivio();
+
     }
 
     // --- Consultazione e ricerca ---
@@ -191,7 +249,7 @@ public class Applicazione {
      * @return la lista ordinata di tutti i docenti registrati
      */
     public List<Docente> getTuttiDocentiOrdinati() {
-        throw new UnsupportedOperationException();
+        return this.gestoreDocenti.getTuttiOrdinati();
     }
 
     /**
@@ -201,7 +259,7 @@ public class Applicazione {
      * @return il docente trovato, oppure {@code null} se non presente
      */
     public Docente cercaDocentePerEmail(String email) {
-        throw new UnsupportedOperationException();
+        return this.gestoreDocenti.cercaPerEmail(email);
     }
 
     /**
@@ -211,7 +269,7 @@ public class Applicazione {
      * @return la lista dei docenti corrispondenti
      */
     public List<Docente> cercaDocentiPerCognome(String cognome) {
-        throw new UnsupportedOperationException();
+        return this.gestoreDocenti.cercaPerCognome(cognome);
     }
 
     // =========================================================================
@@ -234,10 +292,10 @@ public class Applicazione {
      * impegnato nella fascia
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
-    public void inserisciPrenotazioneSingola(Aula aula, Docente docente, TipoAttivita tipo, String denominazione,
-            LocalDate data, LocalTime oraInizio, LocalTime oraFine)
-            throws SovrapposizioneException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+    public void inserisciPrenotazioneSingola(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate data, LocalTime oraInizio,
+            LocalTime oraFine) throws SovrapposizioneException, ErroreArchivioException {
+        this.gestorePrenotazioni.inserisciSingola(aula, docente, tipo, denominazione, data, oraInizio, oraFine);
+        salvaArchivio();
     }
 
     /**
@@ -255,10 +313,10 @@ public class Applicazione {
      * non viene inserita nessuna occorrenza
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
-    public void inserisciPrenotazioneRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione,
-            LocalDate dataPrimaOccorrenza, LocalTime oraInizio, LocalTime oraFine, LocalDate dataTermine)
-            throws SovrapposizioneException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+    public void inserisciPrenotazioneRicorrente(Aula aula, Docente docente, TipoAttivita tipo, String denominazione, LocalDate dataPrimaOccorrenza,
+            LocalTime oraInizio, LocalTime oraFine, LocalDate dataTermine) throws SovrapposizioneException, ErroreArchivioException {
+        this.gestorePrenotazioni.inserisciRicorrente(aula, docente, tipo, denominazione, dataPrimaOccorrenza, oraInizio, oraFine, dataTermine);
+        salvaArchivio();
     }
 
     /**
@@ -270,7 +328,9 @@ public class Applicazione {
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
     public void cancellaPrenotazione(int codice) throws ElementoNonTrovatoException, ErroreArchivioException {
-        throw new UnsupportedOperationException();
+        // Dell'eleminazione e ne occupa direttamente la classe GestorePrenotazione.java
+        this.gestorePrenotazioni.cancella(codice);
+        salvaArchivio();
     }
 
     /**
@@ -282,7 +342,9 @@ public class Applicazione {
      * - @throws ErroreArchivioException se il salvataggio su file non riesce
      */
     public void cancellaFutureDellaSerie(String idSerie, LocalDate dataRiferimento) throws ErroreArchivioException {
-        throw new UnsupportedOperationException();
+        if (this.gestorePrenotazioni.cancellaFutureDellaSerie(idSerie, dataRiferimento) > 0) {
+            salvaArchivio();
+        }
     }
 
     // --- Disponibilità, consultazione e filtri ---
@@ -298,7 +360,7 @@ public class Applicazione {
      * @return la lista delle aule libere nella fascia oraria indicata
      */
     public List<Aula> auleDisponibili(LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
-        throw new UnsupportedOperationException();
+        return this.gestorePrenotazioni.aulePerFascia(this.gestoreAule.getTutte(), data, oraInizio, oraFine);
     }
 
     /**
@@ -310,7 +372,7 @@ public class Applicazione {
      * @return la lista ordinata delle prenotazioni
      */
     public List<Prenotazione> getPrenotazioniOrdinate(boolean crescente) {
-        throw new UnsupportedOperationException();
+        return this.gestorePrenotazioni.getTutteOrdinate(crescente);
     }
 
     /**
@@ -323,9 +385,22 @@ public class Applicazione {
      * @return la lista ordinata delle prenotazioni associate all'aula
      * @throws ElementoNonTrovatoException se non esiste un'aula con quel codice
      */
-    public List<Prenotazione> filtraPrenotazioniPerAula(String codiceAula, boolean crescente)
-            throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+    public List<Prenotazione> filtraPrenotazioniPerAula(String codiceAula, boolean crescente) throws ElementoNonTrovatoException {
+
+        // Verifichiamo prima l'esistenza effettiva dell'aula
+        Aula aula = this.gestoreAule.cercaPerCodice(codiceAula);
+
+        if (aula == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // Sulla base del valore booleano crescente dovremmo invertire o meno la lista filtrata
+        List<Prenotazione> listaFiltrataPerAula = new ArrayList<>(this.gestorePrenotazioni.filtraPerAula(aula));
+        if (!crescente) {
+            Collections.reverse(listaFiltrataPerAula);
+        }
+        return listaFiltrataPerAula;
+
     }
 
     /**
@@ -338,9 +413,21 @@ public class Applicazione {
      * @return la lista ordinata delle prenotazioni associate al docente
      * @throws ElementoNonTrovatoException se non esiste un docente con quell'e-mail
      */
-    public List<Prenotazione> filtraPrenotazioniPerDocente(String emailDocente, boolean crescente)
-            throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+    public List<Prenotazione> filtraPrenotazioniPerDocente(String emailDocente, boolean crescente) throws ElementoNonTrovatoException {
+
+        // Verifichiamo prima l'esistenza effettiva del Docente 
+        Docente docente = this.gestoreDocenti.cercaPerEmail(emailDocente);
+
+        if (docente == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // Alla stregua del metodo precedente verifichiamo il valore booleano
+        List<Prenotazione> listaFiltrataPerDocente = new ArrayList<>(this.gestorePrenotazioni.filtraPerDocente(docente));
+        if (!crescente) {
+            Collections.reverse(listaFiltrataPerDocente);
+        }
+        return listaFiltrataPerDocente;
     }
 
     /**
@@ -355,9 +442,32 @@ public class Applicazione {
      * @throws ElementoNonTrovatoException se il codice aula o l'e-mail del docente
      *                                     non esistono
      */
-    public List<Prenotazione> filtraPrenotazioni(String codiceAula, String emailDocente, boolean crescente)
-            throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+    public List<Prenotazione> filtraPrenotazioni(String codiceAula, String emailDocente, boolean crescente) throws ElementoNonTrovatoException {
+
+        // Verifichiamo l'esistenza sia dell'Aula che del Docente
+        Aula aula = this.gestoreAule.cercaPerCodice(codiceAula);
+        Docente docente = this.gestoreDocenti.cercaPerEmail(emailDocente);
+
+        if (aula == null || docente == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // Se entrambi esistono allora prendiamo prima la lista della Prenotazioni ordinate per Aula e poi la filtriamo per docente
+        List<Prenotazione> listaFiltrataPerDocenteAula = new ArrayList<>();
+
+        for (Prenotazione prenotazione : this.gestorePrenotazioni.filtraPerAula(aula)) {
+
+            // Se il docente coincide la salviamo nella lista locale, (il metodo equals è stato Overridato nella classe Docente)
+            if (prenotazione.getDocente().equals(docente)) {
+                listaFiltrataPerDocenteAula.add(prenotazione);
+            }
+        }
+
+        // Controlliamo l'ordine richiesto 
+        if (!crescente) {
+            Collections.reverse(listaFiltrataPerDocenteAula);
+        }
+        return listaFiltrataPerDocenteAula;
     }
 
     /**
@@ -370,8 +480,29 @@ public class Applicazione {
      * @throws ElementoNonTrovatoException se non esiste una serie con
      *                                     quell'identificativo
      */
-    public List<Prenotazione> getFutureDellaSerie(String idSerie, LocalDate dataRiferimento)
-            throws ElementoNonTrovatoException {
-        throw new UnsupportedOperationException();
+    public List<Prenotazione> getFutureDellaSerie(String idSerie, LocalDate dataRiferimento) throws ElementoNonTrovatoException {
+
+        // Controllo preventivo 
+        if (idSerie == null) {
+            throw new ElementoNonTrovatoException();
+        }
+
+        // Salviamo la lista delle Prenotazioni per filtrare solo quelle future alla data di riferimento
+        List<Prenotazione> listaPrenotazioniFuture = new ArrayList<>();
+        boolean flagEsistenza = false;
+
+        for (Prenotazione prenotazione : this.gestorePrenotazioni.getTutteOrdinate(true)) {
+            if ((prenotazione.getIdSerie() != null) && prenotazione.getIdSerie().compareTo(idSerie) == 0) {
+                flagEsistenza = true;
+                if (prenotazione.isFutura(dataRiferimento)) {
+                    listaPrenotazioniFuture.add(prenotazione);
+                }
+            }
+        }
+
+        if (!flagEsistenza) {
+            throw new ElementoNonTrovatoException();
+        }
+        return listaPrenotazioniFuture;
     }
 }

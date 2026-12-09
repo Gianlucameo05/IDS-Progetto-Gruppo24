@@ -1,5 +1,7 @@
 package gruppo24.controller;
 
+import gruppo24.exception.EccezioneGenerica;
+import gruppo24.exception.ElementoDuplicatoException;
 import gruppo24.model.Docente;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -29,6 +31,9 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
      * inserimento.
      */
     private Docente docenteDaModificare;
+
+    /** Espressione regolare per la validazione del formato dell'e-mail istituzionale. */
+    private static final String REGEX_EMAIL = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$";
 
     // --- Componenti dell'interfaccia (FXML) ---
 
@@ -60,7 +65,21 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
      *                modulo.
      */
     public void setDocenteDaModificare(Docente docente) {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Da specifica 
+        this.docenteDaModificare = docente;
+
+        // Verifica Preliminare 
+        if (docente != null) {
+
+            // Possiamo cambiare titolo del pop-up
+            this.lblTitolo.setText("Modifica Docente");
+
+            // Precompiliamo i campi della finestra 
+            precompilaCampi();
+
+        }
+
     }
 
     // =========================================================================
@@ -75,7 +94,12 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Dobbiamo pulire eventuali errori casomai siano presenti nei campi 
+        pulisciErrori(txtNome, txtCognome, txtEmail);
+
+        // A questo punto impostiamo il titolo iniziale per la modalità d'inserimento
+        this.lblTitolo.setText("Nuovo Docente");
     }
 
     // =========================================================================
@@ -90,7 +114,35 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
      */
     @FXML
     private void conferma() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Se i campi non sono validi interrompiamo la risposta
+        if (!validaCampi()) {
+            return;
+        }
+
+        // Blocco Try-catch in cui sulla base dell'evento invocheremo modificaDocente() o inserisciDocente()
+        try {
+
+            // Se i campi sono validi allora creiamo il Docente con i relativi nuovi dati
+            Docente nuovoDocente = new Docente(this.txtNome.getText().trim(), this.txtCognome.getText().trim(), this.txtEmail.getText().trim());
+
+            if (this.docenteDaModificare == null) {
+                this.applicazione.inserisciDocente(nuovoDocente);
+            } else {
+                this.applicazione.modificaDocente(this.docenteDaModificare.getEmail(), nuovoDocente);
+                mostraInfo("Docente modificato con successo.");
+            }
+
+            // Se le operazioni hanno successo arriviamo a questo punto del try, confermiamo e chiudiamo
+            confermaEChiudi(lblTitolo);
+
+        } catch (ElementoDuplicatoException e) {
+            segnaErrore(txtEmail);
+            mostraErrore(e.getMessage());
+        } catch (EccezioneGenerica | IllegalArgumentException e) {
+            mostraErrore(e.getMessage());
+        }
+
     }
 
     /**
@@ -99,7 +151,7 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
      */
     @FXML
     private void annulla() {
-        throw new UnsupportedOperationException("Da implementare");
+        chiudiFinestra(lblTitolo);
     }
 
     // =========================================================================
@@ -115,7 +167,38 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
      *         altrimenti.
      */
     private boolean validaCampi() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Pulizia preliminare 
+        pulisciErrori(txtNome, txtCognome, txtEmail);
+
+        String nome = txtNome.getText().trim();
+        String cognome = txtCognome.getText().trim();
+        String email = txtEmail.getText().trim();
+
+        boolean valido = true;
+
+        if (nome.isEmpty()) {
+            segnaErrore(txtNome);
+            valido = false;
+        }
+
+        if (cognome.isEmpty()) {
+            segnaErrore(txtCognome);
+            valido = false;
+        }
+
+        if (email.isEmpty() || !email.matches(REGEX_EMAIL)) {
+            segnaErrore(txtEmail);
+            valido = false;
+        }
+
+        if (!valido) {
+            mostraErrore("Compilare tutti i campi obbligatori e inserire un'e-mail istituzionale valida.");
+            return false;
+        }
+
+        return true;
+
     }
 
     /**
@@ -123,6 +206,13 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
      *        {@link #docenteDaModificare}.
      */
     private void precompilaCampi() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Verifica preliminare per confermare che ci troviamo in una modifica
+        if (this.docenteDaModificare != null) {
+            this.txtNome.setText(this.docenteDaModificare.getNome());
+            this.txtCognome.setText(this.docenteDaModificare.getCognome());
+            this.txtEmail.setText(this.docenteDaModificare.getEmail());
+        }
+
     }
 }
