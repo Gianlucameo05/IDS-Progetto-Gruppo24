@@ -85,8 +85,8 @@
             <children>
                 <TableView fx:id="tabellaPrenotazioni" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="modern-table" VBox.vgrow="ALWAYS">
                     <columns>
-                        <TableColumn fx:id="colCodice" maxWidth="115.0" minWidth="85.0" prefWidth="90.0" styleClass="col-muted" text="Codice" />
-                        <TableColumn fx:id="colData" minWidth="90.0" prefWidth="105.0" text="Data" />
+                        <TableColumn fx:id="colCodice" maxWidth="85.0" minWidth="85.0" prefWidth="90.0" styleClass="col-muted" text="Codice" />
+                        <TableColumn fx:id="colData" maxWidth="150.0" minWidth="115.0" prefWidth="130.0" text="Data" />
                         <TableColumn fx:id="colOrario" minWidth="100.0" prefWidth="118.0" styleClass="col-bold" text="Orario" />
                         <TableColumn fx:id="colDenominazione" minWidth="160.0" prefWidth="220.0" text="Attività" />
                         <TableColumn fx:id="colTipo" minWidth="90.0" prefWidth="105.0" text="Tipo" />

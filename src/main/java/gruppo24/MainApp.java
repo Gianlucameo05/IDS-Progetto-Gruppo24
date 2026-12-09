@@ -82,6 +82,7 @@ public class MainApp extends Application {
         // Settiamo lo stage, scena, titolo e show
         primaryStage.setScene(scenaPrimaria);
         primaryStage.setTitle(TITOLO_APPLICAZIONE);
+        primaryStage.setMaximized(true);
         primaryStage.show();
     }
 

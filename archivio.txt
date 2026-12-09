@@ -21,3 +21,4 @@ codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; 
 10;A4;g.lmeo@unisa.studenti.it;Seminario;ASD;2027-11-30;09:00;11:00;
 11;A1;m.vecchione@unisa.studenti.it;Altro;ASD;2026-11-30;11:00;12:00;
 12;A3;a.trocchia2@unisa.studenti.it;Seminario;Batterie a litio;2027-12-07;09:00;11:00;
+13;A3;a.luminelli1@unisa.studenti.it;Esame;Ing. software;2026-12-17;08:00;12:00;

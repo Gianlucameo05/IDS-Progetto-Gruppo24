@@ -64,8 +64,8 @@
                 <!-- Tipo Attività e Denominazione -->
                 <GridPane hgap="16.0">
                     <columnConstraints>
-                        <ColumnConstraints hgrow="ALWAYS" percentWidth="38.0" />
-                        <ColumnConstraints hgrow="ALWAYS" percentWidth="62.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
                     </columnConstraints>
                     <rowConstraints>
                         <RowConstraints vgrow="SOMETIMES" />
@@ -87,11 +87,10 @@
                 </GridPane>
 
                 <!-- Data e Fascia Oraria -->
-                <GridPane hgap="14.0">
+                <GridPane hgap="16.0">
                     <columnConstraints>
-                        <ColumnConstraints hgrow="ALWAYS" percentWidth="44.0" />
-                        <ColumnConstraints hgrow="ALWAYS" percentWidth="28.0" />
-                        <ColumnConstraints hgrow="ALWAYS" percentWidth="28.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
                     </columnConstraints>
                     <rowConstraints>
                         <RowConstraints vgrow="SOMETIMES" />
@@ -103,18 +102,22 @@
                                 <DatePicker fx:id="dpData" maxWidth="1.7976931348623157E308" promptText="gg/mm/aaaa" styleClass="date-field" />
                             </children>
                         </VBox>
-                        <VBox spacing="6.0" GridPane.columnIndex="1">
+                        <HBox spacing="10.0" GridPane.columnIndex="1">
+                        <children>
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                             <children>
                                 <Label styleClass="form-label" text="Ora Inizio *" />
                                 <TextField fx:id="txtOraInizio" promptText="Es. 09:00" styleClass="input-field" />
                             </children>
                         </VBox>
-                        <VBox spacing="6.0" GridPane.columnIndex="2">
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                             <children>
                                 <Label styleClass="form-label" text="Ora Fine *" />
                                 <TextField fx:id="txtOraFine" promptText="Es. 11:00" styleClass="input-field" />
                             </children>
                         </VBox>
+                        </children>
+                        </HBox>
                     </children>
                 </GridPane>
 
