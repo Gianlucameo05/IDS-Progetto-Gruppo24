@@ -105,7 +105,7 @@ public class Docente {
 
         if (obj instanceof Docente) {
             Docente altro = (Docente) obj;
-            return this.email.equals(altro.email);
+            return this.email.equalsIgnoreCase(altro.email);
         }
 
         return false;
@@ -120,7 +120,7 @@ public class Docente {
      */
     @Override
     public int hashCode() {
-        return this.email.hashCode();
+        return this.email.toLowerCase().hashCode();
     }
 
 }
