@@ -1,5 +1,10 @@
 package gruppo24.controller;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+
 import gruppo24.model.Aula;
 import gruppo24.model.Docente;
 import gruppo24.model.TipoAttivita;
@@ -153,6 +158,81 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
      * @return {@code true} se tutti i campi sono validi, {@code false} altrimenti.
      */
     private boolean validaCampi() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Vengono tolte le segnalazioni di errore rimaste da un tentativo precedente
+        pulisciErrori(cmbAula, cmbDocente, cmbTipoAttivita, txtDenominazione, dpData, txtOraInizio, txtOraFine, dpDataTermine); 
+
+        boolean valido = true;
+
+        // Aula, docente, tipo di attività e data devono essere stati scelti
+        if (cmbAula.getValue() == null) {
+            segnaErrore(cmbAula);
+            valido = false;
+        }
+        if (cmbDocente.getValue() == null) {
+            segnaErrore(cmbDocente);
+            valido = false;
+        }
+        if (cmbTipoAttivita.getValue() == null) {
+            segnaErrore(cmbTipoAttivita);
+            valido = false;
+        }
+        if (dpData.getValue() == null) {
+            segnaErrore(dpData);
+            valido = false;
+        }
+
+        // La denominazione non può essere vuota
+        if (txtDenominazione.getText().trim().isEmpty()) {
+            segnaErrore(txtDenominazione);
+            valido = false;
+        }
+
+        // Le due ore devono essere scritte nel formato HH:mm (per esempio 09:00)
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm");
+        LocalTime oraInizio = null;
+        LocalTime oraFine = null;
+
+        try {
+            oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), formato);
+        } catch (DateTimeParseException e) {
+            segnaErrore(txtOraInizio);
+            valido = false;
+        }
+
+        try {
+            oraFine = LocalTime.parse(txtOraFine.getText().trim(), formato);
+        } catch (DateTimeParseException e) {
+            segnaErrore(txtOraFine);
+            valido = false;
+        }
+
+        // Se entrambe le ore sono valide, l'ora di fine deve venire dopo l'ora di inizio
+        if (oraInizio != null && oraFine != null && !oraFine.isAfter(oraInizio)) {
+            segnaErrore(txtOraFine);
+            valido = false;
+        }
+
+        // Per una prenotazione ricorrente la data di termine è obbligatoria e non può precedere la data
+        if (chkRicorrente.isSelected()) {
+            LocalDate data = dpData.getValue();
+            LocalDate dataTermine = dpDataTermine.getValue();
+
+            if (dataTermine == null) {
+                segnaErrore(dpDataTermine);
+                valido = false;
+            } else if (data != null && dataTermine.isBefore(data)) {
+                segnaErrore(dpDataTermine);
+                valido = false;
+            }
+        }
+
+        // Se almeno un controllo non è andato a buon fine viene mostrato un unico messaggio
+        if (!valido) {
+            mostraErrore("Compilare tutti i campi obbligatori: le ore vanno scritte nel formato HH:mm, "
+                    + "l'ora di fine deve seguire l'ora di inizio e la data di termine non può precedere la data.");
+        }
+
+        return valido;
     }
 }
