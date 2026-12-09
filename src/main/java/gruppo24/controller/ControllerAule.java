@@ -7,6 +7,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
  * @brief Controller della sezione dedicata alla gestione delle aule.
@@ -147,11 +148,18 @@ public class ControllerAule extends ControllerSezione {
     // --- Configurazione componenti grafici ---
 
     /**
-     * @brief Associa le proprietà di {@link Aula} alle colonne della tabella e
-     *        imposta il placeholder vuoto.
+     * @brief Associa le proprietà di {@link Aula} alle colonne della tabella. 
+     * Il messaggio per la tabella vuota è definito nel file FXML.
      */
     private void configuraTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Ogni colonna mostra un dato dell'aula: PropertyValueFactory("codice") chiama getCodice() 
+           su ogni aula della tabella, "nome" chiama getNome() e così via */
+        colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
+        colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+        colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
+        colPiano.setCellValueFactory(new PropertyValueFactory<>("piano"));
+        colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
     }
 
     /**
@@ -159,6 +167,10 @@ public class ControllerAule extends ControllerSezione {
      *        nessuna riga è selezionata.
      */
     private void configuraBindingPulsanti() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Modifica ed elimina sono disabilitati quando nessuna riga è selezionata (UC-AUL-02, UC-AUL-03).
+           Il binding collega lo stato dei pulsanti alla selezione: si aggiornano da soli a ogni cambio */
+        btnModifica.disableProperty().bind(tabellaAule.getSelectionModel().selectedItemProperty().isNull());
+        btnElimina.disableProperty().bind(tabellaAule.getSelectionModel().selectedItemProperty().isNull());
     }
 }
