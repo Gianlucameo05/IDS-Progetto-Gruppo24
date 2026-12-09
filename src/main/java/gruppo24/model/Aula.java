@@ -167,4 +167,14 @@ public class Aula {
         // Calcolato sul codice normalizzato: due aule uguali per equals devono avere lo stesso hashCode
         return codice.trim().toUpperCase().hashCode();
     }
+
+    /**
+     * @brief Restituisce il testo con cui l'aula viene mostrata, per esempio nei menu a tendina.
+     * 
+     * @return  il codice e il nome dell'aula, nella forma "codice - nome"
+     */
+    @Override
+    public String toString() {
+        return codice + " - " + nome;
+    }
 }
