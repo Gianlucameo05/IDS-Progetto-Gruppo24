@@ -4,7 +4,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 
+import gruppo24.exception.ErroreArchivioException;
+import gruppo24.exception.SovrapposizioneException;
 import gruppo24.model.Aula;
 import gruppo24.model.Docente;
 import gruppo24.model.TipoAttivita;
@@ -131,7 +134,44 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
      */
     @FXML
     private void conferma() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Se i dati inseriti non sono validi la finestra resta aperta e non viene salvato niente
+        if(!validaCampi()) {
+            return;
+        }
+
+        // Vengono letti i valori inseriti: le due ore vengono trasformate da testo in orario
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm");
+        Aula aula = cmbAula.getValue();
+        Docente docente = cmbDocente.getValue();
+        TipoAttivita tipo = cmbTipoAttivita.getValue();
+        String denominazione = txtDenominazione.getText().trim();
+        LocalDate data = dpData.getValue();
+        LocalTime oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), formato);
+        LocalTime oraFine = LocalTime.parse(txtOraFine.getText().trim(), formato);
+
+        try {
+            if (!chkRicorrente.isSelected()) {
+                // Prenotazione singola
+                applicazione.inserisciPrenotazioneSingola(aula, docente, tipo, denominazione, data, oraInizio, oraFine);
+                mostraInfo("Prenotazione singola registrata con successo.");
+            } else {
+                // Prenotazione ricorrente: una occorrenza a settimana, dalla data fino alla data di termine compresa
+                LocalDate dataTermine = dpDataTermine.getValue();
+                applicazione.inserisciPrenotazioneRicorrente(aula, docente, tipo, denominazione, data, oraInizio, oraFine, dataTermine);
+                long occorrenze = ChronoUnit.WEEKS.between(data, dataTermine) + 1;
+                mostraInfo("Prenotazione ricorrente registrata con successo: create " + occorrenze + " occorrenze.");
+            }
+
+            // L'inserimento è riuscito e la finestra viene chiusa
+            confermaEChiudi(txtDenominazione);
+
+        } catch (SovrapposizioneException e) {
+            // L'aula o il docente sono già occupati in quella fascia: la finestra resta aperta
+            mostraErrore(e.getMessage());
+        } catch (ErroreArchivioException | IllegalArgumentException e) {
+            mostraErrore(e.getMessage());
+        }
     }
 
     /**
