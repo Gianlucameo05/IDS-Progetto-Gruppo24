@@ -11,6 +11,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.collections.FXCollections;
 import java.util.List;
 import gruppo24.exception.ElementoNonTrovatoException;
+import gruppo24.exception.AulaInUsoException;
+import gruppo24.exception.ErroreArchivioException;
 
 /**
  * @brief Controller della sezione dedicata alla gestione delle aule.
@@ -205,7 +207,11 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void apriInserimentoAula() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        /* Apre la finestra di dialogo vuota per inserire una nuova aula (UC-AUL-01).
+           Inoltre, non ci sono dati da passare al dialogo, dunque l'ultimo parametro è null.
+           Se l'utente conferma, apriDialogo aggiorna da solo la tabella */
+        apriDialogo(PercorsoFXML.DIALOGO_AULA, "Nuova Aula", null);
     }
 
     /**
@@ -214,7 +220,16 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void apriModificaAula() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Aula selezionata nella tabella; se nessuna è selezionata non c'è niente da modificare
+        Aula selezionata = tabellaAule.getSelectionModel().getSelectedItem();
+        if(selezionata == null) {
+            return;
+        }
+
+        /* Apre lo stesso dialogo, ma prima di mostrarlo gli passa l'aula da modificare, 
+           così i campi vengono precompilati con i suoi dati (UC-AUL-02) */
+        apriDialogo(PercorsoFXML.DIALOGO_AULA, "Modifica Aula", (ControllerDialogoAula c) -> c.setAulaDaModificare(selezionata));
     }
 
     /**
@@ -223,7 +238,30 @@ public class ControllerAule extends ControllerSezione {
      */
     @FXML
     private void eliminaAulaSelezionata() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Aula selezionata nella tabella; se nessuna è selezionata non c'è niente da eliminare
+        Aula selezionata = tabellaAule.getSelectionModel().getSelectedItem();
+        if(selezionata == null) {
+            return;
+        }
+
+        // Prima di un'operazione irreversibile si chiede conferma all'utente 
+        boolean confermato = chiediConferma("Eliminare definitivamente l'aula " 
+                + selezionata.getCodice() + " (" + selezionata.getNome() + ")?");
+        if(!confermato) {
+            return;
+        }
+
+        /* Applicazione elimina l'aula solo se non ha prenotazioni e poi salva su file (UC-AUL-03).
+           In caso di problema l'aula resta e viene mostrato il messaggio dell'eccezione */
+        try {
+            applicazione.eliminaAula(selezionata.getCodice());
+            aggiornaTabella();                
+            mostraInfo("Aula eliminata con successo.");
+        
+        } catch (AulaInUsoException | ElementoNonTrovatoException | ErroreArchivioException e) {
+            mostraErrore(e.getMessage());
+        }
     }
 
     // =========================================================================
