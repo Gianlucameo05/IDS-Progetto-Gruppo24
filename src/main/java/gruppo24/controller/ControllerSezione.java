@@ -77,13 +77,15 @@ public abstract class ControllerSezione extends ControllerGenerico {
 
             stage.showAndWait();
 
-            if (controller.isConfermato())
+            boolean confermato = controller.isConfermato();
+
+            if (confermato)
                 aggiornaTabella();
 
-            return controller.isConfermato();
+            return confermato;
 
         } catch (IOException e) {
-            mostraErrore("Impossibile aprire la finestra richiesta.");
+            mostraErrore("Impossibile aprire la finestra: " + e.getMessage());
             return false;
         }
     }
