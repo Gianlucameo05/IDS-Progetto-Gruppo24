@@ -8,6 +8,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TextField;
+import javafx.collections.FXCollections;
 
 /**
  * @brief Controller della finestra di dialogo per l'inserimento di una
@@ -81,7 +82,17 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Vengono riempiti i tre menu a tendina: aule e docenti presi dall'archivio, tipi di attività presi dall'enum
+        cmbAula.setItems(FXCollections.observableArrayList(applicazione.getTutteAule()));
+        cmbDocente.setItems(FXCollections.observableArrayList(applicazione.getTuttiDocentiOrdinati()));
+        cmbTipoAttivita.setItems(FXCollections.observableArrayList(TipoAttivita.values()));
+
+        // Il campo della data di termine viene disattivato perché serve solo per le prenotazioni ricorrenti
+        aggiornaModalitaRicorrente();
+
+        // Vengono tolte dai campi le eventuali segnalazioni di errore rimaste da un tentativo precedente
+        pulisciErrori(cmbAula, cmbDocente, cmbTipoAttivita, txtDenominazione, dpData, txtOraInizio, txtOraFine, dpDataTermine);
     }
 
     // =========================================================================
@@ -96,7 +107,15 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
      */
     @FXML
     private void aggiornaModalitaRicorrente() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Il campo della data di termine è attivo solo quando la casella "ricorrente" è spuntata
+        dpDataTermine.setDisable(!chkRicorrente.isSelected());
+
+        // Se la casella non è spuntata, la data di termine viene cancellata insieme all'eventuale segnalazione di errore
+        if(!chkRicorrente.isSelected()) {
+            dpDataTermine.setValue(null);   
+            pulisciErrori(dpDataTermine);
+        }
     }
 
     // --- Conferma e annullamento ---
@@ -116,7 +135,9 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
      */
     @FXML
     private void annulla() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // La finestra viene chiusa senza salvare. Il campo indicato serve solo a individuare quale finestra chiudere
+        chiudiFinestra(txtDenominazione);
     }
 
     // =========================================================================
