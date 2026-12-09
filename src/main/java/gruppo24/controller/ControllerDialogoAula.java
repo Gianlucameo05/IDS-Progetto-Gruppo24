@@ -137,7 +137,58 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
      *         altrimenti.
      */
     private boolean validaCampi() {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Toglie gli eventuali bordi rossi di un controllo precedente
+        pulisciErrori(txtCodice, txtNome, txtEdificio, txtPiano, txtCapienza);
+
+        // Diventa false appena un campo risulta sbagliato
+        boolean valido = true;
+
+        // Codice, nome ed edificio non possono essere vuoti
+        if(txtCodice.getText().trim().isEmpty()) {
+            segnaErrore(txtCodice);
+            valido = false;
+        }
+
+        if(txtNome.getText().trim().isEmpty()) {
+            segnaErrore(txtNome);
+            valido = false;
+        }
+
+        if(txtEdificio.getText().trim().isEmpty()) {
+            segnaErrore(txtEdificio);
+            valido = false;
+        }
+
+        /* Il piano deve essere un numero intero (anche 0 o negativo). 
+           Se il testo non è un numero (o è vuoto), parseInt lancia NumberFormatException */
+        try {
+            Integer.parseInt(txtPiano.getText().trim());
+        } catch (NumberFormatException e) {
+            segnaErrore(txtPiano);
+            valido = false;
+        }
+
+        /* La capienza deve essere un numero intero maggiore di 0. 
+           Se non è un numero resta 0, quindi viene segnata come errore. */
+        int capienza = 0;
+        try {
+            capienza = Integer.parseInt(txtCapienza.getText().trim());
+        } catch (NumberFormatException e) {
+            capienza = 0;
+        }
+
+        if(capienza <= 0) {
+            segnaErrore(txtCapienza);
+            valido = false;
+        }
+
+        if(!valido) {
+            mostraErrore("Compilare tutti i campi obbligatori: il piano deve essere un numero intero " 
+                + "e la capienza un numero intero maggiore di 0.");
+        }
+
+        return valido;
     }
 
     /**
