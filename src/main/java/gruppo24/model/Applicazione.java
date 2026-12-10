@@ -2,6 +2,7 @@ package gruppo24.model;
 
 import gruppo24.exception.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,6 +24,7 @@ public class Applicazione {
     private final GestoreDocenti gestoreDocenti;
     private final GestorePrenotazioni gestorePrenotazioni;
     private final Archivio archivio;
+    private LocalDateTime ultimoSalvataggio = null;
 
     // =========================================================================
     // 2. COSTRUTTORE E AVVIO + metodo di servizio private
@@ -55,6 +57,9 @@ public class Applicazione {
         this.gestoreDocenti.carica(listeIniziali.getDocenti());
         this.gestorePrenotazioni.carica(listeIniziali.getPrenotazioni());
 
+        // Impostiamo l'orario attuale per l'ultimo salvataggio
+        this.ultimoSalvataggio = LocalDateTime.now();
+
     }
 
     /**
@@ -64,6 +69,9 @@ public class Applicazione {
      */
     private void salvaArchivio() throws ErroreArchivioException {
         archivio.salva(this.gestoreAule.getTutte(), this.gestoreDocenti.getTuttiOrdinati(), this.gestorePrenotazioni.getTutte());
+
+        // Dopo aver salvato aggiorniamo l'orario dell'ultimo salvataggio a quello attuale 
+        this.ultimoSalvataggio = LocalDateTime.now();
     }
     // =========================================================================
     // 3. GESTIONE AULE
@@ -504,5 +512,13 @@ public class Applicazione {
             throw new ElementoNonTrovatoException();
         }
         return listaPrenotazioniFuture;
+    }
+
+    /**
+     * 
+     * @return l'orario dell'ultimo salvataggio effettuato sull'archivio
+     */
+    public LocalDateTime getUltimoSalvataggio() {
+        return ultimoSalvataggio;
     }
 }
