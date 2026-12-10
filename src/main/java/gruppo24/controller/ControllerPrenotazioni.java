@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 import gruppo24.exception.ElementoNonTrovatoException;
 import gruppo24.exception.ErroreArchivioException;
@@ -45,14 +47,9 @@ public class ControllerPrenotazioni extends ControllerSezione {
 
     // --- Stato interno della vista ---
 
-    /**
-     * Indica se la tabella è attualmente ordinata in senso cronologico crescente.
-     */
-    private boolean ordineCrescente;
-
     // --- Tabella e colonne ---
     /** Formattatore per la data in tabella (es. "Gio 03/12"). */
-    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("EEE dd/MM", Locale.ITALIAN);
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("EEE dd/MM/yyyy", Locale.ITALIAN);
 
     /** Formattatore per gli orari di inizio e fine (es. "09:00"). */
     private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -137,7 +134,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
      */
     @Override
     protected void inizializzaDati() {
-        this.ordineCrescente = true;
+        this.tglOrdinaData.setSelected(false);
 
         configuraTabella();
 
@@ -152,11 +149,13 @@ public class ControllerPrenotazioni extends ControllerSezione {
      */
     @Override
     protected void aggiornaTabella() {
-        tabellaPrenotazioni.setItems(
-            FXCollections.observableArrayList(
-                applicazione.getPrenotazioniOrdinate(ordineCrescente)
-            )
-        );
+        List<Prenotazione> lista = new ArrayList<>(applicazione.getPrenotazioniOrdinate(true));
+
+        if (!tglOrdinaData.isSelected()) {
+            lista.sort(Comparator.comparing((Prenotazione p) -> p.getCodice()));
+        }
+
+        tabellaPrenotazioni.setItems(FXCollections.observableArrayList(lista));
         this.tabellaPrenotazioni.refresh();
         aggiornaStatoPulsanti();
     }
@@ -186,13 +185,16 @@ public class ControllerPrenotazioni extends ControllerSezione {
             List<Prenotazione> prenotazioniFiltrate;
 
             if(!codiceAula.isEmpty() && emailDocente.isEmpty())
-                prenotazioniFiltrate = applicazione.filtraPrenotazioniPerAula(codiceAula, ordineCrescente);
+                prenotazioniFiltrate = applicazione.filtraPrenotazioniPerAula(codiceAula, true);
             
             else if(codiceAula.isEmpty() && !emailDocente.isEmpty())
-                prenotazioniFiltrate = applicazione.filtraPrenotazioniPerDocente(emailDocente, ordineCrescente);
+                prenotazioniFiltrate = applicazione.filtraPrenotazioniPerDocente(emailDocente, true);
 
             else
-                prenotazioniFiltrate = applicazione.filtraPrenotazioni(codiceAula, emailDocente, ordineCrescente);
+                prenotazioniFiltrate = applicazione.filtraPrenotazioni(codiceAula, emailDocente, true);
+
+            if (!tglOrdinaData.isSelected())
+                prenotazioniFiltrate.sort(Comparator.comparing((Prenotazione p) -> p.getCodice()));
 
             tabellaPrenotazioni.setItems(FXCollections.observableArrayList(prenotazioniFiltrate));
 
@@ -238,10 +240,10 @@ public class ControllerPrenotazioni extends ControllerSezione {
      */
     @FXML
     private void invertiOrdine() {
-        this.ordineCrescente = !ordineCrescente;
-
-        if(!txtFiltroAula.getText().isEmpty() || !txtFiltroDocente.getText().isEmpty())
+        
+        if(!txtFiltroAula.getText().trim().isEmpty() || !txtFiltroDocente.getText().trim().isEmpty())
             applicaFiltri();
+
         else
             aggiornaTabella();
     }
