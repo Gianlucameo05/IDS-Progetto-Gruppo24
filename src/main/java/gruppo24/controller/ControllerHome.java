@@ -11,6 +11,7 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import java.time.LocalTime;
 
 /**
  * @brief Controller della sezione Home (dashboard iniziale dell'applicazione).
@@ -233,10 +234,62 @@ public class ControllerHome extends ControllerSezione {
 
     /**
      * @brief Determina la fascia oraria con maggiore concentrazione di prenotazioni nella giornata.
+     * 
      * @param oggi Elenco delle prenotazioni della data odierna.
      * @return Stringa descrittiva della fascia di punta (es. "09:00 - 13:00") oppure "—" se assente.
      */
     private String calcolaFasciaDiPunta(List<Prenotazione> oggi) {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // Senza prenotazioni nella giornata non esiste una fascia di punta
+        if(oggi == null || oggi.isEmpty()) {
+            return "—";
+        }
+
+        // Le prenotazioni di oggi vengono contate per fascia, in base all'ora di inizio
+        LocalTime tredici = LocalTime.of(13, 0);
+        LocalTime diciotto = LocalTime.of(18, 0);
+        LocalTime venti = LocalTime.of(20, 0);
+        int mattina = 0;
+        int pomeriggio = 0;
+        int sera = 0;
+
+        for(Prenotazione p : oggi) {
+            LocalTime inizio = p.getOraInizio();
+            if(inizio.isBefore(tredici)) {
+                mattina++;
+            } else if (inizio.isBefore(diciotto)) {
+                pomeriggio++;
+            } else {
+                sera++;
+            }
+        }
+
+        // Numero di prenotazioni della fascia più piena
+        int massimo = Math.max(mattina, Math.max(pomeriggio, sera));
+        LocalTime oraAttuale = LocalTime.now();
+
+        // A parità di prenotazioni viene scelta la prima fascia non ancora terminata
+        if(mattina == massimo && oraAttuale.isBefore(tredici)) {
+            return "08:00 - 13:00";
+        }
+
+        if(pomeriggio == massimo && oraAttuale.isBefore(diciotto)) {
+            return "13:00 - 18:00";
+        }
+
+        if(sera == massimo && oraAttuale.isBefore(venti)) {
+            return "18:00 - 20:00";
+        }
+
+        // Se le fasce più piene sono già terminate, viene scelta quella terminata più di recente
+        if(sera == massimo) {
+            return "18:00 - 20:00";
+        }
+
+        if(pomeriggio == massimo) {
+            return "13:00 - 18:00";
+        }
+
+        return "08:00 - 13:00";
     }
 }
