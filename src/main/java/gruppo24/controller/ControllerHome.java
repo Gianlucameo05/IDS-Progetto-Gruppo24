@@ -3,8 +3,14 @@ package gruppo24.controller;
 import gruppo24.model.Aula;
 import gruppo24.model.Prenotazione;
 import gruppo24.model.TipoAttivita;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -29,6 +35,7 @@ public class ControllerHome extends ControllerSezione {
 
     /** Formattatore standard per gli orari visualizzati in tabella e nella barra di stato. */
     private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter FORMATO_DATA_ORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     // --- Stato interno e callback di navigazione ---
 
@@ -131,7 +138,7 @@ public class ControllerHome extends ControllerSezione {
      * @param azione Callback invocata per spostarsi nella sezione Prenotazioni.
      */
     public void setOnMostraTuttePrenotazioni(Runnable azione) {
-        throw new UnsupportedOperationException("Da implementare");
+        this.onMostraTuttePrenotazioni = azione;
     }
 
     // --- Inizializzazione e aggiornamento dati (da ControllerGenerico / ControllerSezione) ---
@@ -141,7 +148,12 @@ public class ControllerHome extends ControllerSezione {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Configuriamo la TableView 
+        configuraTabella();
+
+        // Aggiorniamo il contenuto della TableView appena creata
+        aggiornaTabella();
     }
 
     /**
@@ -149,7 +161,35 @@ public class ControllerHome extends ControllerSezione {
      */
     @Override
     protected void aggiornaTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Recuperiamo le liste di prenozioni e aule e poi il numero di docenti tramite Applicazione
+        List<Prenotazione> tuttePrenotazioni = this.applicazione.getPrenotazioniOrdinate(true);
+        List<Aula> tutteAule = this.applicazione.getTutteAule();
+        int numeroDocenti = this.applicazione.getTuttiDocentiOrdinati().size();
+
+        // Otteniamo la lista filtrata per le prenotazioni odierne 
+        LocalDate oggi = LocalDate.now();
+        this.prenotazioniOggi = new ArrayList<>();
+        for (Prenotazione p : tuttePrenotazioni) {
+            if (oggi.equals(p.getData())) {
+                this.prenotazioniOggi.add(p);
+            }
+        }
+
+        // Aggiorniamo la Tabella delle attività odierne con quanto appena filtrato
+        this.tabellaAttivitaOggi.setItems(FXCollections.observableArrayList(this.prenotazioniOggi));
+        this.tabellaAttivitaOggi.refresh();
+
+        // Preserviamo eventuali filtri attivi dopo l'aggiornamento della tabella
+        if (this.txtRicercaRapida != null && this.txtRicercaRapida.getText() != null && !this.txtRicercaRapida.getText().trim().isEmpty()) {
+            // Esegue la ricerca leggendo quanto inserito in txtRicercaRapida
+            eseguiRicercaRapida();
+        }
+
+        // Aggiornamento generale 
+        aggiornaKpi(tuttePrenotazioni, this.prenotazioniOggi, tutteAule, numeroDocenti);
+        aggiornaPannelloRapido(tuttePrenotazioni, this.prenotazioniOggi, tutteAule);
+        aggiornaBarraStato();
     }
 
     // =========================================================================
@@ -163,7 +203,7 @@ public class ControllerHome extends ControllerSezione {
      */
     @FXML
     private void apriNuovaPrenotazione() {
-        throw new UnsupportedOperationException("Da implementare");
+        apriDialogo(PercorsoFXML.DIALOGO_PRENOTAZIONE, "Nuova Prenotazione", null);
     }
 
     /**
@@ -179,7 +219,9 @@ public class ControllerHome extends ControllerSezione {
      */
     @FXML
     private void mostraTuttePrenotazioni() {
-        throw new UnsupportedOperationException("Da implementare");
+        if (this.onMostraTuttePrenotazioni != null) {
+            onMostraTuttePrenotazioni.run();
+        }
     }
 
     /**
@@ -228,7 +270,25 @@ public class ControllerHome extends ControllerSezione {
      * @brief Aggiorna il messaggio della barra di stato inferiore con l'ultimo salvataggio.
      */
     private void aggiornaBarraStato() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Capiamo quand'è stato l'ultimo salvataggio dell'archivio
+        LocalDateTime ultimoSalvataggio = this.applicazione.getUltimoSalvataggio();
+
+        // Impostiamo un messaggio predefinito se ancora non è stato fatto alcun salvataggio
+        if (ultimoSalvataggio == null) {
+            this.lblStatoArchivio.setText("Sistema di Ingegneria del Software • Archivio locale sincronizzato su file • Ultimo salvataggio: —");
+        } else {
+
+            // Settiamo come testo oggi se la data è relativa ad oggi 
+            if (LocalDate.now().equals(ultimoSalvataggio.toLocalDate())) {
+                this.lblStatoArchivio.setText("Sistema di Ingegneria del Software • Archivio locale sincronizzato su file • Ultimo salvataggio: oggi, "
+                        + ultimoSalvataggio.format(FORMATO_ORA));
+            } else {
+                // Altrimenti aggiungiamo sia la data che l'orario senza "oggi"
+                this.lblStatoArchivio.setText("Sistema di Ingegneria del Software • Archivio locale sincronizzato su file • Ultimo salvataggio: "
+                        + ultimoSalvataggio.format(FORMATO_DATA_ORA));
+            }
+        }
     }
 
     /**
