@@ -1,16 +1,24 @@
 package gruppo24.controller;
 
 import gruppo24.model.Aula;
+import gruppo24.model.Docente;
 import gruppo24.model.Prenotazione;
 import gruppo24.model.TipoAttivita;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.ArrayList;
+
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.TableCell;
 
 /**
  * @brief Controller della sezione Home (dashboard iniziale dell'applicazione).
@@ -187,7 +195,39 @@ public class ControllerHome extends ControllerSezione {
      */
     @FXML
     private void eseguiRicercaRapida() {
-        throw new UnsupportedOperationException("Da implementare");
+        if(prenotazioniOggi == null)
+            return;
+
+        String testo = txtRicercaRapida.getText() == null ? "" : txtRicercaRapida.getText().trim().toLowerCase();
+
+        if(testo.isEmpty()){
+            tabellaAttivitaOggi.getItems().setAll(prenotazioniOggi);
+            return;
+        }
+
+        List<Prenotazione> filtrate = new ArrayList<>();
+
+        for (Prenotazione p : prenotazioniOggi){
+            Aula aula = p.getAula();
+            Docente docente = p.getDocente();
+        
+            boolean inAula = aula != null
+                    && (aula.getNome().toLowerCase().contains(testo)
+                    || aula.getCodice().toLowerCase().contains(testo));
+
+            boolean inDocente = docente != null
+                    && (docente.getCognome().toLowerCase().contains(testo)
+                    || docente.getNome().toLowerCase().contains(testo)
+                    || docente.getEmail().toLowerCase().contains(testo));
+
+            boolean inDenominazione = p.getDenominazione() != null
+                    && p.getDenominazione().toLowerCase().contains(testo);
+
+            if (inAula || inDocente || inDenominazione)
+                filtrate.add(p);
+        }
+
+        tabellaAttivitaOggi.setItems(FXCollections.observableArrayList(filtrate)); 
     }
 
     // =========================================================================
@@ -200,7 +240,118 @@ public class ControllerHome extends ControllerSezione {
      * @brief Configura le colonne della tabella odierna, i badge della colonna Tipo e il placeholder vuoto.
      */
     private void configuraTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // COLONNA ORARIO
+        colOrario.setCellValueFactory(cell -> {
+            Prenotazione p = cell.getValue();
+
+            String orario = p.getOraInizio().format(FORMATO_ORA)
+                    + " - "
+                    + p.getOraFine().format(FORMATO_ORA);
+
+            return new SimpleStringProperty(orario);
+        });
+
+        // COLONNA AULA
+        colAula.setCellValueFactory(cell -> {
+            Aula aula = cell.getValue().getAula();
+
+            if (aula == null)
+                return new SimpleStringProperty("");
+
+            return new SimpleStringProperty(
+                    aula.getNome() + " (Ed. " + aula.getEdificio() + ")"
+            );
+        });
+
+        // COLONNA ATTIVITÀ
+        colAttivita.setCellValueFactory(
+                new PropertyValueFactory<>("denominazione")
+        );
+
+        // COLONNA DOCENTE
+        colDocente.setCellValueFactory(cell -> {
+            Docente docente = cell.getValue().getDocente();
+
+            if (docente == null)
+                return new SimpleStringProperty("");
+
+            String nome = docente.getNome();
+            String cognome = docente.getCognome();
+
+            String visualizzazione;
+
+            if (cognome == null)
+                visualizzazione = "";
+
+            else if (nome == null || nome.isEmpty())
+                visualizzazione = cognome;
+
+            else
+                visualizzazione = nome.charAt(0) + ". " + cognome;
+
+            return new SimpleStringProperty(visualizzazione);
+        });
+
+        // COLONNA TIPO
+        colTipo.setCellValueFactory(
+                new PropertyValueFactory<>("tipo")
+        );
+
+        // PERSONALIZZAZIONE GRAFICA DELLA COLONNA TIPO
+        colTipo.setCellFactory(column -> new TableCell<Prenotazione, TipoAttivita>() {
+
+            private final Label badge = new Label();
+
+            @Override
+            protected void updateItem(TipoAttivita tipo, boolean empty) {
+                super.updateItem(tipo, empty);
+
+                if (empty || tipo == null) {
+                    setGraphic(null);
+                    return;
+                }
+
+                badge.getStyleClass().setAll("badge-pill");
+
+                switch (tipo) {
+                    case Lezione:
+                        badge.setText("Lezione");
+                        badge.getStyleClass().add("badge-lezione");
+                        break;
+
+                    case Esame:
+                        badge.setText("Esame");
+                        badge.getStyleClass().add("badge-esame");
+                        break;
+
+                    case Seminario:
+                        badge.setText("Seminario");
+                        badge.getStyleClass().add("badge-seminario");
+                        break;
+
+                    default:
+                        badge.setText("Altro");
+                        badge.getStyleClass().add("badge-altro");
+                        break;
+                }
+
+                badge.setAlignment(Pos.CENTER);
+                setAlignment(Pos.CENTER);
+                setGraphic(badge);
+            }
+        });
+
+        // PLACEHOLDER DELLA TABELLA
+        Label placeholder = new Label("Nessuna attività programmata per oggi.");
+        placeholder.getStyleClass().add("table-placeholder");
+
+        tabellaAttivitaOggi.setPlaceholder(placeholder);
+
+        // RICERCA IN TEMPO REALE
+        txtRicercaRapida.textProperty().addListener(
+                (observable, oldValue, newValue) -> eseguiRicercaRapida()
+        );
     }
 
     /**
