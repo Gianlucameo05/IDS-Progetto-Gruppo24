@@ -228,6 +228,7 @@ public class ControllerHome extends ControllerSezione {
         }
 
         tabellaAttivitaOggi.setItems(FXCollections.observableArrayList(filtrate)); 
+        tabellaAttivitaOggi.refresh();
     }
 
     // =========================================================================
