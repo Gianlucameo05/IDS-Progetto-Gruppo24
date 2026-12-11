@@ -24,6 +24,15 @@ import gruppo24.exception.*;
  */
 public class GestorePrenotazioni {
 
+    /** Orario di apertura delle aule. */
+    private static final LocalTime ORA_APERTURA = LocalTime.of(8, 30);
+
+    /** Orario di chiusura delle aule. */
+    private static final LocalTime ORA_CHIUSURA = LocalTime.of(19, 30);
+
+    /** Ultimo orario consentito per l'inizio di una prenotazione. */
+    private static final LocalTime ULTIMO_INIZIO = LocalTime.of(18, 30);
+
     /** Prenotazioni attualmente registrate. */
     private final Map<Integer, Prenotazione> prenotazioni;
 
@@ -423,10 +432,21 @@ public class GestorePrenotazioni {
      *
      * @param oraInizio ora di inizio
      * @param oraFine   ora di fine
-     * @throws IllegalArgumentException se uno dei due è nullo o {@code oraFine} non segue {@code oraInizio}
+     * @throws IllegalArgumentException se uno dei due è nullo o {@code oraFine} non segue {@code oraInizio} 
+     *                                  oppure l'orario non ricade nella fascia oraria permessa.
      */
     private void validaOrario(LocalTime oraInizio, LocalTime oraFine) {
         if(oraInizio == null || oraFine == null || !oraFine.isAfter(oraInizio))
             throw new IllegalArgumentException();
+
+        if(oraInizio.isBefore(ORA_APERTURA) || oraInizio.isAfter(ULTIMO_INIZIO) || oraFine.isAfter(ORA_CHIUSURA))
+            throw new IllegalArgumentException(
+                "Le prenotazioni sono consentite solo dalle 08:30 alle 19:30\n(Ultimo inizio consentito: 18:30)."
+            );
+
+        if(oraInizio.getMinute() != 30 || oraFine.getMinute() != 30)
+            throw new IllegalArgumentException(
+                "Gli orari delle prenotazioni devono iniziare e terminare ai :30\n(es. 08:30 - 10:30, 10:30 - 11:30)."
+            );
     }
 }
