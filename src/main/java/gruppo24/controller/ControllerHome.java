@@ -17,6 +17,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import java.time.LocalTime;
+import java.time.LocalDate;
 
 /**
  * @brief Controller della sezione Home (dashboard iniziale dell'applicazione).
@@ -211,12 +212,14 @@ public class ControllerHome extends ControllerSezione {
 
     /**
      * @brief Aggiorna le quattro card KPI superiori con i dati correnti dell'archivio.
+     * 
      * @param tuttePrenotazioni Elenco completo delle prenotazioni registrate.
      * @param oggi Elenco delle prenotazioni programmate nella data odierna.
      * @param aule Elenco completo delle aule registrate.
      * @param numDocenti Numero totale di docenti registrati.
      */
     private void aggiornaKpi(List<Prenotazione> tuttePrenotazioni, List<Prenotazione> oggi, List<Aula> aule, int numDocenti) {
+        
         // ===== Prenotazioni Odierne =====
         lblPrenotazioniOdierne.setText(String.valueOf(oggi.size()));
 
@@ -315,12 +318,58 @@ public class ControllerHome extends ControllerSezione {
 
     /**
      * @brief Aggiorna lo stato delle aule in tempo reale e il riepilogo dell'ultima prenotazione inserita.
+     * 
      * @param tuttePrenotazioni Elenco completo delle prenotazioni registrate.
      * @param oggi Elenco delle prenotazioni programmate nella data odierna.
      * @param aule Elenco completo delle aule registrate.
      */
     private void aggiornaPannelloRapido(List<Prenotazione> tuttePrenotazioni, List<Prenotazione> oggi, List<Aula> aule) {
-        throw new UnsupportedOperationException("Da implementare");
+        
+        // ===== Stato Aule in tempo reale =====
+        LocalTime oraAttuale = LocalTime.now();
+
+        // Un'aula è occupata adesso se l'ora attuale cade tra l'inizio (compreso) e la fine (esclusa) di una prenotazione di oggi
+        Set<String> auleOccupateOra = new HashSet<>();
+        for (Prenotazione p : oggi) {
+            if (!oraAttuale.isBefore(p.getOraInizio()) && oraAttuale.isBefore(p.getOraFine())) {
+                auleOccupateOra.add(p.getAula().getCodice());
+            }
+        }
+
+        int occupate = auleOccupateOra.size();
+
+        // Le aule libere sono quelle rimanenti e non possono essere meno di zero
+        int libere = Math.max(0, aule.size() - occupate);
+
+        lblStatoAule.setText(occupate + " Occupate • " + libere + " Libere");
+
+        // ===== Ultima prenotazione inserita =====
+        if (tuttePrenotazioni.isEmpty()) {
+            lblUltimaPrenotazione.setText("Nessuna prenotazione registrata");
+
+        } else {
+
+            // Il codice delle prenotazioni cresce a ogni inserimento: l'ultima inserita è quella con il codice più alto
+            Prenotazione ultima = tuttePrenotazioni.get(0);
+            for (Prenotazione p : tuttePrenotazioni) {
+                if (p.getCodice() > ultima.getCodice()) {
+                    ultima = p;
+                }
+            }
+
+            // La data viene scritta come "oggi" se è la data odierna, altrimenti come giorno/mese
+            String testoData;
+            if (ultima.getData().equals(LocalDate.now())) {
+                testoData = "oggi";
+            } else {
+                testoData = ultima.getData().format(DateTimeFormatter.ofPattern("dd/MM"));
+            }
+
+            String testoOra = ultima.getOraInizio().format(FORMATO_ORA);
+
+            lblUltimaPrenotazione.setText("Prof. " + ultima.getDocente().getCognome() + " ("
+                    + ultima.getAula().getNome() + ", " + testoData + " " + testoOra + ")");
+        }
     }
 
     /**
@@ -339,7 +388,7 @@ public class ControllerHome extends ControllerSezione {
     private String calcolaFasciaDiPunta(List<Prenotazione> oggi) {
         
         // Senza prenotazioni nella giornata non esiste una fascia di punta
-        if(oggi == null || oggi.isEmpty()) {
+        if (oggi == null || oggi.isEmpty()) {
             return "—";
         }
 
@@ -351,9 +400,9 @@ public class ControllerHome extends ControllerSezione {
         int pomeriggio = 0;
         int sera = 0;
 
-        for(Prenotazione p : oggi) {
+        for (Prenotazione p : oggi) {
             LocalTime inizio = p.getOraInizio();
-            if(inizio.isBefore(tredici)) {
+            if (inizio.isBefore(tredici)) {
                 mattina++;
             } else if (inizio.isBefore(diciotto)) {
                 pomeriggio++;
@@ -367,24 +416,24 @@ public class ControllerHome extends ControllerSezione {
         LocalTime oraAttuale = LocalTime.now();
 
         // A parità di prenotazioni viene scelta la prima fascia non ancora terminata
-        if(mattina == massimo && oraAttuale.isBefore(tredici)) {
+        if (mattina == massimo && oraAttuale.isBefore(tredici)) {
             return "08:00 - 13:00";
         }
 
-        if(pomeriggio == massimo && oraAttuale.isBefore(diciotto)) {
+        if (pomeriggio == massimo && oraAttuale.isBefore(diciotto)) {
             return "13:00 - 18:00";
         }
 
-        if(sera == massimo && oraAttuale.isBefore(venti)) {
+        if (sera == massimo && oraAttuale.isBefore(venti)) {
             return "18:00 - 20:00";
         }
 
         // Se le fasce più piene sono già terminate, viene scelta quella terminata più di recente
-        if(sera == massimo) {
+        if (sera == massimo) {
             return "18:00 - 20:00";
         }
 
-        if(pomeriggio == massimo) {
+        if (pomeriggio == massimo) {
             return "13:00 - 18:00";
         }
 
