@@ -108,32 +108,42 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
     /**
      * @brief Carica una sezione nell'area centrale e aggiorna lo stile della
      *        sidebar.
-     * @param vista          Costante {@link PercorsoFXML} della sezione da
-     *                       visualizzare.
+     * @param vista          Costante {@link PercorsoFXML} della sezione da visualizzare.
      * @param pulsanteAttivo Pulsante della sidebar da evidenziare come attivo.
      */
     private void caricaSezione(PercorsoFXML vista, Button pulsanteAttivo) {
         try {
+            // Crea il loader associato al file FXML della sezione richiesta. 
             FXMLLoader loader = new FXMLLoader(getClass().getResource(vista.getPercorso()));
-            Parent nodo = loader.load();
 
+            // Carica la vista e recupera il controller associato.
+            Parent nodo = loader.load();
             ControllerSezione controller = loader.getController();
+
+            // Fornisce al controller il riferimento all'applicazione.
             controller.setApplicazione(this.applicazione);
 
+            // Se la sezione è la Home, imposta l'azione per accedere 
+            // direttamente all'elenco completo delle prenotazioni.
             if(controller instanceof ControllerHome)
                 ((ControllerHome) controller).setOnMostraTuttePrenotazioni(() -> vaiAPrenotazioni());
 
+            // Inserisce la nuova vista nell'area centrale della finestra.
             rootPane.setCenter(nodo);
+
+            // Rimuove la classe CSS che evidenzia il pulsante attivo
+            // da tutti i pulsanti della sidebar.
             btnPrenotazioni.getStyleClass().remove(CLASSE_ATTIVO);
             btnAule.getStyleClass().remove(CLASSE_ATTIVO);
             btnDocenti.getStyleClass().remove(CLASSE_ATTIVO);
             btnHome.getStyleClass().remove(CLASSE_ATTIVO);
 
+            // Evidenzia il pulsante corrispondente alla sezione selezionata.
             pulsanteAttivo.getStyleClass().add(CLASSE_ATTIVO);
 
         } catch (IOException e) {
+            // Mostra un messaggio di errore se il caricamento della vista fallisce.
             mostraErrore("Errore nel caricamento della sezione: " + e.getMessage());
         }
-        
     }
 }

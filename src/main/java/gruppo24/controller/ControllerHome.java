@@ -117,7 +117,7 @@ public class ControllerHome extends ControllerSezione {
 
     // --- Pannello Accesso Rapido e barra di stato ---
 
-    /** Campo di testo per filtrare rapidamente le attività odierne per aula o docente. */
+    /** Campo di testo per filtrare rapidamente le attività odierne per aula, docente o denominazione. */
     @FXML
     private TextField txtRicercaRapida;
 
@@ -235,38 +235,48 @@ public class ControllerHome extends ControllerSezione {
      */
     @FXML
     private void eseguiRicercaRapida() {
+
+        // Se i dati odierni non sono ancora stati caricati, esce.
         if(prenotazioniOggi == null)
             return;
 
+        // Normalizza il testo cercato, ignorando spazi esterni e maiuscole.
         String testo = txtRicercaRapida.getText() == null ? "" : txtRicercaRapida.getText().trim().toLowerCase();
 
+        // Con la ricerca vuota, ripristina l'elenco completo di oggi.
         if(testo.isEmpty()){
             tabellaAttivitaOggi.getItems().setAll(prenotazioniOggi);
             return;
         }
 
+        // Nuova lista che conterrà tutte le prenotazioni che corrispondono alla ricerca.
         List<Prenotazione> filtrate = new ArrayList<>();
 
         for (Prenotazione p : prenotazioniOggi){
             Aula aula = p.getAula();
             Docente docente = p.getDocente();
         
+            // Corrispondenza su nome o codice dell'aula.
             boolean inAula = aula != null
                     && (aula.getNome().toLowerCase().contains(testo)
                     || aula.getCodice().toLowerCase().contains(testo));
 
+            // Corrispondenza su cognome, nome o email del docente.
             boolean inDocente = docente != null
                     && (docente.getCognome().toLowerCase().contains(testo)
                     || docente.getNome().toLowerCase().contains(testo)
                     || docente.getEmail().toLowerCase().contains(testo));
 
+            // Corrispondenza sulla denominazione dell'attività.
             boolean inDenominazione = p.getDenominazione() != null
                     && p.getDenominazione().toLowerCase().contains(testo);
 
+            // Basta una corrispondenza per includere la prenotazione nella lista delle prenotazioni filtrate.
             if (inAula || inDocente || inDenominazione)
                 filtrate.add(p);
         }
 
+        // Mostra i risultati e forza l'aggiornamento della tabella.
         tabellaAttivitaOggi.setItems(FXCollections.observableArrayList(filtrate)); 
         tabellaAttivitaOggi.refresh();
     }
@@ -283,6 +293,7 @@ public class ControllerHome extends ControllerSezione {
     private void configuraTabella() {
 
         // COLONNA ORARIO
+        // Compone la fascia oraria nel formato "HH:mm - HH:mm".
         colOrario.setCellValueFactory(cell -> {
             Prenotazione p = cell.getValue();
 
@@ -294,6 +305,7 @@ public class ControllerHome extends ControllerSezione {
         });
 
         // COLONNA AULA
+        // Mostra nome ed edificio, oppure cella vuota se l'aula manca.
         colAula.setCellValueFactory(cell -> {
             Aula aula = cell.getValue().getAula();
 
@@ -306,11 +318,13 @@ public class ControllerHome extends ControllerSezione {
         });
 
         // COLONNA ATTIVITÀ
+        // Legge il valore della proprietà "denominazione" della prenotazione.
         colAttivita.setCellValueFactory(
                 new PropertyValueFactory<>("denominazione")
         );
 
         // COLONNA DOCENTE
+        // Mostra il docente nel formato "N. Cognome".
         colDocente.setCellValueFactory(cell -> {
             Docente docente = cell.getValue().getDocente();
 
@@ -322,6 +336,8 @@ public class ControllerHome extends ControllerSezione {
 
             String visualizzazione;
 
+            // Gestisce i dati mancanti: senza cognome la cella resta vuota,
+            // senza nome viene mostrato solo il cognome.
             if (cognome == null)
                 visualizzazione = "";
 
@@ -335,26 +351,32 @@ public class ControllerHome extends ControllerSezione {
         });
 
         // COLONNA TIPO
+        // Associa la colonna alla proprietà "tipo" della prenotazione.
         colTipo.setCellValueFactory(
                 new PropertyValueFactory<>("tipo")
         );
 
         // PERSONALIZZAZIONE GRAFICA DELLA COLONNA TIPO
+        // Sostituisce il testo della cella con un badge colorato.
         colTipo.setCellFactory(column -> new TableCell<Prenotazione, TipoAttivita>() {
 
+            // Un solo badge per cella, riutilizzato ad ogni aggiornamento.
             private final Label badge = new Label();
 
             @Override
             protected void updateItem(TipoAttivita tipo, boolean empty) {
                 super.updateItem(tipo, empty);
 
+                // Svuota le celle senza dati, che JavaFX può riutilizzare.
                 if (empty || tipo == null) {
                     setGraphic(null);
                     return;
                 }
 
+                // Rimuove le classi CSS dell'utilizzo precedente.
                 badge.getStyleClass().setAll("badge-pill");
 
+                // Imposta testo e stile in base al tipo di attività.
                 switch (tipo) {
                     case Lezione:
                         badge.setText("Lezione");
@@ -377,6 +399,7 @@ public class ControllerHome extends ControllerSezione {
                         break;
                 }
 
+                // Centra il testo nel badge e il badge nella cella.
                 badge.setAlignment(Pos.CENTER);
                 setAlignment(Pos.CENTER);
                 setGraphic(badge);
@@ -384,12 +407,14 @@ public class ControllerHome extends ControllerSezione {
         });
 
         // PLACEHOLDER DELLA TABELLA
+        // Messaggio mostrato quando la tabella non ha righe.
         Label placeholder = new Label("Nessuna attività programmata per oggi.");
         placeholder.getStyleClass().add("table-placeholder");
 
         tabellaAttivitaOggi.setPlaceholder(placeholder);
 
         // RICERCA IN TEMPO REALE
+        // Riesegue il filtro ad ogni modifica del testo.
         txtRicercaRapida.textProperty().addListener(
                 (observable, oldValue, newValue) -> eseguiRicercaRapida()
         );
