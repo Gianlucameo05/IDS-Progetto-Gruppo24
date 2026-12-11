@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -217,6 +218,23 @@ public class ControllerHome extends ControllerSezione {
     }
 
     /**
+    * @brief Apre il dialogo di disponibilità precompilato sulla prossima fascia
+    *        da 30 minuti per una durata di 2 ore, mostrando subito le aule libere.
+    */
+    @FXML
+    private void apriVerificaDisponibilitaOra() {
+        LocalDateTime adesso = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        int resto = adesso.getMinute() % 30;
+        LocalDateTime prossimaFascia = (resto == 0) ? adesso : adesso.plusMinutes(30 - resto);
+
+        LocalDate data = prossimaFascia.toLocalDate();
+        LocalTime oraInizio = prossimaFascia.toLocalTime();
+        LocalTime oraFine = oraInizio.isAfter(LocalTime.of(21, 59)) ? LocalTime.of(23, 59) : oraInizio.plusHours(2);
+
+        apriDialogo(PercorsoFXML.DIALOGO_DISPONIBILITA, "Aule Libere Ora", (ControllerDialogoDisponibilita c) -> c.precompilaECerca(data, oraInizio, oraFine));
+    }
+
+    /**
      * @brief Apre la finestra di dialogo per verificare le aule disponibili in una fascia oraria.
      */
     @FXML
@@ -241,14 +259,14 @@ public class ControllerHome extends ControllerSezione {
     private void eseguiRicercaRapida() {
 
         // Se i dati odierni non sono ancora stati caricati, esce.
-        if(prenotazioniOggi == null)
+        if (prenotazioniOggi == null)
             return;
 
         // Normalizza il testo cercato, ignorando spazi esterni e maiuscole.
         String testo = txtRicercaRapida.getText() == null ? "" : txtRicercaRapida.getText().trim().toLowerCase();
 
         // Con la ricerca vuota, ripristina l'elenco completo di oggi.
-        if(testo.isEmpty()){
+        if (testo.isEmpty()) {
             tabellaAttivitaOggi.getItems().setAll(prenotazioniOggi);
             return;
         }
@@ -256,24 +274,19 @@ public class ControllerHome extends ControllerSezione {
         // Nuova lista che conterrà tutte le prenotazioni che corrispondono alla ricerca.
         List<Prenotazione> filtrate = new ArrayList<>();
 
-        for (Prenotazione p : prenotazioniOggi){
+        for (Prenotazione p : prenotazioniOggi) {
             Aula aula = p.getAula();
             Docente docente = p.getDocente();
-        
+
             // Corrispondenza su nome o codice dell'aula.
-            boolean inAula = aula != null
-                    && (aula.getNome().toLowerCase().contains(testo)
-                    || aula.getCodice().toLowerCase().contains(testo));
+            boolean inAula = aula != null && (aula.getNome().toLowerCase().contains(testo) || aula.getCodice().toLowerCase().contains(testo));
 
             // Corrispondenza su cognome, nome o email del docente.
-            boolean inDocente = docente != null
-                    && (docente.getCognome().toLowerCase().contains(testo)
-                    || docente.getNome().toLowerCase().contains(testo)
+            boolean inDocente = docente != null && (docente.getCognome().toLowerCase().contains(testo) || docente.getNome().toLowerCase().contains(testo)
                     || docente.getEmail().toLowerCase().contains(testo));
 
             // Corrispondenza sulla denominazione dell'attività.
-            boolean inDenominazione = p.getDenominazione() != null
-                    && p.getDenominazione().toLowerCase().contains(testo);
+            boolean inDenominazione = p.getDenominazione() != null && p.getDenominazione().toLowerCase().contains(testo);
 
             // Basta una corrispondenza per includere la prenotazione nella lista delle prenotazioni filtrate.
             if (inAula || inDocente || inDenominazione)
@@ -281,7 +294,7 @@ public class ControllerHome extends ControllerSezione {
         }
 
         // Mostra i risultati e forza l'aggiornamento della tabella.
-        tabellaAttivitaOggi.setItems(FXCollections.observableArrayList(filtrate)); 
+        tabellaAttivitaOggi.setItems(FXCollections.observableArrayList(filtrate));
         tabellaAttivitaOggi.refresh();
     }
 
@@ -301,9 +314,7 @@ public class ControllerHome extends ControllerSezione {
         colOrario.setCellValueFactory(cell -> {
             Prenotazione p = cell.getValue();
 
-            String orario = p.getOraInizio().format(FORMATO_ORA)
-                    + " - "
-                    + p.getOraFine().format(FORMATO_ORA);
+            String orario = p.getOraInizio().format(FORMATO_ORA) + " - " + p.getOraFine().format(FORMATO_ORA);
 
             return new SimpleStringProperty(orario);
         });
@@ -316,16 +327,12 @@ public class ControllerHome extends ControllerSezione {
             if (aula == null)
                 return new SimpleStringProperty("");
 
-            return new SimpleStringProperty(
-                    aula.getNome() + " (Ed. " + aula.getEdificio() + ")"
-            );
+            return new SimpleStringProperty(aula.getNome() + " (Ed. " + aula.getEdificio() + ")");
         });
 
         // COLONNA ATTIVITÀ
         // Legge il valore della proprietà "denominazione" della prenotazione.
-        colAttivita.setCellValueFactory(
-                new PropertyValueFactory<>("denominazione")
-        );
+        colAttivita.setCellValueFactory(new PropertyValueFactory<>("denominazione"));
 
         // COLONNA DOCENTE
         // Mostra il docente nel formato "N. Cognome".
@@ -356,9 +363,7 @@ public class ControllerHome extends ControllerSezione {
 
         // COLONNA TIPO
         // Associa la colonna alla proprietà "tipo" della prenotazione.
-        colTipo.setCellValueFactory(
-                new PropertyValueFactory<>("tipo")
-        );
+        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
 
         // PERSONALIZZAZIONE GRAFICA DELLA COLONNA TIPO
         // Sostituisce il testo della cella con un badge colorato.
@@ -382,25 +387,25 @@ public class ControllerHome extends ControllerSezione {
 
                 // Imposta testo e stile in base al tipo di attività.
                 switch (tipo) {
-                    case Lezione:
-                        badge.setText("Lezione");
-                        badge.getStyleClass().add("badge-lezione");
-                        break;
+                case Lezione:
+                    badge.setText("Lezione");
+                    badge.getStyleClass().add("badge-lezione");
+                    break;
 
-                    case Esame:
-                        badge.setText("Esame");
-                        badge.getStyleClass().add("badge-esame");
-                        break;
+                case Esame:
+                    badge.setText("Esame");
+                    badge.getStyleClass().add("badge-esame");
+                    break;
 
-                    case Seminario:
-                        badge.setText("Seminario");
-                        badge.getStyleClass().add("badge-seminario");
-                        break;
+                case Seminario:
+                    badge.setText("Seminario");
+                    badge.getStyleClass().add("badge-seminario");
+                    break;
 
-                    default:
-                        badge.setText("Altro");
-                        badge.getStyleClass().add("badge-altro");
-                        break;
+                default:
+                    badge.setText("Altro");
+                    badge.getStyleClass().add("badge-altro");
+                    break;
                 }
 
                 // Centra il testo nel badge e il badge nella cella.
@@ -419,9 +424,7 @@ public class ControllerHome extends ControllerSezione {
 
         // RICERCA IN TEMPO REALE
         // Riesegue il filtro ad ogni modifica del testo.
-        txtRicercaRapida.textProperty().addListener(
-                (observable, oldValue, newValue) -> eseguiRicercaRapida()
-        );
+        txtRicercaRapida.textProperty().addListener((observable, oldValue, newValue) -> eseguiRicercaRapida());
     }
 
     /**
@@ -433,7 +436,7 @@ public class ControllerHome extends ControllerSezione {
      * @param numDocenti Numero totale di docenti registrati.
      */
     private void aggiornaKpi(List<Prenotazione> tuttePrenotazioni, List<Prenotazione> oggi, List<Aula> aule, int numDocenti) {
-        
+
         // ===== Prenotazioni Odierne =====
         lblPrenotazioniOdierne.setText(String.valueOf(oggi.size()));
 
@@ -538,7 +541,7 @@ public class ControllerHome extends ControllerSezione {
      * @param aule Elenco completo delle aule registrate.
      */
     private void aggiornaPannelloRapido(List<Prenotazione> tuttePrenotazioni, List<Prenotazione> oggi, List<Aula> aule) {
-        
+
         // ===== Stato Aule in tempo reale =====
         LocalTime oraAttuale = LocalTime.now();
 
@@ -581,8 +584,8 @@ public class ControllerHome extends ControllerSezione {
 
             String testoOra = ultima.getOraInizio().format(FORMATO_ORA);
 
-            lblUltimaPrenotazione.setText("Prof. " + ultima.getDocente().getCognome() + " ("
-                    + ultima.getAula().getNome() + ", " + testoData + " " + testoOra + ")");
+            lblUltimaPrenotazione
+                    .setText("Prof. " + ultima.getDocente().getCognome() + " (" + ultima.getAula().getNome() + ", " + testoData + " " + testoOra + ")");
         }
     }
 
@@ -618,7 +621,7 @@ public class ControllerHome extends ControllerSezione {
      * @return Stringa descrittiva della fascia di punta (es. "09:00 - 13:00") oppure "—" se assente.
      */
     private String calcolaFasciaDiPunta(List<Prenotazione> oggi) {
-        
+
         // Senza prenotazioni nella giornata non esiste una fascia di punta
         if (oggi == null || oggi.isEmpty()) {
             return "—";

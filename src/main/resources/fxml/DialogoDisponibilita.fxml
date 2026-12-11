@@ -20,8 +20,8 @@
                 <Insets bottom="16.0" left="24.0" right="24.0" top="22.0" />
             </padding>
             <children>
-                <Label styleClass="dialog-title" text="Aule Disponibili" />
-                <Label styleClass="dialog-subtitle" text="Verifica quali aule risultano libere in una specifica data e fascia oraria" />
+                <Label fx:id="lblTitolo" styleClass="dialog-title" text="Aule Disponibili" />
+                <Label fx:id="lblSottotitolo" styleClass="dialog-subtitle" text="Verifica quali aule risultano libere in una specifica data e fascia oraria" />
             </children>
         </VBox>
 

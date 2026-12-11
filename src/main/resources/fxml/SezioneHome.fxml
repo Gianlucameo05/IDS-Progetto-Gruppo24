@@ -188,7 +188,7 @@
                         </HBox>
 
                         <!-- Azione rapida: Cerca aule libere ora -->
-                        <Button alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#apriVerificaDisponibilita" styleClass="btn-quick-action" text="Cerca aule libere ora →">
+                        <Button alignment="CENTER_LEFT" graphicTextGap="10.0" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#apriVerificaDisponibilitaOra" styleClass="btn-quick-action" text="Cerca aule libere ora →">
                             <graphic>
                                 <SVGPath content="M10.5 10.5 L14 14 M6.5 11 A4.5 4.5 0 1 1 6.5 2 A4.5 4.5 0 1 1 6.5 11 Z" styleClass="icon-blue" />
                             </graphic>
