@@ -305,7 +305,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
             return;
 
         try {
-            List<Prenotazione> future = applicazione.getFutureDellaSerie(selected.getIdSerie(), LocalDate.now());
+            List<Prenotazione> future = applicazione.getFutureDellaSerie(selected.getIdSerie(), selected.getData());
 
             if(future.isEmpty()){
                 mostraInfo("Nessuna prenotazione futura presente per questa serie.");
@@ -338,7 +338,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
             riepilogo.append("\nL'operazione è irreversibile.");
 
             if (chiediConferma(riepilogo.toString())){
-                applicazione.cancellaFutureDellaSerie(selected.getIdSerie(), LocalDate.now());
+                applicazione.cancellaFutureDellaSerie(selected.getIdSerie(), selected.getData());
                 aggiornaTabella();
                 mostraInfo("Prenotazioni future della serie eliminate con successo.");
             }

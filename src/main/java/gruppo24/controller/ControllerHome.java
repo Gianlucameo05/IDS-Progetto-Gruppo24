@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -363,7 +364,9 @@ public class ControllerHome extends ControllerSezione {
 
         // COLONNA TIPO
         // Associa la colonna alla proprietà "tipo" della prenotazione.
-        colTipo.setCellValueFactory(new PropertyValueFactory<>("tipo"));
+        colTipo.setCellValueFactory(cell ->
+                new SimpleObjectProperty<>(cell.getValue().getTipoAttivita())
+        );
 
         // PERSONALIZZAZIONE GRAFICA DELLA COLONNA TIPO
         // Sostituisce il testo della cella con un badge colorato.
