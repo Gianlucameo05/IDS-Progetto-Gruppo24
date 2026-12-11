@@ -179,7 +179,7 @@ public class ControllerHome extends ControllerSezione {
      */
     @FXML
     private void apriVerificaDisponibilita() {
-        throw new UnsupportedOperationException("Da implementare");
+        apriDialogo(PercorsoFXML.DIALOGO_DISPONIBILITA, "Aule Disponibili", null);
     }
 
     /**
