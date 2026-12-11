@@ -1,11 +1,12 @@
 package gruppo24.controller;
 
+import java.io.IOException;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.Parent;
-import java.io.IOException;
 
 /**
  * @brief Controller della finestra principale dell'applicazione (App Shell).
@@ -42,6 +43,10 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
     @FXML
     private Button btnDocenti;
 
+    /** Pulsante della sidebar per accedere alla sezione Home. */
+    @FXML 
+    private Button btnHome;
+
     // =========================================================================
     // 2. METODI EREDITATI (implementati da ControllerGenerico)
     // =========================================================================
@@ -49,11 +54,11 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
     // --- Inizializzazione e gestione dati ---
 
     /**
-     * @brief Carica la sezione predefinita (Prenotazioni) all'avvio della finestra.
+     * @brief Carica la sezione predefinita (Home) all'avvio della finestra.
      */
     @Override
     protected void inizializzaDati() {
-        vaiAPrenotazioni();
+        vaiAHome();
     }
 
     // =========================================================================
@@ -61,6 +66,14 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
     // =========================================================================
 
     // --- Navigazione tra le sezioni ---
+
+    /**
+     * @brief Gestisce il clic sul pulsante di navigazione "Home".
+     */
+    @FXML 
+    private void vaiAHome(){
+        caricaSezione(PercorsoFXML.SEZIONE_HOME, btnHome);
+    }
 
     /**
      * @brief Gestisce il clic sul pulsante di navigazione "Prenotazioni".
@@ -107,10 +120,14 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
             ControllerSezione controller = loader.getController();
             controller.setApplicazione(this.applicazione);
 
+            if(controller instanceof ControllerHome)
+                ((ControllerHome) controller).setOnMostraTuttePrenotazioni(() -> vaiAPrenotazioni());
+
             rootPane.setCenter(nodo);
             btnPrenotazioni.getStyleClass().remove(CLASSE_ATTIVO);
             btnAule.getStyleClass().remove(CLASSE_ATTIVO);
             btnDocenti.getStyleClass().remove(CLASSE_ATTIVO);
+            btnHome.getStyleClass().remove(CLASSE_ATTIVO);
 
             pulsanteAttivo.getStyleClass().add(CLASSE_ATTIVO);
 
@@ -119,5 +136,4 @@ public class ControllerFinestraPrincipale extends ControllerGenerico {
         }
         
     }
-
 }

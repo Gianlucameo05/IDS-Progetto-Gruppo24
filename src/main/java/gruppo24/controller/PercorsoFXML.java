@@ -9,6 +9,9 @@ public enum PercorsoFXML {
 
     /** Percorso della finestra principale dell'applicazione. */
     FINESTRA_PRINCIPALE("/fxml/FinestraPrincipale.fxml"),
+    /** Percorso della sezione Home (dashboard iniziale). */
+    SEZIONE_HOME("/fxml/SezioneHome.fxml"),
+    
 
     /** Percorso della sezione dedicata alle prenotazioni. */
     SEZIONE_PRENOTAZIONI("/fxml/SezionePrenotazioni.fxml"),
