@@ -18,3 +18,4 @@ buildNumber.properties
 # Documentazione generata da Doxygen
 docs/doxygen/
 .DS_Store
+archivio.txt
