@@ -13,6 +13,6 @@ public class ElementoDuplicatoException extends EccezioneGenerica {
      *        relativo al rilevamento di un elemento duplicato.
      */
     public ElementoDuplicatoException() {
-        super("trovato un elemento duplicato\n");
+        super("Trovato un elemento duplicato\n");
     }
 }
