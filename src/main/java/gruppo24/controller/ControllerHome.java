@@ -83,15 +83,15 @@ public class ControllerHome extends ControllerSezione {
     @FXML
     private Label lblDocentiRegistrati;
 
-    /** Percentuale del tasso di occupazione odierno delle aule. */
+    /** Percentuale del tasso di occupazione delle aule nella fascia oraria indicata. */
     @FXML
     private Label lblTassoOccupazione;
 
-    /** Barra di avanzamento associata al tasso di occupazione odierno. */
+    /** Barra di avanzamento associata al tasso di occupazione. */
     @FXML
     private ProgressBar pbOccupazione;
 
-    /** Indicazione della fascia oraria di punta della giornata. */
+    /** Indicazione della fascia oraria a cui si riferisce il tasso di occupazione. */
     @FXML
     private Label lblFasciaPunta;
 
@@ -515,16 +515,47 @@ public class ControllerHome extends ControllerSezione {
         lblDocentiRegistrati.setText(String.valueOf(numDocenti));
 
         // ===== Tasso di Occupazione =====
-        // Codici delle aule prenotate almeno una volta oggi: un Set non contiene doppioni
-        Set<String> aulePrenotateOggi = new HashSet<>();
-        for (Prenotazione p : oggi) {
-            aulePrenotateOggi.add(p.getAula().getCodice());
+        // Giorno e ora di inizio della fascia a cui si riferisce il tasso
+        LocalDateTime inizioFascia = calcolaInizioFascia();
+        LocalDate giornoFascia = inizioFascia.toLocalDate();
+        LocalTime oraInizioFascia = inizioFascia.toLocalTime();
+
+        // La fascia dura 2 ore, tranne quella delle 18:30 che termina alle 19:30
+        LocalTime oraFineFascia = oraInizioFascia.plusHours(2);
+        if (oraInizioFascia.equals(LocalTime.of(18, 30))) {
+            oraFineFascia = LocalTime.of(19, 30);
         }
 
-        // Rapporto tra aule prenotate oggi e aule totali. 0 se non ci sono aule
+        /* Gli orari vengono trasformati in minuti trascorsi dalla mezzanotte,
+           così si possono sottrarre e confrontare come numeri interi. */
+        int inizioFasciaMin = oraInizioFascia.getHour() * 60 + oraInizioFascia.getMinute();
+        int fineFasciaMin = oraFineFascia.getHour() * 60 + oraFineFascia.getMinute();
+        int durataFascia = fineFasciaMin - inizioFasciaMin;
+
+        // Ogni prenotazione del giorno della fascia pesa in base ai minuti in cui si sovrappone alla fascia
+        double sommaPesi = 0.0;
+        for (Prenotazione p : tuttePrenotazioni) {
+            if (!p.getData().equals(giornoFascia)) {
+                continue;
+            }
+
+            int inizioPrenotazioneMinuti = p.getOraInizio().getHour() * 60 + p.getOraInizio().getMinute();
+            int finePrenotazioneMinuti = p.getOraFine().getHour() * 60 + p.getOraFine().getMinute();
+
+            // I minuti in comune tra prenotazione e fascia vanno dal più tardi dei due inizi al più presto delle due fini
+            int minutiInComune = Math.min(finePrenotazioneMinuti, fineFasciaMin)
+                    - Math.max(inizioPrenotazioneMinuti, inizioFasciaMin);
+
+            // Se non è positivo, la prenotazione termina prima della fascia oppure inizia dopo
+            if (minutiInComune > 0) {
+                sommaPesi = sommaPesi + (double) minutiInComune / durataFascia;
+            }
+        }
+
+        // Il tasso è la somma dei pesi divisa per il numero di aule. 0 se non ci sono aule
         double rapporto = 0.0;
         if (!aule.isEmpty()) {
-            rapporto = (double) aulePrenotateOggi.size() / aule.size();
+            rapporto = sommaPesi / aule.size();
         }
 
         // Il rapporto viene mantenuto tra 0 e 1
@@ -533,7 +564,14 @@ public class ControllerHome extends ControllerSezione {
         lblTassoOccupazione.setText(Math.round(rapporto * 100) + "%");
         pbOccupazione.setProgress(rapporto);
 
-        lblFasciaPunta.setText("Fascia oraria di punta " + calcolaFasciaDiPunta(oggi));
+        // Testo sotto la barra, con "(domani)" se la fascia è del giorno successivo
+        String testoFascia = "Fascia oraria " + oraInizioFascia.format(FORMATO_ORA) + " - "
+                + oraFineFascia.format(FORMATO_ORA);
+        if (giornoFascia.isAfter(LocalDate.now())) {
+            testoFascia = testoFascia + " (domani)";
+        }
+
+        lblFasciaPunta.setText(testoFascia);
     }
 
     /**
@@ -615,67 +653,6 @@ public class ControllerHome extends ControllerSezione {
                         + ultimoSalvataggio.format(FORMATO_DATA_ORA));
             }
         }
-    }
-
-    /**
-     * @brief Determina la fascia oraria con maggiore concentrazione di prenotazioni nella giornata.
-     * 
-     * @param oggi Elenco delle prenotazioni della data odierna.
-     * @return Stringa descrittiva della fascia di punta (es. "09:00 - 13:00") oppure "—" se assente.
-     */
-    private String calcolaFasciaDiPunta(List<Prenotazione> oggi) {
-
-        // Senza prenotazioni nella giornata non esiste una fascia di punta
-        if (oggi == null || oggi.isEmpty()) {
-            return "—";
-        }
-
-        // Le prenotazioni di oggi vengono contate per fascia, in base all'ora di inizio
-        LocalTime tredici = LocalTime.of(13, 0);
-        LocalTime diciotto = LocalTime.of(18, 0);
-        LocalTime venti = LocalTime.of(20, 0);
-        int mattina = 0;
-        int pomeriggio = 0;
-        int sera = 0;
-
-        for (Prenotazione p : oggi) {
-            LocalTime inizio = p.getOraInizio();
-            if (inizio.isBefore(tredici)) {
-                mattina++;
-            } else if (inizio.isBefore(diciotto)) {
-                pomeriggio++;
-            } else {
-                sera++;
-            }
-        }
-
-        // Numero di prenotazioni della fascia più piena
-        int massimo = Math.max(mattina, Math.max(pomeriggio, sera));
-        LocalTime oraAttuale = LocalTime.now();
-
-        // A parità di prenotazioni viene scelta la prima fascia non ancora terminata
-        if (mattina == massimo && oraAttuale.isBefore(tredici)) {
-            return "08:00 - 13:00";
-        }
-
-        if (pomeriggio == massimo && oraAttuale.isBefore(diciotto)) {
-            return "13:00 - 18:00";
-        }
-
-        if (sera == massimo && oraAttuale.isBefore(venti)) {
-            return "18:00 - 20:00";
-        }
-
-        // Se le fasce più piene sono già terminate, viene scelta quella terminata più di recente
-        if (sera == massimo) {
-            return "18:00 - 20:00";
-        }
-
-        if (pomeriggio == massimo) {
-            return "13:00 - 18:00";
-        }
-
-        return "08:00 - 13:00";
     }
 
     /**
