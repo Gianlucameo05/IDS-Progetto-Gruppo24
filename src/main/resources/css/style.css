@@ -1200,3 +1200,34 @@
     -fx-text-fill: #475569;
     -fx-font-size: 12.5px;
 }
+
+/* ============================================================================
+   16. DIALOGO STORICO PRENOTAZIONI
+   ============================================================================ */
+
+/* Riquadro azzurro dell'icona nell'intestazione */
+.storico-icon-badge {
+    -fx-background-color: #EFF6FF;
+    -fx-background-radius: 10px;
+    -fx-min-width: 44px;
+    -fx-pref-width: 44px;
+    -fx-max-width: 44px;
+    -fx-min-height: 44px;
+    -fx-pref-height: 44px;
+    -fx-max-height: 44px;
+}
+
+/* Righe delle prenotazioni concluse: sfondo rosso leggero */
+.storico-table .table-row-cell:filled {
+    -fx-background-color: rgba(239, 68, 68, 0.14);
+    -fx-border-color: transparent transparent #F3C4C4 transparent;
+}
+
+.storico-table .table-row-cell:filled:hover {
+    -fx-background-color: rgba(239, 68, 68, 0.20);
+}
+
+.storico-table .table-row-cell:filled:selected {
+    -fx-background-color: rgba(239, 68, 68, 0.26);
+    -fx-border-color: transparent transparent #F3C4C4 #DC2626;
+}
