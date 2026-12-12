@@ -132,6 +132,90 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      */
     private void configuraTabella() {
 
+        // Codice della prenotazione convertito in testo
+        colCodice.setCellValueFactory(cell -> new SimpleStringProperty(String.valueOf(cell.getValue().getCodice())));
+
+        // Data nel formato 12/12/2026
+        colData.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getData().format(FORMATO_DATA)));
+
+        // Fascia oraria nel formato 09:30 - 11:30
+        colOrario.setCellValueFactory(cell -> {
+            Prenotazione p = cell.getValue();
+            String fascia = p.getOraInizio().format(FORMATO_ORA) + " - " + p.getOraFine().format(FORMATO_ORA);
+            return new SimpleStringProperty(fascia);
+        });
+
+        colAttivita.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getDenominazione()));
+
+        // Codice dell'aula oppure stringa vuota se l'aula non è presente
+        colAula.setCellValueFactory(cell -> {
+            Aula a = cell.getValue().getAula();
+            String testo = (a == null) ? "" : a.getCodice();
+            return new SimpleStringProperty(testo);
+        });
+
+        // Docente nel formato "M. Rossi"; senza nome viene mostrato solo il cognome
+        colDocente.setCellValueFactory(cell -> {
+            Docente d = cell.getValue().getDocente();
+            String testo = "";
+
+            if (d != null) {
+                String nome = d.getNome();
+
+                if (nome == null || nome.trim().isEmpty()) {
+                    testo = d.getCognome();
+                } else {
+                    testo = nome.trim().charAt(0) + ". " + d.getCognome();
+                }
+            }
+
+            return new SimpleStringProperty(testo);
+        });
+
+        colTipo.setCellValueFactory(cell -> new SimpleObjectProperty<TipoAttivita>(cell.getValue().getTipoAttivita()));
+
+        // Il tipo di attività viene mostrato come badge colorato al posto del testo semplice
+        colTipo.setCellFactory(colonna -> new TableCell<Prenotazione, TipoAttivita>() {
+            @Override
+            protected void updateItem(TipoAttivita tipo, boolean vuota) {
+                super.updateItem(tipo, vuota);
+
+                // Le righe vuote della tabella non mostrano nessun badge
+                if (vuota || tipo == null) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+
+                Label badge = new Label();
+                badge.getStyleClass().add("badge-pill");
+                badge.setMinWidth(Label.USE_PREF_SIZE);
+
+                // Testo e colore del badge cambiano in base al tipo di attività
+                switch (tipo) {
+                    case Lezione:
+                        badge.setText("Lezione");
+                        badge.getStyleClass().add("badge-lezione");
+                        break;
+                    case Esame:
+                        badge.setText("Esame");
+                        badge.getStyleClass().add("badge-esame");
+                        break;
+                    case Seminario:
+                        badge.setText("Seminario");
+                        badge.getStyleClass().add("badge-seminario");
+                        break;
+                    default:
+                        badge.setText("Altro");
+                        badge.getStyleClass().add("badge-altro");
+                        break;
+                }
+
+                setText(null);
+                setGraphic(badge);
+                setAlignment(Pos.CENTER_LEFT);
+            }
+        });
     }
 
     /**
