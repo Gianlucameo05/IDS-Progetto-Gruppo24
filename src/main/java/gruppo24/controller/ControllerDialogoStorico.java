@@ -113,7 +113,52 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      */
     @FXML
     private void eseguiRicerca() {
+        if (prenotazioniConcluse == null)
+            return;
 
+        // Testo cercato, senza spazi esterni e in minuscolo (null vale come testo vuoto)
+        String testo = txtRicerca.getText();
+        final String testoCercato = (testo == null) ? "" : testo.trim().toLowerCase();
+
+        // Testo vuoto: si mostrano tutte le prenotazioni concluse
+        if (testoCercato.isEmpty()) {
+            tabellaStorico.setItems(FXCollections.observableArrayList(prenotazioniConcluse));
+            aggiornaConteggio(prenotazioniConcluse.size());
+            return;
+        }
+
+        final List<Prenotazione> filtrate = new ArrayList<>();
+
+        for (Prenotazione p : prenotazioniConcluse) {
+            final Aula aula = p.getAula();
+            final Docente docente = p.getDocente();
+
+            boolean corrisponde = false;
+
+            // Campi dell'aula, saltati se l'aula è null
+            if (aula != null) {
+                corrisponde = aula.getCodice().toLowerCase().contains(testoCercato)
+                        || aula.getNome().toLowerCase().contains(testoCercato);
+            }
+
+            // Campi del docente, saltati se il docente è null
+            if (!corrisponde && docente != null) {
+                corrisponde = docente.getNome().toLowerCase().contains(testoCercato)
+                        || docente.getCognome().toLowerCase().contains(testoCercato)
+                        || docente.getEmail().toLowerCase().contains(testoCercato);
+            }
+
+            // Denominazione dell'attività
+            if (!corrisponde) {
+                corrisponde = p.getDenominazione().toLowerCase().contains(testoCercato);
+            }
+
+            if (corrisponde)
+                filtrate.add(p);
+        }
+
+        tabellaStorico.setItems(FXCollections.observableArrayList(filtrate));
+        aggiornaConteggio(filtrate.size());
     }
 
     /**
