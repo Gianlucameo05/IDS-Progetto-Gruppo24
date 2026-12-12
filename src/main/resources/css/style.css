@@ -447,6 +447,57 @@
     -fx-font-size: 13px;
 }
 
+/* ----- Scrollbar delle tabelle ----- */
+
+.modern-table .scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.modern-table .scroll-bar:vertical {
+    -fx-pref-width: 10px;
+}
+
+.modern-table .scroll-bar:horizontal {
+    -fx-pref-height: 10px;
+}
+
+/* La "pista" */
+.modern-table .scroll-bar .track {
+    -fx-background-color: #F1F5F9;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999px;
+    -fx-border-color: transparent;
+}
+
+/* Il cursore trascinabile */
+.modern-table .scroll-bar .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-insets: 0;
+    -fx-background-radius: 999px;
+}
+
+.modern-table .scroll-bar .thumb:hover {
+    -fx-background-color: #94A3B8;
+}
+
+.modern-table .scroll-bar .thumb:pressed {
+    -fx-background-color: #64748B;
+}
+
+/* Nasconde le frecce su/giù (e sinistra/destra) */
+.modern-table .scroll-bar .increment-button,
+.modern-table .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.modern-table .scroll-bar .increment-arrow,
+.modern-table .scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
 
 /* ============================================================================
    9. BADGE PASTELLO (TIPO ATTIVITA E RICORRENZA)
@@ -823,6 +874,7 @@
     -fx-padding: 0;
     -fx-graphic: null;
     -fx-font-family: sans-serif;
+    -fx-min-height: USE_PREF_SIZE;
 }
 
 /* Elimina lo spazio riservato a sinistra dall'icona nativa di JavaFX */
