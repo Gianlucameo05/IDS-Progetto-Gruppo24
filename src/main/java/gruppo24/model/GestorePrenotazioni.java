@@ -1,6 +1,7 @@
 package gruppo24.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -71,8 +72,13 @@ public class GestorePrenotazioni {
             String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine)
             throws SovrapposizioneException {
         
-        if(aula == null || docente == null || tipo == null || data == null || denominazione == null || denominazione.trim().isEmpty())
+        if(aula == null || docente == null || tipo == null || data == null || oraInizio == null || denominazione == null || denominazione.trim().isEmpty())
             throw new IllegalArgumentException();
+
+        if(!LocalDateTime.of(data, oraInizio).isAfter(LocalDateTime.now()))
+            throw new IllegalArgumentException(
+                "Non è possibile effettuare prenotazioni in date o orari passati."
+            );
 
         validaOrario(oraInizio, oraFine);
 
@@ -121,10 +127,16 @@ public class GestorePrenotazioni {
         
         if(aula == null || docente == null || tipo == null || denominazione == null || denominazione.trim().isEmpty() 
             || dataPrimaOccorrenza == null || dataTermine == null 
-            || dataTermine.isBefore(dataPrimaOccorrenza)){
+            || dataTermine.isBefore(dataPrimaOccorrenza)
+            || oraInizio == null) {
 
             throw new IllegalArgumentException();
         }
+
+        if(!LocalDateTime.of(dataPrimaOccorrenza, oraInizio).isAfter(LocalDateTime.now()))
+            throw new IllegalArgumentException(
+                "Non è possibile effettuare prenotazioni in date o orari passati."
+            );
             
         validaOrario(oraInizio, oraFine);
 
@@ -436,17 +448,24 @@ public class GestorePrenotazioni {
      *                                  oppure l'orario non ricade nella fascia oraria permessa.
      */
     private void validaOrario(LocalTime oraInizio, LocalTime oraFine) {
+        // Controllo su parametri null o non validi
         if(oraInizio == null || oraFine == null || !oraFine.isAfter(oraInizio))
-            throw new IllegalArgumentException();
-
-        if(oraInizio.isBefore(ORA_APERTURA) || oraInizio.isAfter(ULTIMO_INIZIO) || oraFine.isAfter(ORA_CHIUSURA))
             throw new IllegalArgumentException(
-                "Le prenotazioni sono consentite solo dalle 08:30 alle 19:30\n(Ultimo inizio consentito: 18:30)."
+                "Orario non valido, riprova."
             );
 
+        // Controllo della fascia oraria consentita
+        if(oraInizio.isBefore(ORA_APERTURA) || oraInizio.isAfter(ULTIMO_INIZIO) || oraFine.isAfter(ORA_CHIUSURA))
+            throw new IllegalArgumentException(
+                "Le prenotazioni sono consentite solo dalle 08:30 alle 19:30\n" +
+                "(Ultimo inizio consentito: 18:30)."
+            );
+            
+        // Controllo dei minuti
         if(oraInizio.getMinute() != 30 || oraFine.getMinute() != 30)
             throw new IllegalArgumentException(
-                "Gli orari delle prenotazioni devono iniziare e terminare ai :30\n(es. 08:30 - 10:30, 10:30 - 11:30)."
+                "Gli orari delle prenotazioni devono iniziare e terminare ai :30\n" +
+                "(es. 08:30 - 10:30, 10:30 - 11:30)."
             );
     }
 }
