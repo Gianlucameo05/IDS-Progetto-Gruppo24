@@ -677,4 +677,42 @@ public class ControllerHome extends ControllerSezione {
 
         return "08:00 - 13:00";
     }
+
+    /**
+     * @brief Calcola l'inizio della fascia oraria a cui si riferisce il tasso di occupazione.
+     *        
+     * La fascia inizia al primo orario del tipo "hh:30" uguale o successivo all'ora attuale,
+     * mai prima delle 08:30. Dopo le 18:30 si passa alle 08:30 del giorno successivo.
+     * 
+     * @return Data e ora di inizio della fascia.
+     */
+    private LocalDateTime calcolaInizioFascia() {
+
+        LocalDateTime adesso = LocalDateTime.now();
+        LocalDate oggi = adesso.toLocalDate();
+
+        // Vengono considerati solo ore e minuti: alle 09:30 e 40 secondi l'orologio segna ancora 09:30
+        LocalTime ora = LocalTime.of(adesso.getHour(), adesso.getMinute());
+
+        LocalTime primaFascia = LocalTime.of(8, 30);
+        LocalTime ultimaFascia = LocalTime.of(18, 30);
+
+        // Dopo le 18:30 la prima fascia utile è quella delle 08:30 del giorno successivo
+        if (ora.isAfter(ultimaFascia)) {
+            return LocalDateTime.of(oggi.plusDays(1), primaFascia);
+        }
+
+        // Prima delle 08:30 la prima fascia utile è quella delle 08:30 di oggi
+        if (ora.isBefore(primaFascia)) {
+            return LocalDateTime.of(oggi, primaFascia);
+        }
+
+        // Negli altri casi la fascia inizia ai 30 minuti dell'ora attuale, oppure dell'ora successiva se sono già passati
+        LocalTime inizio = LocalTime.of(ora.getHour(), 30);
+        if (ora.isAfter(inizio)) {
+            inizio = inizio.plusHours(1);
+        }
+
+        return LocalDateTime.of(oggi, inizio);
+    }
 }
