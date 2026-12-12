@@ -281,6 +281,14 @@ public class ControllerPrenotazioni extends ControllerSezione {
         apriDialogo(PercorsoFXML.DIALOGO_DISPONIBILITA, "Aule Disponibili", null);
     }
 
+    /**
+     * @brief Apre il dialogo con lo storico delle prenotazioni già concluse.
+     */
+    @FXML
+    private void apriStorico() {
+        apriDialogo(PercorsoFXML.DIALOGO_STORICO, "Storico Prenotazioni", null);
+    }
+
     // --- Cancellazione prenotazioni ---
 
     /**
