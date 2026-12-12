@@ -60,7 +60,7 @@
                         <Insets left="6.0" />
                     </HBox.margin>
                 </Label>
-                <TextField fx:id="txtFiltroDocente" prefWidth="210.0" promptText="Es. m.rossi@unisa.it" styleClass="input-field" />
+                <TextField fx:id="txtFiltroDocente" prefWidth="210.0" promptText="Es. mrossi@unisa.it" styleClass="input-field" />
 
                 <Button mnemonicParsing="false" onAction="#applicaFiltri" styleClass="btn-filter" text="Filtra" />
                 <Button mnemonicParsing="false" onAction="#ripristinaFiltri" styleClass="btn-ghost" text="Ripristina" />
