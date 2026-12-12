@@ -12,9 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import javafx.beans.property.SimpleObjectProperty;
@@ -75,7 +73,7 @@ public class ControllerHome extends ControllerSezione {
     @FXML
     private Label lblAuleTotali;
 
-    /** Ripartizione sintetica delle aule per edificio. */
+    /** Frase descrittiva sotto il numero delle aule registrate. */
     @FXML
     private Label lblDettaglioAule;
 
@@ -83,17 +81,17 @@ public class ControllerHome extends ControllerSezione {
     @FXML
     private Label lblDocentiRegistrati;
 
-    /** Percentuale del tasso di occupazione odierno delle aule. */
+    /** Percentuale del tasso di occupazione delle aule nella fascia oraria indicata. */
     @FXML
     private Label lblTassoOccupazione;
 
-    /** Barra di avanzamento associata al tasso di occupazione odierno. */
+    /** Barra di avanzamento associata al tasso di occupazione. */
     @FXML
     private ProgressBar pbOccupazione;
 
-    /** Indicazione della fascia oraria di punta della giornata. */
+    /** Indicazione della fascia oraria a cui si riferisce il tasso di occupazione. */
     @FXML
-    private Label lblFasciaPunta;
+    private Label lblFasciaOraria;
 
     // --- Tabella attività odierne ---
 
@@ -470,61 +468,55 @@ public class ControllerHome extends ControllerSezione {
 
         if (aule.isEmpty()) {
             lblDettaglioAule.setText("Nessuna aula registrata");
-
         } else {
-
-            // Per ogni edificio viene contato il numero di aule, nell'ordine di inserimento
-            Map<String, Integer> aulePerEdificio = new LinkedHashMap<>();
-            for (Aula a : aule) {
-                String edificio = a.getEdificio();
-                if (aulePerEdificio.containsKey(edificio)) {
-                    aulePerEdificio.put(edificio, aulePerEdificio.get(edificio) + 1);
-                } else {
-                    aulePerEdificio.put(edificio, 1);
-                }
-            }
-
-            // Vengono mostrati al massimo i primi due edifici, così il testo resta su una riga
-            String dettaglio = "";
-            int mostrati = 0;
-
-            // Vengono restituiti tutti i nomi degli edifici nell'ordine di inserimento
-            for (String edificio : aulePerEdificio.keySet()) {
-                if (mostrati == 2) {
-                    break;
-                }
-
-                // Se il nome contiene già la parola "Edificio" non viene ripetuta
-                String nome = edificio;
-                if (!edificio.startsWith("Edificio")) {
-                    nome = "Edificio " + edificio;
-                }
-
-                // Se c'è già almeno un edificio, prima del nuovo pezzo viene aggiunta una virgola e uno spazio
-                if (mostrati > 0) {
-                    dettaglio = dettaglio + ", ";
-                }
-                dettaglio = dettaglio + aulePerEdificio.get(edificio) + " in " + nome;
-                mostrati++;
-            }
-
-            lblDettaglioAule.setText(dettaglio);
+            lblDettaglioAule.setText("Spazi disponibili per la didattica");
         }
 
         // ===== Docenti Registrati =====
         lblDocentiRegistrati.setText(String.valueOf(numDocenti));
 
         // ===== Tasso di Occupazione =====
-        // Codici delle aule prenotate almeno una volta oggi: un Set non contiene doppioni
-        Set<String> aulePrenotateOggi = new HashSet<>();
-        for (Prenotazione p : oggi) {
-            aulePrenotateOggi.add(p.getAula().getCodice());
+        // Giorno e ora di inizio della fascia a cui si riferisce il tasso
+        LocalDateTime inizioFascia = calcolaInizioFascia();
+        LocalDate giornoFascia = inizioFascia.toLocalDate();
+        LocalTime oraInizioFascia = inizioFascia.toLocalTime();
+
+        // La fascia dura 2 ore, tranne quella delle 18:30 che termina alle 19:30
+        LocalTime oraFineFascia = oraInizioFascia.plusHours(2);
+        if (oraInizioFascia.equals(LocalTime.of(18, 30))) {
+            oraFineFascia = LocalTime.of(19, 30);
         }
 
-        // Rapporto tra aule prenotate oggi e aule totali. 0 se non ci sono aule
+        /* Gli orari vengono trasformati in minuti trascorsi dalla mezzanotte,
+           così si possono sottrarre e confrontare come numeri interi. */
+        int inizioFasciaMin = oraInizioFascia.getHour() * 60 + oraInizioFascia.getMinute();
+        int fineFasciaMin = oraFineFascia.getHour() * 60 + oraFineFascia.getMinute();
+        int durataFascia = fineFasciaMin - inizioFasciaMin;
+
+        // Ogni prenotazione del giorno della fascia pesa in base ai minuti in cui si sovrappone alla fascia
+        double sommaPesi = 0.0;
+        for (Prenotazione p : tuttePrenotazioni) {
+            if (!p.getData().equals(giornoFascia)) {
+                continue;
+            }
+
+            int inizioPrenotazioneMinuti = p.getOraInizio().getHour() * 60 + p.getOraInizio().getMinute();
+            int finePrenotazioneMinuti = p.getOraFine().getHour() * 60 + p.getOraFine().getMinute();
+
+            // I minuti in comune tra prenotazione e fascia vanno dal più tardi dei due inizi al più presto delle due fini
+            int minutiInComune = Math.min(finePrenotazioneMinuti, fineFasciaMin)
+                    - Math.max(inizioPrenotazioneMinuti, inizioFasciaMin);
+
+            // Se non è positivo, la prenotazione termina prima della fascia oppure inizia dopo
+            if (minutiInComune > 0) {
+                sommaPesi = sommaPesi + (double) minutiInComune / durataFascia;
+            }
+        }
+
+        // Il tasso è la somma dei pesi divisa per il numero di aule. 0 se non ci sono aule
         double rapporto = 0.0;
         if (!aule.isEmpty()) {
-            rapporto = (double) aulePrenotateOggi.size() / aule.size();
+            rapporto = sommaPesi / aule.size();
         }
 
         // Il rapporto viene mantenuto tra 0 e 1
@@ -533,7 +525,14 @@ public class ControllerHome extends ControllerSezione {
         lblTassoOccupazione.setText(Math.round(rapporto * 100) + "%");
         pbOccupazione.setProgress(rapporto);
 
-        lblFasciaPunta.setText("Fascia oraria di punta " + calcolaFasciaDiPunta(oggi));
+        // Testo sotto la barra, con "(domani)" se la fascia è del giorno successivo
+        String testoFascia = "Fascia oraria " + oraInizioFascia.format(FORMATO_ORA) + " - "
+                + oraFineFascia.format(FORMATO_ORA);
+        if (giornoFascia.isAfter(LocalDate.now())) {
+            testoFascia = testoFascia + " (domani)";
+        }
+
+        lblFasciaOraria.setText(testoFascia);
     }
 
     /**
@@ -618,63 +617,40 @@ public class ControllerHome extends ControllerSezione {
     }
 
     /**
-     * @brief Determina la fascia oraria con maggiore concentrazione di prenotazioni nella giornata.
+     * @brief Calcola l'inizio della fascia oraria a cui si riferisce il tasso di occupazione.
+     *        
+     * La fascia inizia al primo orario del tipo "hh:30" uguale o successivo all'ora attuale,
+     * mai prima delle 08:30. Dopo le 18:30 si passa alle 08:30 del giorno successivo.
      * 
-     * @param oggi Elenco delle prenotazioni della data odierna.
-     * @return Stringa descrittiva della fascia di punta (es. "09:00 - 13:00") oppure "—" se assente.
+     * @return Data e ora di inizio della fascia.
      */
-    private String calcolaFasciaDiPunta(List<Prenotazione> oggi) {
+    private LocalDateTime calcolaInizioFascia() {
 
-        // Senza prenotazioni nella giornata non esiste una fascia di punta
-        if (oggi == null || oggi.isEmpty()) {
-            return "—";
+        LocalDateTime adesso = LocalDateTime.now();
+        LocalDate oggi = adesso.toLocalDate();
+
+        // Vengono considerati solo ore e minuti: alle 09:30 e 40 secondi l'orologio segna ancora 09:30
+        LocalTime ora = LocalTime.of(adesso.getHour(), adesso.getMinute());
+
+        LocalTime primaFascia = LocalTime.of(8, 30);
+        LocalTime ultimaFascia = LocalTime.of(18, 30);
+
+        // Dopo le 18:30 la prima fascia utile è quella delle 08:30 del giorno successivo
+        if (ora.isAfter(ultimaFascia)) {
+            return LocalDateTime.of(oggi.plusDays(1), primaFascia);
         }
 
-        // Le prenotazioni di oggi vengono contate per fascia, in base all'ora di inizio
-        LocalTime tredici = LocalTime.of(13, 0);
-        LocalTime diciotto = LocalTime.of(18, 0);
-        LocalTime venti = LocalTime.of(20, 0);
-        int mattina = 0;
-        int pomeriggio = 0;
-        int sera = 0;
-
-        for (Prenotazione p : oggi) {
-            LocalTime inizio = p.getOraInizio();
-            if (inizio.isBefore(tredici)) {
-                mattina++;
-            } else if (inizio.isBefore(diciotto)) {
-                pomeriggio++;
-            } else {
-                sera++;
-            }
+        // Prima delle 08:30 la prima fascia utile è quella delle 08:30 di oggi
+        if (ora.isBefore(primaFascia)) {
+            return LocalDateTime.of(oggi, primaFascia);
         }
 
-        // Numero di prenotazioni della fascia più piena
-        int massimo = Math.max(mattina, Math.max(pomeriggio, sera));
-        LocalTime oraAttuale = LocalTime.now();
-
-        // A parità di prenotazioni viene scelta la prima fascia non ancora terminata
-        if (mattina == massimo && oraAttuale.isBefore(tredici)) {
-            return "08:00 - 13:00";
+        // Negli altri casi la fascia inizia ai 30 minuti dell'ora attuale, oppure dell'ora successiva se sono già passati
+        LocalTime inizio = LocalTime.of(ora.getHour(), 30);
+        if (ora.isAfter(inizio)) {
+            inizio = inizio.plusHours(1);
         }
 
-        if (pomeriggio == massimo && oraAttuale.isBefore(diciotto)) {
-            return "13:00 - 18:00";
-        }
-
-        if (sera == massimo && oraAttuale.isBefore(venti)) {
-            return "18:00 - 20:00";
-        }
-
-        // Se le fasce più piene sono già terminate, viene scelta quella terminata più di recente
-        if (sera == massimo) {
-            return "18:00 - 20:00";
-        }
-
-        if (pomeriggio == massimo) {
-            return "13:00 - 18:00";
-        }
-
-        return "08:00 - 13:00";
+        return LocalDateTime.of(oggi, inizio);
     }
 }
