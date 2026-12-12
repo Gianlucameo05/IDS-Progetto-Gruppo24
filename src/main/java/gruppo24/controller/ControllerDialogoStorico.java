@@ -97,7 +97,11 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-
+        // Configurazione della tabella e caricamento delle prenotazioni concluse
+        configuraTabella();
+        caricaPrenotazioniConcluse();
+        // Ricerca aggiornata a ogni modifica del testo
+        txtRicerca.textProperty().addListener((osservabile, vecchioTesto, nuovoTesto) -> eseguiRicerca());        
     }
 
     // =========================================================================
