@@ -1,0 +1,166 @@
+package gruppo24.controller;
+
+import gruppo24.model.Aula;
+import gruppo24.model.Docente;
+import gruppo24.model.Prenotazione;
+import gruppo24.model.TipoAttivita;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+
+/**
+ * @brief Controller della finestra di dialogo dello storico delle prenotazioni.
+ *
+ * Mostra in sola lettura le prenotazioni già concluse, dalla più recente,
+ * e permette di cercarle per aula, docente o attività.
+ */
+public class ControllerDialogoStorico extends ControllerFinestraDialogo {
+
+    // =========================================================================
+    // 1. COSTANTI, STATO INTERNO E COMPONENTI FXML
+    // =========================================================================
+
+    // --- Formattatori ---
+
+    /** Formattatore delle date mostrate in tabella (es. 12/12/2026). */
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    /** Formattatore degli orari mostrati in tabella (es. 09:30). */
+    private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    // --- Stato interno ---
+
+    /** Elenco completo delle prenotazioni concluse, mantenuto per la ricerca. */
+    private List<Prenotazione> prenotazioniConcluse;
+
+    // --- Componenti dell'interfaccia (FXML) ---
+
+    /** Numero di prenotazioni mostrate (es. "5 prenotazioni"). */
+    @FXML
+    private Label lblConteggio;
+
+    /** Campo di testo per cercare per aula, docente o attività. */
+    @FXML
+    private TextField txtRicerca;
+
+    /** Tabella delle prenotazioni concluse. */
+    @FXML
+    private TableView<Prenotazione> tabellaStorico;
+
+    /** Colonna del codice della prenotazione. */
+    @FXML
+    private TableColumn<Prenotazione, String> colCodice;
+
+    /** Colonna della data (dd/MM/yyyy). */
+    @FXML
+    private TableColumn<Prenotazione, String> colData;
+
+    /** Colonna della fascia oraria (oraInizio - oraFine). */
+    @FXML
+    private TableColumn<Prenotazione, String> colOrario;
+
+    /** Colonna della denominazione dell'attività. */
+    @FXML
+    private TableColumn<Prenotazione, String> colAttivita;
+
+    /** Colonna della tipologia di attività (mostrata come badge colorato). */
+    @FXML
+    private TableColumn<Prenotazione, TipoAttivita> colTipo;
+
+    /** Colonna del codice dell'aula. */
+    @FXML
+    private TableColumn<Prenotazione, String> colAula;
+
+    /** Colonna del docente (nel formato "N. Cognome"). */
+    @FXML
+    private TableColumn<Prenotazione, String> colDocente;
+
+    // =========================================================================
+    // 2. METODI EREDITATI (da ControllerGenerico)
+    // =========================================================================
+
+    /**
+     * @brief Configura la tabella, carica le prenotazioni concluse e attiva la ricerca.
+     */
+    @Override
+    protected void inizializzaDati() {
+
+    }
+
+    // =========================================================================
+    // 3. GESTORI EVENTI INTERFACCIA (@FXML)
+    // =========================================================================
+
+    /**
+     * @brief Filtra la tabella in base al testo inserito nel campo di ricerca.
+     *
+     * Il testo viene cercato nel codice e nel nome dell'aula, nel nome, nel cognome
+     * e nell'email del docente e nella denominazione dell'attività.
+     */
+    @FXML
+    private void eseguiRicerca() {
+
+    }
+
+    /**
+     * @brief Chiude la finestra dello storico.
+     */
+    @FXML
+    private void chiudi() {
+
+    }
+
+    // =========================================================================
+    // 4. METODI DI SUPPORTO INTERNI
+    // =========================================================================
+
+    /**
+     * @brief Configura le colonne della tabella e i badge della colonna Tipo.
+     */
+    private void configuraTabella() {
+
+    }
+
+    /**
+     * @brief Carica le prenotazioni concluse, dalla più recente, e le mostra in tabella.
+     */
+    private void caricaPrenotazioniConcluse() {
+
+    }
+
+    /**
+     * @brief Verifica se una prenotazione è già conclusa rispetto al momento indicato.
+     *
+     * Una prenotazione è conclusa se la sua data è precedente a quella di riferimento,
+     * oppure se è la stessa data e l'ora di fine non è successiva all'ora di riferimento.
+     *
+     * @param p Prenotazione da controllare.
+     * @param adesso Data e ora di riferimento.
+     * @return true se la prenotazione è conclusa, false altrimenti.
+     */
+    private boolean isConclusa(Prenotazione p, LocalDateTime adesso) {
+        return false;
+    }
+
+    /**
+     * @brief Aggiorna la scritta con il numero di prenotazioni mostrate.
+     *
+     * @param numero Numero di prenotazioni presenti in tabella.
+     */
+    private void aggiornaConteggio(int numero) {
+
+    }
+}
