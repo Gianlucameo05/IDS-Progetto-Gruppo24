@@ -124,7 +124,8 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      */
     @FXML
     private void chiudi() {
-
+        // Chiude la finestra quando utente preme X
+        chiudiFinestra(tabellaStorico);
     }
 
     // =========================================================================
