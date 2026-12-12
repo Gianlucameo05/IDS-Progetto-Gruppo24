@@ -6,6 +6,7 @@ import gruppo24.model.Prenotazione;
 import gruppo24.model.TipoAttivita;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -139,20 +140,48 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      */
     private void caricaPrenotazioniConcluse() {
 
+        // Lista delle prenotazioni, ordinate in ordine decrescente
+        final List<Prenotazione> prenotazioni = new ArrayList<>(applicazione.getPrenotazioniOrdinate(false));
+
+        // Variabile che indica data e ora attuale
+        final LocalDateTime adesso = LocalDateTime.now();
+
+        // Lista delle prenotazioni concluse
+        prenotazioniConcluse = new ArrayList<>();
+
+        // Salvo nella lista delle prenotazioni concluse solo quelle che soddisfano la condizione
+        // data da isConclusa()
+        for(Prenotazione p : prenotazioni){
+            if(isConclusa(p, adesso))
+                prenotazioniConcluse.add(p);
+        }
+
+        // Mostro la lista nella tabella dello storico
+        tabellaStorico.setItems(
+            FXCollections.observableArrayList(prenotazioniConcluse)
+        );
+
+        // Aggiorno il conteggio delle prenotazioni concluse
+        aggiornaConteggio(prenotazioniConcluse.size());
     }
 
     /**
      * @brief Verifica se una prenotazione è già conclusa rispetto al momento indicato.
      *
      * Una prenotazione è conclusa se la sua data è precedente a quella di riferimento,
-     * oppure se è la stessa data e l'ora di fine non è successiva all'ora di riferimento.
+     * oppure se è la stessa data e l'ora di fine è precedente o uguale all'ora di riferimento.
      *
      * @param p Prenotazione da controllare.
      * @param adesso Data e ora di riferimento.
      * @return true se la prenotazione è conclusa, false altrimenti.
      */
     private boolean isConclusa(Prenotazione p, LocalDateTime adesso) {
-        return false;
+
+        // La prenotazione è conclusa se appartiene a un giorno precedente
+        // oppure se, nello stesso giorno, il suo orario di fine è già trascorso.
+        return p.getData().isBefore(adesso.toLocalDate())
+                || (p.getData().isEqual(adesso.toLocalDate())
+                && !p.getOraFine().isAfter(adesso.toLocalTime()));
     }
 
     /**
