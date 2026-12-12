@@ -97,6 +97,9 @@ public class ControllerAule extends ControllerSezione {
         // Rende i pulsanti Modifica ed Elimina cliccabili solo quando è selezionata un'aula
         configuraBindingPulsanti();
 
+        // Premendo Invio nel campo di ricerca parte la stessa ricerca del pulsante Cerca
+        txtRicerca.setOnAction(e -> cercaAule());
+
         // Mostra nella tabella tutte le aule presenti
         aggiornaTabella();
     }

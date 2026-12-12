@@ -184,6 +184,7 @@ public abstract class ControllerGenerico {
         Label lblMessaggio = new Label(messaggio);
         lblMessaggio.getStyleClass().add("alert-card-message");
         lblMessaggio.setWrapText(true);
+        lblMessaggio.setMinHeight(Region.USE_PREF_SIZE);
         lblMessaggio.setTextAlignment(TextAlignment.CENTER);
         lblMessaggio.setAlignment(Pos.CENTER);
         lblMessaggio.setMaxWidth(276);
@@ -197,7 +198,7 @@ public abstract class ControllerGenerico {
         VBox card = new VBox(0, icona, lblTitolo, spacerSopra, lblMessaggio, spacerSotto, barraAzioni);
         card.setAlignment(Pos.TOP_CENTER);
         card.setMaxWidth(Double.MAX_VALUE);
-        card.setPrefHeight(340);
+        card.setPrefHeight(Region.USE_COMPUTED_SIZE);
         card.setMinHeight(340);
         card.getStyleClass().add("alert-card-box");
 
