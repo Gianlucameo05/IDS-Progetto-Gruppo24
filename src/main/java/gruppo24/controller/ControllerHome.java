@@ -93,7 +93,7 @@ public class ControllerHome extends ControllerSezione {
 
     /** Indicazione della fascia oraria a cui si riferisce il tasso di occupazione. */
     @FXML
-    private Label lblFasciaPunta;
+    private Label lblFasciaOraria;
 
     // --- Tabella attività odierne ---
 
@@ -571,7 +571,7 @@ public class ControllerHome extends ControllerSezione {
             testoFascia = testoFascia + " (domani)";
         }
 
-        lblFasciaPunta.setText(testoFascia);
+        lblFasciaOraria.setText(testoFascia);
     }
 
     /**
