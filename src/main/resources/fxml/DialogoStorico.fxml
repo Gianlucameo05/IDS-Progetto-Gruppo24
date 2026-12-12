@@ -64,7 +64,7 @@
                     <children>
                         <TableView fx:id="tabellaStorico" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="modern-table, storico-table" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="colCodice" maxWidth="95.0" minWidth="65.0" prefWidth="75.0" styleClass="col-muted" text="Codice" />
+                                <TableColumn fx:id="colCodice" maxWidth="95.0" minWidth="85.0" prefWidth="90.0" styleClass="col-muted" text="Codice" />
                                 <TableColumn fx:id="colData" minWidth="95.0" prefWidth="110.0" text="Data" />
                                 <TableColumn fx:id="colOrario" minWidth="110.0" prefWidth="125.0" styleClass="col-orario" text="Orario" />
                                 <TableColumn fx:id="colAttivita" minWidth="120.0" prefWidth="160.0" text="Attività" />
