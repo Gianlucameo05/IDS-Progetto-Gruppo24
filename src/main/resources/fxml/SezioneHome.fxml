@@ -85,7 +85,7 @@
                     <children>
                         <Label styleClass="kpi-title" text="Aule Totali" />
                         <Label fx:id="lblAuleTotali" styleClass="kpi-value" text="0" />
-                        <Label fx:id="lblDettaglioAule" styleClass="kpi-subtitle" text="Nessun edificio registrato" />
+                        <Label fx:id="lblDettaglioAule" styleClass="kpi-subtitle" text="Nessuna aula registrata" />
                     </children>
                 </VBox>
 

@@ -12,9 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import javafx.beans.property.SimpleObjectProperty;
@@ -75,7 +73,7 @@ public class ControllerHome extends ControllerSezione {
     @FXML
     private Label lblAuleTotali;
 
-    /** Ripartizione sintetica delle aule per edificio. */
+    /** Frase descrittiva sotto il numero delle aule registrate. */
     @FXML
     private Label lblDettaglioAule;
 
@@ -470,45 +468,8 @@ public class ControllerHome extends ControllerSezione {
 
         if (aule.isEmpty()) {
             lblDettaglioAule.setText("Nessuna aula registrata");
-
         } else {
-
-            // Per ogni edificio viene contato il numero di aule, nell'ordine di inserimento
-            Map<String, Integer> aulePerEdificio = new LinkedHashMap<>();
-            for (Aula a : aule) {
-                String edificio = a.getEdificio();
-                if (aulePerEdificio.containsKey(edificio)) {
-                    aulePerEdificio.put(edificio, aulePerEdificio.get(edificio) + 1);
-                } else {
-                    aulePerEdificio.put(edificio, 1);
-                }
-            }
-
-            // Vengono mostrati al massimo i primi due edifici, così il testo resta su una riga
-            String dettaglio = "";
-            int mostrati = 0;
-
-            // Vengono restituiti tutti i nomi degli edifici nell'ordine di inserimento
-            for (String edificio : aulePerEdificio.keySet()) {
-                if (mostrati == 2) {
-                    break;
-                }
-
-                // Se il nome contiene già la parola "Edificio" non viene ripetuta
-                String nome = edificio;
-                if (!edificio.startsWith("Edificio")) {
-                    nome = "Edificio " + edificio;
-                }
-
-                // Se c'è già almeno un edificio, prima del nuovo pezzo viene aggiunta una virgola e uno spazio
-                if (mostrati > 0) {
-                    dettaglio = dettaglio + ", ";
-                }
-                dettaglio = dettaglio + aulePerEdificio.get(edificio) + " in " + nome;
-                mostrati++;
-            }
-
-            lblDettaglioAule.setText(dettaglio);
+            lblDettaglioAule.setText("Spazi disponibili per la didattica");
         }
 
         // ===== Docenti Registrati =====
