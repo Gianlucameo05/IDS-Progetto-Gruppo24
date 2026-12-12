@@ -165,6 +165,10 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      * @param numero Numero di prenotazioni presenti in tabella.
      */
     private void aggiornaConteggio(int numero) {
-
+        if (numero == 1) {
+            lblConteggio.setText("1 prenotazione");
+        } else {
+            lblConteggio.setText(numero + " prenotazioni");
+        }
     }
 }
