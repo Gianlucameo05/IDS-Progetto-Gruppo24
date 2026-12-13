@@ -330,7 +330,7 @@ public class ControllerHome extends ControllerSezione {
             if (aula == null)
                 return new SimpleStringProperty("");
 
-            return new SimpleStringProperty(aula.getNome() + " (Ed. " + aula.getEdificio() + ")");
+            return new SimpleStringProperty(aula.getNome() + aula.getEdificio() + ")");
         });
 
         // COLONNA ATTIVITÀ
