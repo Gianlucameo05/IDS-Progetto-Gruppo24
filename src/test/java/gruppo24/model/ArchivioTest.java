@@ -121,7 +121,7 @@ public class ArchivioTest {
         Aula aulaLetta = dati.getAule().get(0);
         assertEquals("A01", aulaLetta.getCodice());
         assertEquals("Aula Magna", aulaLetta.getNome());
-        assertEquals("Edificio F", aulaLetta.getEdificio());
+        assertEquals(Edificio.EDIFICIO_F, aulaLetta.getEdificio());
         assertEquals(0, aulaLetta.getPiano());
         assertEquals(200, aulaLetta.getCapienza());
 
@@ -161,7 +161,7 @@ public class ArchivioTest {
         List<String> righe = Arrays.asList(
                 "[AULE]",
                 "codice; nome; edificio; piano; capienza",
-                "A01;Aula Magna;Edificio F;0;abc");
+                "A01;Aula Magna;EDIFICIO_F;0;abc");
         Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
 
         // carica() deve accorgersi dell'errore e lanciare ErroreArchivioException
@@ -178,13 +178,13 @@ public class ArchivioTest {
         List<String> righe = Arrays.asList(
                 "[AULE]",
                 "codice; nome; edificio; piano; capienza",
-                "A01;Aula Magna;Edificio F;0;200",
+                "A01;Aula Magna;EDIFICIO_F;0;200",
                 "[DOCENTI]",
                 "nome; cognome; email",
                 "Mario;Rossi;m.rossi@unisa.it",
                 "[PRENOTAZIONI]",
                 "codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; oraFine; idSerie",
-                "1;Z99;m.rossi@unisa.it;LEZIONE;Algoritmi;2026-12-10;09:00;11:00;");
+                "1;Z99;m.rossi@unisa.it;Lezione;Algoritmi;2026-12-10;09:00;11:00;");
         Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
 
         assertThrows(ErroreArchivioException.class, () -> archivio.carica());
@@ -214,13 +214,13 @@ public class ArchivioTest {
         List<String> righe = Arrays.asList(
                 "[AULE]",
                 "codice; nome; edificio; piano; capienza",
-                "A01;Aula Magna;Edificio F;0;200",
+                "A01;Aula Magna;EDIFICIO_F;0;200",
                 "[DOCENTI]",
                 "nome; cognome; email",
                 "Mario;Rossi;m.rossi@unisa.it",
                 "[PRENOTAZIONI]",
                 "codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; oraFine; idSerie",
-                "1;A01;m.rossi@unisa.it;LEZIONE;Algoritmi;2026-13-45;09:00;11:00;");
+                "1;A01;m.rossi@unisa.it;Lezione;Algoritmi;2026-13-45;09:00;11:00;");
         Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
 
         assertThrows(ErroreArchivioException.class, () -> archivio.carica());

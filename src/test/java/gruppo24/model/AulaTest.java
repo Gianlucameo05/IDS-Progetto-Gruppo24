@@ -18,20 +18,20 @@ public class AulaTest {
 
         assertEquals("A01", aula.getCodice());
         assertEquals("Aula Magna", aula.getNome());
-        assertEquals("Edificio F", aula.getEdificio());
+        assertEquals(Edificio.EDIFICIO_F, aula.getEdificio());
         assertEquals(0, aula.getPiano());
         assertEquals(200, aula.getCapienza());
     }
 
     /**
-     * @brief Codice, nome o edificio vuoti (o null) non sono accettati dal costruttore.
+     * @brief Codice o nome vuoti (o null) ed edificio null non sono accettati dal costruttore.
      */
     @Test
     public void testCampiVuotiNonValidi() {
         assertThrows(IllegalArgumentException.class, () -> new Aula("", "Aula Magna",  Edificio.EDIFICIO_F, 0, 200));
         assertThrows(IllegalArgumentException.class, () -> new Aula(null, "Aula Magna", Edificio.EDIFICIO_F, 0, 200));
         assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "   ", Edificio.EDIFICIO_F, 0, 200));
-        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200));
+        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", null, 0, 200));
     }
 
     /**
@@ -59,7 +59,7 @@ public class AulaTest {
 
         // I valori di prima sono rimasti uguali
         assertEquals("Aula Magna", aula.getNome());
-        assertEquals("Edificio F", aula.getEdificio());
+        assertEquals(Edificio.EDIFICIO_F, aula.getEdificio());
         assertEquals(200, aula.getCapienza());
     }
 

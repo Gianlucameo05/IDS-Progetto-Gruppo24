@@ -25,7 +25,7 @@ public class GestoreAuleTest {
     public void setUp() throws ElementoDuplicatoException {
         gestore = new GestoreAule();
         gestore.inserisci(new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200));
-        gestore.inserisci(new Aula("B12", "Laboratorio Info", Edificio.EDIFICIO_F, 1, 45));
+        gestore.inserisci(new Aula("B12", "Laboratorio Info", Edificio.EDIFICIO_F2, 1, 45));
     }
 
     /**
@@ -116,7 +116,7 @@ public class GestoreAuleTest {
     public void testModifica() throws ElementoNonTrovatoException {
         Aula prima = gestore.cercaPerCodice("B12");
 
-        gestore.modifica("B12", new Aula("B12", "Lab Reti", Edificio.EDIFICIO_F, 1, 60));
+        gestore.modifica("B12", new Aula("B12", "Lab Reti", Edificio.EDIFICIO_F2, 1, 60));
 
         Aula dopo = gestore.cercaPerCodice("B12");
         // È ancora lo stesso oggetto: chi lo usava (es. le prenotazioni) vede i dati nuovi
