@@ -32,7 +32,10 @@ public enum PercorsoFXML {
     DIALOGO_DOCENTE("/fxml/DialogoDocente.fxml"),
 
     /** Percorso della finestra di dialogo per la ricerca delle aule disponibili. */
-    DIALOGO_DISPONIBILITA("/fxml/DialogoDisponibilita.fxml");
+    DIALOGO_DISPONIBILITA("/fxml/DialogoDisponibilita.fxml"),
+
+    /** Percorso della finestra di dialogo con lo storico delle prenotazioni concluse. */
+    DIALOGO_STORICO("/fxml/DialogoStorico.fxml");
 
     /** Percorso relativo del file FXML nella cartella delle risorse. */
     private final String percorso;
