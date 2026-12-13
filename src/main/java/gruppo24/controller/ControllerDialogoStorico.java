@@ -97,7 +97,11 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-
+        // Configurazione della tabella e caricamento delle prenotazioni concluse
+        configuraTabella();
+        caricaPrenotazioniConcluse();
+        // Ricerca aggiornata a ogni modifica del testo
+        txtRicerca.textProperty().addListener((osservabile, vecchioTesto, nuovoTesto) -> eseguiRicerca());        
     }
 
     // =========================================================================
@@ -120,7 +124,8 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      */
     @FXML
     private void chiudi() {
-
+        // Chiude la finestra quando utente preme X
+        chiudiFinestra(tabellaStorico);
     }
 
     // =========================================================================
@@ -245,6 +250,10 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
      * @param numero Numero di prenotazioni presenti in tabella.
      */
     private void aggiornaConteggio(int numero) {
-
+        if (numero == 1) {
+            lblConteggio.setText("1 prenotazione");
+        } else {
+            lblConteggio.setText(numero + " prenotazioni");
+        }
     }
 }
