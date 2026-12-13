@@ -52,12 +52,12 @@ public class ControllerHome extends ControllerSezione {
     /** Azione fornita da ControllerFinestraPrincipale per passare alla sezione Prenotazioni. */
     private Runnable onMostraTuttePrenotazioni;
 
-    /** Elenco delle prenotazioni della data odierna mantenuto per la ricerca rapida. */
+    /** Elenco delle prenotazioni di oggi non ancora concluse. */
     private List<Prenotazione> prenotazioniOggi;
 
     // --- Card KPI in alto ---
 
-    /** Valore numerico delle prenotazioni programmate nella data odierna. */
+    /** Numero delle prenotazioni di oggi non ancora concluse. */
     @FXML
     private Label lblPrenotazioniOdierne;
 
@@ -159,11 +159,14 @@ public class ControllerHome extends ControllerSezione {
     @Override
     protected void inizializzaDati() {
 
-        // Configuriamo la TableView 
+        // Configuriamo la TableView
         configuraTabella();
 
         // Aggiorniamo il contenuto della TableView appena creata
         aggiornaTabella();
+
+        // La dashboard viene ricaricata a ogni cambio di minuto: fascia oraria, tasso, attività odierne e stato aule restano aggiornati
+        avviaAggiornamentoOgniMinuto(tabellaAttivitaOggi, () -> aggiornaTabella());
     }
 
     /**
@@ -172,16 +175,17 @@ public class ControllerHome extends ControllerSezione {
     @Override
     protected void aggiornaTabella() {
 
-        // Recuperiamo le liste di prenozioni e aule e poi il numero di docenti tramite Applicazione
+        // Recuperiamo le liste di prenotazioni e aule e poi il numero di docenti tramite Applicazione
         List<Prenotazione> tuttePrenotazioni = this.applicazione.getPrenotazioniOrdinate(true);
         List<Aula> tutteAule = this.applicazione.getTutteAule();
         int numeroDocenti = this.applicazione.getTuttiDocentiOrdinati().size();
 
-        // Otteniamo la lista filtrata per le prenotazioni odierne 
-        LocalDate oggi = LocalDate.now();
+        // Prenotazioni di oggi non ancora concluse. Quelle già concluse si trovano nello storico
+        LocalDateTime adesso = LocalDateTime.now();
+        LocalDate oggi = adesso.toLocalDate();
         this.prenotazioniOggi = new ArrayList<>();
         for (Prenotazione p : tuttePrenotazioni) {
-            if (oggi.equals(p.getData())) {
+            if (oggi.equals(p.getData()) && !p.isConclusa(adesso)) {
                 this.prenotazioniOggi.add(p);
             }
         }
@@ -326,7 +330,7 @@ public class ControllerHome extends ControllerSezione {
             if (aula == null)
                 return new SimpleStringProperty("");
 
-            return new SimpleStringProperty(aula.getNome() + " (Ed. " + aula.getEdificio() + ")");
+            return new SimpleStringProperty(aula.getNome() + " (" + aula.getEdificio().getSigla() + ")");
         });
 
         // COLONNA ATTIVITÀ
@@ -418,7 +422,7 @@ public class ControllerHome extends ControllerSezione {
 
         // PLACEHOLDER DELLA TABELLA
         // Messaggio mostrato quando la tabella non ha righe.
-        Label placeholder = new Label("Nessuna attività programmata per oggi.");
+        Label placeholder = new Label("Nessuna attività in corso o programmata per oggi.");
         placeholder.getStyleClass().add("table-placeholder");
 
         tabellaAttivitaOggi.setPlaceholder(placeholder);
@@ -432,7 +436,7 @@ public class ControllerHome extends ControllerSezione {
      * @brief Aggiorna le quattro card KPI superiori con i dati correnti dell'archivio.
      * 
      * @param tuttePrenotazioni Elenco completo delle prenotazioni registrate.
-     * @param oggi Elenco delle prenotazioni programmate nella data odierna.
+     * @param oggi Elenco delle prenotazioni di oggi non ancora concluse.
      * @param aule Elenco completo delle aule registrate.
      * @param numDocenti Numero totale di docenti registrati.
      */
@@ -458,7 +462,7 @@ public class ControllerHome extends ControllerSezione {
         }
 
         if (oggi.isEmpty()) {
-            lblDettaglioPrenotazioni.setText("Nessuna attività programmata oggi");
+            lblDettaglioPrenotazioni.setText("Nessuna attività in corso o programmata per oggi");
         } else {
             lblDettaglioPrenotazioni.setText("Attività in corso e programmate oggi");
         }
@@ -539,7 +543,7 @@ public class ControllerHome extends ControllerSezione {
      * @brief Aggiorna lo stato delle aule in tempo reale e il riepilogo dell'ultima prenotazione inserita.
      * 
      * @param tuttePrenotazioni Elenco completo delle prenotazioni registrate.
-     * @param oggi Elenco delle prenotazioni programmate nella data odierna.
+     * @param oggi Elenco delle prenotazioni di oggi non ancora concluse.
      * @param aule Elenco completo delle aule registrate.
      */
     private void aggiornaPannelloRapido(List<Prenotazione> tuttePrenotazioni, List<Prenotazione> oggi, List<Aula> aule) {

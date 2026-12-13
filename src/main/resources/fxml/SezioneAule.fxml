@@ -63,8 +63,8 @@
                 <TableView fx:id="tabellaAule" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="modern-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colCodice" minWidth="110.0" prefWidth="200.0" styleClass="col-muted" text="Codice" />
-                        <TableColumn fx:id="colNome" minWidth="130.0" prefWidth="200.0" styleClass="col-bold, col-center" text="Nome Aula" />
-                        <TableColumn fx:id="colEdificio" minWidth="120.0" prefWidth="200.0" styleClass="col-center" text="Edificio" />
+                        <TableColumn fx:id="colNome" minWidth="130.0" prefWidth="200.0" styleClass="col-bold" text="Nome Aula" />
+                        <TableColumn fx:id="colEdificio" minWidth="120.0" prefWidth="200.0" text="Edificio" />
                         <TableColumn fx:id="colPiano" minWidth="100.0" prefWidth="200.0" styleClass="col-center" text="Piano" />
                         <TableColumn fx:id="colCapienza" minWidth="110.0" prefWidth="200.0" styleClass="col-center" text="Capienza" />
                     </columns>

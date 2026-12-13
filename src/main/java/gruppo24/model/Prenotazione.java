@@ -7,6 +7,7 @@ import java.time.MonthDay;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.time.LocalDateTime;
 
 /**
  * @brief Rappresenta la prenotazione di un'aula da parte di un docente.
@@ -150,6 +151,23 @@ public class Prenotazione {
      */
     public boolean isFutura(LocalDate dataRiferimento) {
         return this.data.isAfter(dataRiferimento);
+    }
+
+    /**
+     * @brief Controlla se la prenotazione è già conclusa rispetto a un determinato momento.
+     * 
+     * La prenotazione è conclusa se il suo giorno è precedente a quello di riferimento, 
+     * oppure se è lo stesso giorno e l'ora di fine non è successiva all'ora di riferimento.
+     * 
+     * @param momentoRiferimento  data e ora da confrontare
+     * @return true se la prenotazione è conclusa
+     */
+    public boolean isConclusa(LocalDateTime momentoRiferimento) {
+
+        LocalDate giorno = momentoRiferimento.toLocalDate();
+        LocalTime ora = momentoRiferimento.toLocalTime();
+
+        return this.data.isBefore(giorno) || (this.data.equals(giorno) && !this.oraFine.isAfter(ora));
     }
 
     /**

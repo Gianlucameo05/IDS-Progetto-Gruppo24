@@ -2,6 +2,10 @@ package gruppo24.controller;
 
 import gruppo24.model.Applicazione;
 import java.net.URL;
+
+import java.time.LocalTime;
+
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -23,6 +27,7 @@ import javafx.scene.control.DatePicker;
 import javafx.util.Callback;
 import java.time.LocalDate;
 import gruppo24.model.Prenotazione;
+import javafx.util.Duration;
 
 /**
  * @brief Classe astratta di base per tutti i controller dell'interfaccia
@@ -69,6 +74,11 @@ public abstract class ControllerGenerico {
 
     /** Riferimento unico alla facade del livello Model. */
     protected Applicazione applicazione;
+
+    // --- Aggiornamento automatico ---
+
+    /** Pausa che termina all'inizio del minuto successivo, dopo la quale la sezione viene aggiornata. */
+    private PauseTransition attesaProssimoMinuto;
 
     // =========================================================================
     // 2. METODI ASTRATTI (da implementare nelle sottoclassi)
@@ -151,6 +161,50 @@ public abstract class ControllerGenerico {
             if(c != null)
                 c.getStyleClass().removeAll(CLASSE_ERRORE);
         }
+    }
+
+    // --- Aggiornamento automatico della vista ---
+
+    /**
+     * @brief Aggiorna la sezione all'inizio di ogni minuto, finché la sezione è visibile.
+     *
+     * Al termine di ogni pausa viene eseguita l'azione e programmata la pausa successiva.
+     * L'attesa si interrompe quando il nodo viene rimosso dalla finestra e riprende quando torna visibile.
+     *
+     * @param nodo Nodo della sezione usato per capire se la sezione è visibile.
+     * @param azione Operazione da eseguire a ogni cambio di minuto.
+     */
+    protected void avviaAggiornamentoOgniMinuto(Node nodo, Runnable azione) {
+        attesaProssimoMinuto = new PauseTransition();
+
+        // Alla fine della pausa la sezione viene aggiornata e si programma la pausa successiva
+        attesaProssimoMinuto.setOnFinished(evento -> {
+            azione.run();
+            programmaProssimoMinuto();
+        });
+
+        programmaProssimoMinuto();
+
+        // L'attesa si ferma quando la sezione viene tolta dalla finestra e riparte quando torna visibile
+        nodo.sceneProperty().addListener((osservabile, vecchiaScena, nuovaScena) -> {
+            if (nuovaScena == null) {
+                attesaProssimoMinuto.stop();
+            } else {
+                programmaProssimoMinuto();
+            }
+        });
+    }
+
+    /**
+     * @brief Imposta la durata della pausa fino all'inizio del minuto successivo e la avvia.
+     */
+    private void programmaProssimoMinuto() {
+        LocalTime adesso = LocalTime.now();
+        int millisPassati = adesso.getSecond() * 1000 + adesso.getNano() / 1_000_000;
+
+        // 50 ms di margine assicurano che allo scadere della pausa sia già iniziato il nuovo minuto
+        attesaProssimoMinuto.setDuration(Duration.millis(60_000 - millisPassati + 50));
+        attesaProssimoMinuto.playFromStart();
     }
 
     // =========================================================================
