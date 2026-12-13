@@ -1,5 +1,6 @@
 package gruppo24.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import gruppo24.exception.EccezioneGenerica;
@@ -82,6 +83,9 @@ public class ControllerDocenti extends ControllerSezione {
         // Colleghiamo tutti i pulsanti con le loro relative condizioni
         configuraBindingPulsanti();
 
+        // La ricerca avviene man mano che scriviamo nel campo di testo
+        this.txtRicerca.textProperty().addListener((obs, vecchio, nuovo) -> cercaDocenti());
+
         // Aggiorniamo la tabella appena configura inserendo i dati
         aggiornaTabella();
     }
@@ -108,8 +112,11 @@ public class ControllerDocenti extends ControllerSezione {
     // --- Ricerca e filtri ---
 
     /**
-     * @brief Cerca i docenti corrispondenti al cognome o all'e-mail inseriti nella
-     *        barra di ricerca.
+     * @brief Cerca i docenti il cui cognome o la cui e-mail contengono il testo
+     *        inserito nella barra di ricerca.
+     *
+     *        La ricerca non distingue maiuscole e minuscole e accetta anche solo
+     *        una parte dell'e-mail (es. "mross" trova "mrossi@unisa.it").
      */
     @FXML
     private void cercaDocenti() {
@@ -117,30 +124,29 @@ public class ControllerDocenti extends ControllerSezione {
         // Puliamo eventuali errori prima di leggere il campo di ricerca 
         pulisciErrori(this.txtRicerca);
 
-        // Definiamo il criterio di ricerca eliminano gli spazi ad inizio e fine
-        String criterioRicerca = this.txtRicerca.getText().trim();
+        // Definiamo il criterio di ricerca eliminando gli spazi ad inizio e fine, in minuscolo per ignorare le maiuscole
+        String criterioRicerca = this.txtRicerca.getText().trim().toLowerCase();
 
-        // In caso il campo sia vuoto allora eseguiamo una ricerca vuota quindi resettiamo la tabella in maniera sicura
+        // In caso il campo sia vuoto resettiamo la tabella in maniera sicura
         if (criterioRicerca.isEmpty()) {
             aggiornaTabella();
             return;
         }
 
-        // Distinguiamo il criterio di ricerca tra email e cognome 
-        if (criterioRicerca.contains("@")) {
+        // Scorriamo l'elenco completo (già ordinato per cognome e nome) e teniamo i docenti
+        // in cui il criterio compare nel cognome oppure nell'e-mail, anche solo in parte
+        List<Docente> risultati = new ArrayList<>();
 
-            Docente docenteRicercato = this.applicazione.cercaDocentePerEmail(criterioRicerca);
-
-            if (docenteRicercato != null) {
-                this.tabellaDocenti.setItems(FXCollections.observableArrayList(docenteRicercato));
-            } else {
-                // Se non è stato trovato alcun docente con quella email svuotiamo la tabella 
-                this.tabellaDocenti.setItems(FXCollections.observableArrayList());
+        for (Docente d : this.applicazione.getTuttiDocentiOrdinati()) {
+            if (d.getCognome().toLowerCase().contains(criterioRicerca)
+                    || d.getEmail().toLowerCase().contains(criterioRicerca)) {
+                
+                risultati.add(d);
             }
-        } else {
-            // Ricerchiamo per cognome, inserendo direttamente la List al posto dell'Observable
-            this.tabellaDocenti.setItems(FXCollections.observableArrayList(this.applicazione.cercaDocentiPerCognome(criterioRicerca)));
         }
+
+        // Se non c'è nessuna corrispondenza la lista è vuota e la tabella mostra il placeholder
+        this.tabellaDocenti.setItems(FXCollections.observableArrayList(risultati));
 
     }
 

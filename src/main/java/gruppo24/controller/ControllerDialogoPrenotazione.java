@@ -99,6 +99,12 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
         // Il campo della data di termine viene disattivato perché serve solo per le prenotazioni ricorrenti
         aggiornaModalitaRicorrente();
 
+        // Calendario senza numeri di settimana; domeniche e festivi in rosso e non selezionabili
+        dpData.setShowWeekNumbers(false);
+        dpDataTermine.setShowWeekNumbers(false);
+        dpData.setDayCellFactory(CELLE_GIORNO);
+        dpDataTermine.setDayCellFactory(CELLE_GIORNO);
+
         // Vengono tolte dai campi le eventuali segnalazioni di errore rimaste da un tentativo precedente
         pulisciErrori(cmbAula, cmbDocente, cmbTipoAttivita, txtDenominazione, dpData, txtOraInizio, txtOraFine, dpDataTermine);
     }

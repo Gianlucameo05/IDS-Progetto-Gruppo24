@@ -24,8 +24,8 @@ public class GestoreAuleTest {
     @BeforeEach
     public void setUp() throws ElementoDuplicatoException {
         gestore = new GestoreAule();
-        gestore.inserisci(new Aula("A01", "Aula Magna", "Edificio F", 0, 200));
-        gestore.inserisci(new Aula("B12", "Laboratorio Info", "Edificio F2", 1, 45));
+        gestore.inserisci(new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200));
+        gestore.inserisci(new Aula("B12", "Laboratorio Info", Edificio.EDIFICIO_F2, 1, 45));
     }
 
     /**
@@ -45,7 +45,7 @@ public class GestoreAuleTest {
      */
     @Test
     public void testInserimentoDuplicato() {
-        Aula duplicata = new Aula("a01", "Duplicata", "Edificio E", 2, 30);
+        Aula duplicata = new Aula("a01", "Duplicata", Edificio.EDIFICIO_F, 2, 30);
 
         assertThrows(ElementoDuplicatoException.class, () -> gestore.inserisci(duplicata));
 
@@ -116,7 +116,7 @@ public class GestoreAuleTest {
     public void testModifica() throws ElementoNonTrovatoException {
         Aula prima = gestore.cercaPerCodice("B12");
 
-        gestore.modifica("B12", new Aula("B12", "Lab Reti", "Edificio F2", 1, 60));
+        gestore.modifica("B12", new Aula("B12", "Lab Reti", Edificio.EDIFICIO_F2, 1, 60));
 
         Aula dopo = gestore.cercaPerCodice("B12");
         // È ancora lo stesso oggetto: chi lo usava (es. le prenotazioni) vede i dati nuovi
@@ -131,7 +131,7 @@ public class GestoreAuleTest {
      */
     @Test
     public void testModificaInesistente() {
-        Aula nuoviDati = new Aula("Z99", "Nuova", "Edificio Z", 0, 10);
+        Aula nuoviDati = new Aula("Z99", "Nuova", Edificio.EDIFICIO_F, 0, 10);
 
         assertThrows(ElementoNonTrovatoException.class, () -> gestore.modifica("Z99", nuoviDati));
     }
@@ -156,7 +156,7 @@ public class GestoreAuleTest {
      */
     @Test
     public void testCarica() {
-        List<Aula> daCaricare = Arrays.asList(new Aula("C05", "Aula Studio", "Edificio C", 0, 80), null);
+        List<Aula> daCaricare = Arrays.asList(new Aula("C05", "Aula Studio", Edificio.EDIFICIO_F, 0, 80), null);
 
         gestore.carica(daCaricare);
 

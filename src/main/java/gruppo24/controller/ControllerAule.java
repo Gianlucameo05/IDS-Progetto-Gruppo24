@@ -1,6 +1,7 @@
 package gruppo24.controller;
 
 import gruppo24.model.Aula;
+import gruppo24.model.Edificio;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -44,7 +45,7 @@ public class ControllerAule extends ControllerSezione {
 
     /** Colonna dell'edificio in cui si trova l'aula. */
     @FXML
-    private TableColumn<Aula, String> colEdificio;
+    private TableColumn<Aula, Edificio> colEdificio;
 
     /** Colonna del piano dell'aula. */
     @FXML
@@ -96,6 +97,9 @@ public class ControllerAule extends ControllerSezione {
 
         // Rende i pulsanti Modifica ed Elimina cliccabili solo quando è selezionata un'aula
         configuraBindingPulsanti();
+
+        // Premendo Invio nel campo di ricerca parte la stessa ricerca del pulsante Cerca
+        txtRicerca.setOnAction(e -> cercaAule());
 
         // Mostra nella tabella tutte le aule presenti
         aggiornaTabella();

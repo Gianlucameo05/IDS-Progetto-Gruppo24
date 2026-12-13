@@ -67,7 +67,7 @@ public class Archivio {
             for (Aula a : aule) {
                 String codice = a.getCodice().replace(";", ",");
                 String nome = a.getNome().replace(";", ",");
-                String edificio = a.getEdificio().replace(";", ",");
+                String edificio = a.getEdificio().name();
 
                 writer.write(codice + ";" + nome + ";" + edificio + ";" + a.getPiano() + ";" + a.getCapienza());
                 writer.newLine();
@@ -191,9 +191,10 @@ public class Archivio {
                 
                     /* piano e capienza nel file sono testo, dunque parseInt li trasforma in numeri interi, 
                        come richiesto dal costruttore di Aula */
+                    Edificio edificio = Edificio.valueOf(campi[2]);
                     int piano = Integer.parseInt(campi[3]);
                     int capienza = Integer.parseInt(campi[4]);
-                    Aula aula = new Aula(campi[0], campi[1], campi[2], piano, capienza);
+                    Aula aula = new Aula(campi[0], campi[1], edificio, piano, capienza);
 
                     aule.add(aula);
 

@@ -8,7 +8,7 @@ package gruppo24.model;
 public class Aula {
     private final String codice;
     private String nome;
-    private String edificio;
+    private Edificio edificio;
     private int piano;
     private int capienza;
 
@@ -22,7 +22,7 @@ public class Aula {
      * @param capienza numero di posti, maggiore di 0
      * @throws IllegalArgumentException  se codice, nome o edificio sono vuoti o la capienza non è maggiore di 0
      */
-    public Aula(String codice, String nome, String edificio, int piano, int capienza) {
+    public Aula(String codice, String nome, Edificio edificio, int piano, int capienza) {
         
         // Il codice non ha un setter (non è modificabile), quindi viene controllato qui
         if(codice == null || codice.trim().isEmpty()) {
@@ -60,7 +60,7 @@ public class Aula {
      * 
      * @return  l'edificio dell'aula
      */
-    public String getEdificio() {
+    public Edificio getEdificio() {
         return edificio;
     }
 
@@ -101,8 +101,8 @@ public class Aula {
      * @param edificio  il nuovo edificio dell'aula
      * @throws IllegalArgumentException  se l'edificio è vuoto
      */
-    public void setEdificio(String edificio) {
-        if(edificio == null || edificio.trim().isEmpty()) {
+    public void setEdificio(Edificio edificio) {
+        if(edificio == null) {
             throw new IllegalArgumentException("L'edificio non può essere vuoto");
         }
         this.edificio = edificio;

@@ -139,7 +139,13 @@ public class ControllerDialogoDocente extends ControllerFinestraDialogo {
         } catch (ElementoDuplicatoException e) {
             segnaErrore(txtEmail);
             mostraErrore(e.getMessage());
-        } catch (EccezioneGenerica | IllegalArgumentException e) {
+
+        } catch (IllegalArgumentException e) {
+            // E-mail non conforme al formato [iniziale nome][cognome]@unisa.it
+            segnaErrore(txtEmail);
+            mostraErrore(e.getMessage());
+
+        } catch (EccezioneGenerica e) {
             mostraErrore(e.getMessage());
         }
 

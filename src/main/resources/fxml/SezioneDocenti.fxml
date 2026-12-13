@@ -42,7 +42,7 @@
             </padding>
             <children>
                 <Label styleClass="filter-label" text="Cerca docente" />
-                <TextField fx:id="txtRicerca" prefWidth="360.0" promptText="Inserisci cognome o e-mail istituzionale (es. Rossi o m.rossi@unisa.it)" styleClass="input-field" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="txtRicerca" prefWidth="360.0" promptText="Inserisci cognome o e-mail istituzionale (es. Rossi o mrossi@unisa.it)" styleClass="input-field" HBox.hgrow="ALWAYS" />
 
                 <Button mnemonicParsing="false" onAction="#cercaDocenti" styleClass="btn-filter" text="Cerca" />
                 <Button mnemonicParsing="false" onAction="#ripristinaRicerca" styleClass="btn-ghost" text="Ripristina" />

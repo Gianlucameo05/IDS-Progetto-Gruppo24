@@ -11,6 +11,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.ComboBox?>
 
 <VBox maxWidth="480.0" minWidth="440.0" prefWidth="460.0" spacing="0.0" styleClass="dialog-root" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gruppo24.controller.ControllerDialogoAula">
     <children>
@@ -50,7 +51,7 @@
                 <VBox spacing="6.0">
                     <children>
                         <Label styleClass="form-label" text="Edificio *" />
-                        <TextField fx:id="txtEdificio" promptText="Es. Edificio E, Edificio F" styleClass="input-field" />
+                        <ComboBox fx:id="cmbEdificio" maxWidth="1.7976931348623157E308" promptText="Seleziona Edificio" styleClass="combo-field" />
                     </children>
                 </VBox>
 

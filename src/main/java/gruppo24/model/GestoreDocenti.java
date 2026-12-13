@@ -1,5 +1,6 @@
 package gruppo24.model;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,15 +45,60 @@ public class GestoreDocenti {
     /**
      * @brief Inserisce un nuovo docente nella collezione.
      *
+     *        L'e-mail istituzionale deve avere il formato
+     *        [iniziale nome][cognome]@unisa.it, ricavato da nome e cognome
+     *        in minuscolo e senza accenti, spazi o apostrofi
+     *        (es. Mario Rossi -> mrossi@unisa.it). Per distinguere eventuali
+     *        omonimi è ammesso un numero prima della chiocciola
+     *        (es. mrossi2@unisa.it).
+     *
      * @param docente Oggetto Docente da registrare nel sistema.
      * @throws ElementoDuplicatoException Se esiste già un docente registrato con la
      *                                    stessa e-mail istituzionale.
+     * 
+     * @throws IllegalArgumentException   Se il docente, la sua e-mail, il nome o il
+     *                                    cognome sono nulli o vuoti, oppure se
+     *                                    l'e-mail non rispetta il formato richiesto.
      */
     public void inserisci(Docente docente) throws ElementoDuplicatoException {
 
         // Verifica preliminare sulla variabile docente e la relativa email
         if (docente == null || docente.getEmail() == null || docente.getEmail().trim().isEmpty()) {
             throw new IllegalArgumentException("Il docente da inserire e la sua email non possono essere nulli o vuoti");
+        }
+
+        // Nome e cognome servono per costruire l'email attesa, quindi non devono essere nulli
+        if (docente.getNome() == null || docente.getCognome() == null) {
+            throw new IllegalArgumentException("Nome e cognome del docente non possono essere nulli.");
+        }
+
+        // Ripuliamo nome e cognome: la forma NFD separa le lettere dai loro accenti, poi
+        // [^A-Za-z] elimina in un colpo solo accenti, spazi, apostrofi e trattini.
+        // Il risultato contiene solo lettere minuscole a-z (es. "D'Amico" -> "damico")
+        String nomePulito = Normalizer.normalize(docente.getNome(), Normalizer.Form.NFD)
+                .replaceAll("[^A-Za-z]", "").toLowerCase();
+
+        String cognomePulito = Normalizer.normalize(docente.getCognome(), Normalizer.Form.NFD)
+                .replaceAll("[^A-Za-z]", "").toLowerCase();
+
+        // Se dopo la pulizia non resta nessuna lettera non si può costruire l'email attesa
+        if (nomePulito.isEmpty() || cognomePulito.isEmpty()) {
+            throw new IllegalArgumentException("Nome e cognome devono contenere almeno una lettera.");
+        }
+
+        // Costruiamo la parte iniziale dell'email attesa: [iniziale nome][cognome]
+        String prefissoAtteso = nomePulito.charAt(0) + cognomePulito;
+
+        // Espressione regolare completa: \\d* ammette un numero opzionale per gli omonimi
+        // e \\. è un punto letterale (senza escape varrebbe "qualsiasi carattere").
+        // Non c'è rischio di caratteri speciali nella regex perché il prefisso contiene solo a-z
+        String formatoEmail = prefissoAtteso + "\\d*@unisa\\.it";
+
+        // matches() richiede che l'intera stringa rispetti il formato, non solo una parte
+        if (!normalizzaEmail(docente.getEmail()).matches(formatoEmail)) {
+            throw new IllegalArgumentException(
+                "L'email deve essere nel formato [iniziale nome][cognome]@unisa.it (atteso: "
+                + prefissoAtteso + "@unisa.it).");
         }
 
         // Normalizzazione della email
@@ -71,19 +117,67 @@ public class GestoreDocenti {
     /**
      * @brief Modifica i dati di un docente già presente in collezione.
      *
+     *        La nuova e-mail istituzionale deve avere il formato
+     *        [iniziale nome][cognome]@unisa.it, ricavato dal nuovo nome e dal
+     *        nuovo cognome in minuscolo e senza accenti, spazi o apostrofi
+     *        (es. Mario Rossi -> mrossi@unisa.it). Per distinguere eventuali
+     *        omonimi è ammesso un numero prima della chiocciola
+     *        (es. mrossi2@unisa.it).
+     *
      * @param email     Indirizzo e-mail istituzionale attuale del docente da
      *                  modificare.
+     * 
      * @param nuoviDati Oggetto Docente contenente i dati aggiornati.
+     * 
      * @throws ElementoNonTrovatoException Se non esiste alcun docente con l'e-mail
      *                                     specificata.
+     * 
      * @throws ElementoDuplicatoException  Se la nuova e-mail istituzionale
      *                                     appartiene già a un altro docente.
+     * 
+     * @throws IllegalArgumentException    Se l'e-mail o i nuovi dati sono nulli o
+     *                                     vuoti, oppure se la nuova e-mail non
+     *                                     rispetta il formato richiesto.
      */
     public void modifica(String email, Docente nuoviDati) throws ElementoNonTrovatoException, ElementoDuplicatoException {
 
         // Verifica preliminare
         if (email == null || nuoviDati == null || nuoviDati.getEmail() == null || nuoviDati.getEmail().trim().isEmpty()) {
             throw new IllegalArgumentException("L'email e i nuovi dati del docente non possono essere nulli o vuoti.");
+        }
+
+        // Nome e cognome servono per costruire l'email attesa, quindi non devono essere nulli
+        if (nuoviDati.getNome() == null || nuoviDati.getCognome() == null) {
+            throw new IllegalArgumentException("Nome e cognome del docente non possono essere nulli.");
+        }
+
+        // Ripuliamo nome e cognome: la forma NFD separa le lettere dai loro accenti, poi
+        // [^A-Za-z] elimina in un colpo solo accenti, spazi, apostrofi e trattini.
+        // Il risultato contiene solo lettere minuscole a-z (es. "D'Amico" -> "damico")
+        String nomePulito = Normalizer.normalize(nuoviDati.getNome(), Normalizer.Form.NFD)
+                .replaceAll("[^A-Za-z]", "").toLowerCase();
+
+        String cognomePulito = Normalizer.normalize(nuoviDati.getCognome(), Normalizer.Form.NFD)
+                .replaceAll("[^A-Za-z]", "").toLowerCase();
+
+        // Se dopo la pulizia non resta nessuna lettera non si può costruire l'email attesa
+        if (nomePulito.isEmpty() || cognomePulito.isEmpty()) {
+            throw new IllegalArgumentException("Nome e cognome devono contenere almeno una lettera.");
+        }
+
+        // Costruiamo la parte iniziale dell'email attesa: [iniziale nome][cognome]
+        String prefissoAtteso = nomePulito.charAt(0) + cognomePulito;
+
+        // Espressione regolare completa: \\d* ammette un numero opzionale per gli omonimi
+        // e \\. è un punto letterale (senza escape varrebbe "qualsiasi carattere").
+        // Non c'è rischio di caratteri speciali nella regex perché il prefisso contiene solo a-z
+        String formatoEmail = prefissoAtteso + "\\d*@unisa\\.it";
+
+        // matches() richiede che l'intera stringa rispetti il formato, non solo una parte
+        if (!normalizzaEmail(nuoviDati.getEmail()).matches(formatoEmail)) {
+            throw new IllegalArgumentException(
+                "L'email deve essere nel formato [iniziale nome][cognome]@unisa.it (atteso: "
+                + prefissoAtteso + "@unisa.it).");
         }
 
         // Normalizziamo l'email e otteniamo la chiave di ricerca
@@ -111,7 +205,6 @@ public class GestoreDocenti {
             this.mappaDocenti.remove(chiave);
             this.mappaDocenti.put(nuovaChiave, docente);
         }
-
     }
 
     /**

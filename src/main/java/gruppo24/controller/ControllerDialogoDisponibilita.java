@@ -1,7 +1,9 @@
 package gruppo24.controller;
 
 import gruppo24.model.Aula;
+import gruppo24.model.Prenotazione;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -45,6 +47,12 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
     @FXML
     private TextField txtOraFine;
 
+    @FXML
+    private Label lblTitolo;
+
+    @FXML
+    private Label lblSottotitolo;
+
     // --- Tabella risultati ---
 
     /**
@@ -74,6 +82,37 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
     @FXML
     private TableColumn<Aula, Integer> colCapienza;
 
+    // ========================================================================
+    // 0.5 METODI DI SERVIZIO 
+    // ========================================================================
+
+    /**
+    * @brief Precompila data e fascia oraria ed esegue subito la ricerca delle aule disponibili.
+    * @param data Data della ricerca.
+    * @param oraInizio Ora di inizio della fascia oraria.
+    * @param oraFine Ora di fine della fascia oraria.
+    */
+    public void precompilaECerca(LocalDate data, LocalTime oraInizio, LocalTime oraFine) {
+        if (data == null || oraInizio == null || oraFine == null || !oraFine.isAfter(oraInizio)) {
+            return;
+        }
+
+        DateTimeFormatter formatoOra = DateTimeFormatter.ofPattern("HH:mm");
+        this.dpData.setValue(data);
+        this.txtOraInizio.setText(oraInizio.format(formatoOra));
+        this.txtOraFine.setText(oraFine.format(formatoOra));
+
+        pulisciErrori(this.dpData, this.txtOraInizio, this.txtOraFine);
+
+        this.lblTitolo.setText("Aule Disponibili Ora: ");
+        this.lblSottotitolo.setText("Risultati filtrati per la fascia " + oraInizio + " - " + oraFine +" (puoi modificare i criteri qui sotto)");
+
+        List<Aula> disponibili = this.applicazione.auleDisponibili(data, oraInizio, oraFine);
+        this.tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(disponibili));
+        this.tabellaAuleDisponibili.refresh();
+    }
+
+
     // =========================================================================
     // 2. METODI EREDITATI (da ControllerGenerico)
     // =========================================================================
@@ -86,8 +125,12 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-                // preparo la tabella e mostro tutte le aule in archivio
+        // preparo la tabella e mostro tutte le aule in archivio
         configuraTabella();
+
+        // Calendario senza numeri di settimana; domeniche e festivi in rosso e non selezionabili
+        dpData.setShowWeekNumbers(false);
+        dpData.setDayCellFactory(CELLE_GIORNO);
         pulisciErrori(dpData, txtOraInizio, txtOraFine);
         tabellaAuleDisponibili.setItems(
                 FXCollections.observableArrayList(applicazione.getTutteAule()));
@@ -112,6 +155,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         LocalTime oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), FORMATO_ORA);
         LocalTime oraFine = LocalTime.parse(txtOraFine.getText().trim(), FORMATO_ORA);
 
+        this.lblSottotitolo.setText("Risultati filtrati per la fascia " + oraInizio + " - " + oraFine +" (puoi modificare i criteri qui sotto)");
         List<Aula> disponibili = applicazione.auleDisponibili(dpData.getValue(), oraInizio, oraFine);
         tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(disponibili));
 
@@ -140,7 +184,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *        risultati.
      */
     private void configuraTabella() {
-                // collego ogni colonna al getter di Aula
+        // collego ogni colonna al getter di Aula
         colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
         colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
         colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
@@ -157,7 +201,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *         altrimenti.
      */
     private boolean validaCampi() {
-                // tolgo eventuali errori della ricerca precedente
+        // tolgo eventuali errori della ricerca precedente
         pulisciErrori(dpData, txtOraInizio, txtOraFine);
         StringBuilder errori = new StringBuilder();
 
@@ -165,6 +209,12 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
             segnaErrore(dpData);
             errori.append("Seleziona una data.\n");
         }
+
+        if (dpData.getValue() != null && Prenotazione.isGiornoChiuso(dpData.getValue())) {
+            segnaErrore(dpData);
+            errori.append("Le aule sono chiuse di domenica e nei giorni festivi.\n");
+        }
+
         LocalTime inizio = leggiOra(txtOraInizio);
         if (inizio == null) {
             segnaErrore(txtOraInizio);

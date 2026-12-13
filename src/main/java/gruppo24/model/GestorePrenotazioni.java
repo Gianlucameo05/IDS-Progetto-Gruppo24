@@ -1,7 +1,10 @@
 package gruppo24.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
 import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,6 +26,15 @@ import gruppo24.exception.*;
  * dalla classe {@code Applicazione}.
  */
 public class GestorePrenotazioni {
+
+    /** Orario di apertura delle aule. */
+    private static final LocalTime ORA_APERTURA = LocalTime.of(8, 30);
+
+    /** Orario di chiusura delle aule. */
+    private static final LocalTime ORA_CHIUSURA = LocalTime.of(19, 30);
+
+    /** Ultimo orario consentito per l'inizio di una prenotazione. */
+    private static final LocalTime ULTIMO_INIZIO = LocalTime.of(18, 30);
 
     /** Prenotazioni attualmente registrate. */
     private final Map<Integer, Prenotazione> prenotazioni;
@@ -56,14 +68,26 @@ public class GestorePrenotazioni {
      * @param oraFine         ora di fine, successiva a {@code oraInizio}
      * @return                la prenotazione registrata, con codice generato e {@code idSerie} nullo
      * @throws SovrapposizioneException se l'aula è occupata o il docente è impegnato nella fascia indicata
-     * @throws IllegalArgumentException se un parametro è nullo o {@code oraFine} non segue {@code oraInizio}
+     * @throws IllegalArgumentException se un parametro è nullo, {@code oraFine} non segue {@code oraInizio}
+     *                                  oppure la data della prenotazione è una domenica o un giorno festivo
      */
     public Prenotazione inserisciSingola(Aula aula, Docente docente, TipoAttivita tipo,
             String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine)
             throws SovrapposizioneException {
         
-        if(aula == null || docente == null || tipo == null || data == null || denominazione == null || denominazione.trim().isEmpty())
+        if(aula == null || docente == null || tipo == null || data == null || oraInizio == null || denominazione == null || denominazione.trim().isEmpty())
             throw new IllegalArgumentException();
+
+        if(!LocalDateTime.of(data, oraInizio).isAfter(LocalDateTime.now()))
+            throw new IllegalArgumentException(
+                "Non è possibile effettuare prenotazioni in date o orari passati."
+            );
+
+        // Le aule sono chiuse di domenica e nei giorni festivi
+        if(Prenotazione.isGiornoChiuso(data))
+            throw new IllegalArgumentException(
+                "Non è possibile prenotare di domenica o nei giorni festivi."
+            );
 
         validaOrario(oraInizio, oraFine);
 
@@ -103,8 +127,9 @@ public class GestorePrenotazioni {
      * @return                      le occorrenze registrate, in ordine di data
      * @throws SovrapposizioneException se almeno un'occorrenza è in conflitto; il messaggio indica
      *         quale vincolo è violato (aula occupata o docente impegnato) e le date in conflitto
-     * @throws IllegalArgumentException se un parametro è nullo, {@code oraFine} non segue {@code oraInizio}
-     *         o {@code dataTermine} precede {@code dataPrimaOccorrenza}
+     * @throws IllegalArgumentException se un parametro è nullo, {@code oraFine} non segue {@code oraInizio},
+     *                                  {@code dataTermine} precede {@code dataPrimaOccorrenza} 
+     *                                  oppure un'occorrenza cade di domenica o in un giorno festivo
      */
     public List<Prenotazione> inserisciRicorrente(Aula aula, Docente docente, TipoAttivita tipo,
             String denominazione, LocalDate dataPrimaOccorrenza, LocalTime oraInizio,
@@ -112,16 +137,48 @@ public class GestorePrenotazioni {
         
         if(aula == null || docente == null || tipo == null || denominazione == null || denominazione.trim().isEmpty() 
             || dataPrimaOccorrenza == null || dataTermine == null 
-            || dataTermine.isBefore(dataPrimaOccorrenza)){
+            || dataTermine.isBefore(dataPrimaOccorrenza)
+            || oraInizio == null) {
 
             throw new IllegalArgumentException();
         }
+
+        if(!LocalDateTime.of(dataPrimaOccorrenza, oraInizio).isAfter(LocalDateTime.now()))
+            throw new IllegalArgumentException(
+                "Non è possibile effettuare prenotazioni in date o orari passati."
+            );
             
         validaOrario(oraInizio, oraFine);
 
         final List<LocalDate> date = new ArrayList<>();
+        final List<LocalDate> giorniChiusi = new ArrayList<>();
+
         for(LocalDate d = dataPrimaOccorrenza; !d.isAfter(dataTermine); d = d.plusWeeks(1)){
             date.add(d);
+
+            // Le aule sono chiuse di domenica e nei giorni festivi
+            if(Prenotazione.isGiornoChiuso(d))
+                giorniChiusi.add(d);
+        }
+
+        // "Tutto o niente": se anche una sola occorrenza cade in un giorno di chiusura la serie viene rifiutata
+        if(!giorniChiusi.isEmpty()){
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            StringBuilder messaggio = new StringBuilder(
+                "La serie include giorni in cui le aule sono chiuse (domenica o festivi): ");
+
+            // Elenchiamo al massimo tre date per non allungare troppo l'alert
+            for(int i = 0; i < giorniChiusi.size() && i < 3; i++){
+                if(i > 0)
+                    messaggio.append(", ");
+                
+                messaggio.append(giorniChiusi.get(i).format(formato));
+            }
+
+            if(giorniChiusi.size() > 3)
+                messaggio.append(" e altre ").append(giorniChiusi.size() - 3);
+
+            throw new IllegalArgumentException(messaggio.append(".").toString());
         }
 
         final List<LocalDate> conflittiAula = new ArrayList<>();
@@ -423,10 +480,28 @@ public class GestorePrenotazioni {
      *
      * @param oraInizio ora di inizio
      * @param oraFine   ora di fine
-     * @throws IllegalArgumentException se uno dei due è nullo o {@code oraFine} non segue {@code oraInizio}
+     * @throws IllegalArgumentException se uno dei due è nullo o {@code oraFine} non segue {@code oraInizio} 
+     *                                  oppure l'orario non ricade nella fascia oraria permessa.
      */
     private void validaOrario(LocalTime oraInizio, LocalTime oraFine) {
+        // Controllo su parametri null o non validi
         if(oraInizio == null || oraFine == null || !oraFine.isAfter(oraInizio))
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException(
+                "Orario non valido, riprova."
+            );
+
+        // Controllo della fascia oraria consentita
+        if(oraInizio.isBefore(ORA_APERTURA) || oraInizio.isAfter(ULTIMO_INIZIO) || oraFine.isAfter(ORA_CHIUSURA))
+            throw new IllegalArgumentException(
+                "Le prenotazioni sono consentite solo dalle 08:30 alle 19:30\n" +
+                "(Ultimo inizio consentito: 18:30)."
+            );
+            
+        // Controllo dei minuti
+        if(oraInizio.getMinute() != 30 || oraFine.getMinute() != 30)
+            throw new IllegalArgumentException(
+                "Gli orari delle prenotazioni devono iniziare e terminare ai :30\n" +
+                "(es. 08:30 - 10:30, 10:30 - 11:30)."
+            );
     }
 }
