@@ -1,6 +1,7 @@
 package gruppo24.controller;
 
 import gruppo24.model.Aula;
+import gruppo24.model.Prenotazione;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -124,8 +125,12 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      */
     @Override
     protected void inizializzaDati() {
-                // preparo la tabella e mostro tutte le aule in archivio
+        // preparo la tabella e mostro tutte le aule in archivio
         configuraTabella();
+
+        // Calendario senza numeri di settimana; domeniche e festivi in rosso e non selezionabili
+        dpData.setShowWeekNumbers(false);
+        dpData.setDayCellFactory(CELLE_GIORNO);
         pulisciErrori(dpData, txtOraInizio, txtOraFine);
         tabellaAuleDisponibili.setItems(
                 FXCollections.observableArrayList(applicazione.getTutteAule()));
@@ -179,7 +184,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *        risultati.
      */
     private void configuraTabella() {
-                // collego ogni colonna al getter di Aula
+        // collego ogni colonna al getter di Aula
         colCodice.setCellValueFactory(new PropertyValueFactory<>("codice"));
         colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
         colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
@@ -196,7 +201,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
      *         altrimenti.
      */
     private boolean validaCampi() {
-                // tolgo eventuali errori della ricerca precedente
+        // tolgo eventuali errori della ricerca precedente
         pulisciErrori(dpData, txtOraInizio, txtOraFine);
         StringBuilder errori = new StringBuilder();
 
@@ -204,6 +209,12 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
             segnaErrore(dpData);
             errori.append("Seleziona una data.\n");
         }
+
+        if (dpData.getValue() != null && Prenotazione.isGiornoChiuso(dpData.getValue())) {
+            segnaErrore(dpData);
+            errori.append("Le aule sono chiuse di domenica e nei giorni festivi.\n");
+        }
+
         LocalTime inizio = leggiOra(txtOraInizio);
         if (inizio == null) {
             segnaErrore(txtOraInizio);

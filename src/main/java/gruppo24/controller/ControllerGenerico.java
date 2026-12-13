@@ -22,6 +22,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.text.TextAlignment;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
+import javafx.util.Callback;
+import java.time.LocalDate;
+import gruppo24.model.Prenotazione;
 import javafx.util.Duration;
 
 /**
@@ -47,6 +52,23 @@ public abstract class ControllerGenerico {
 
     /** Percorso del foglio di stile CSS applicato alle finestre Alert. */
     private static final String PERCORSO_CSS = "/css/style.css";
+
+    /** Celle del calendario: domeniche e festivi in rosso e non selezionabili. */
+    protected static final Callback<DatePicker, DateCell> CELLE_GIORNO = picker -> new DateCell() {
+        @Override
+        public void updateItem(LocalDate data, boolean empty) {
+            super.updateItem(data, empty);
+
+            // Le celle vengono riutilizzate: si riparte sempre da "giorno normale"
+            getStyleClass().remove("giorno-festivo");
+            setDisable(false);
+
+            if (!empty && Prenotazione.isGiornoChiuso(data)) {
+                getStyleClass().add("giorno-festivo");
+                setDisable(true);
+            }
+        }
+    };
 
     // --- Riferimenti al Model ---
 
