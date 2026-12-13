@@ -7,6 +7,7 @@ import gruppo24.controller.PercorsoFXML;
 import gruppo24.exception.ErroreArchivioException;
 import gruppo24.model.Applicazione;
 import javafx.application.Application;
+import javafx.collections.ListChangeListener;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -58,6 +59,9 @@ public class MainApp extends Application {
      */
     @Override
     public void start(Stage primaryStage) throws Exception {
+        
+        // Come prima istruzione, così l'icona è applicata anche all'Alert di errore iniziale
+        impostaIconaApplicazione();
 
         // Dobbiamo inizializzare l'oggetto Applicazione, l'interfaccia tra la GUI e il model
         Applicazione applicazione = new Applicazione();
@@ -86,7 +90,6 @@ public class MainApp extends Application {
         // Settiamo lo stage, scena, titolo e show
         primaryStage.setScene(scenaPrimaria);
         primaryStage.setTitle(TITOLO_APPLICAZIONE);
-        impostaIconaApplicazione(primaryStage);
         primaryStage.setMaximized(true);
         primaryStage.show();
     }
@@ -169,17 +172,32 @@ public class MainApp extends Application {
     }
 
     /**
-    * @brief Imposta l'icona della finestra principale (e del Dock su macOS).
-    * @param stage Stage primario dell'applicazione.
-    */
-    private void impostaIconaApplicazione(Stage stage) {
+     * @brief Configura l'icona dell'applicazione.
+     *
+     * Registra un listener che imposta l'icona su ogni finestra (Stage primario,
+     * Alert, Dialog e popup) nel momento in cui viene aperta, e imposta l'icona
+     * nel Dock su macOS.
+     */
+    @SuppressWarnings("restriction")
+    private void impostaIconaApplicazione() {
         URL iconUrl = getClass().getResource(PERCORSO_ICONA);
         if (iconUrl == null) {
             return;
         }
 
-        // Icona della finestra e della barra applicazioni (Windows / Linux)
-        stage.getIcons().add(new Image(iconUrl.toExternalForm()));
+        // Icona delle finestre (Windows / Linux): l'immagine è caricata una sola volta e riusata
+        Image icona = new Image(iconUrl.toExternalForm());
+        com.sun.javafx.stage.StageHelper.getStages().addListener((ListChangeListener<Stage>) change -> {
+            while (change.next()) {
+                if (change.wasAdded()) {
+                    for (Stage stage : change.getAddedSubList()) {
+                        if (stage.getIcons().isEmpty()) {
+                            stage.getIcons().add(icona);
+                        }
+                    }
+                }
+            }
+        });
 
         // Icona nel Dock su macOS (JDK 8, via reflection per restare compatibile con Windows)
         if (System.getProperty("os.name").toLowerCase().contains("mac")) {
