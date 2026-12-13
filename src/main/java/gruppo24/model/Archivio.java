@@ -108,7 +108,7 @@ public class Archivio {
                     idSerie = p.getIdSerie().replace(";", ",");
                 }
 
-                // name() trasforma l'enum in testo (es. LEZIONE -> "LEZIONE")
+                // name() trasforma l'enum nel testo della costante (es. Lezione -> "Lezione")
                 writer.write(p.getCodice() + ";" + codiceAula + ";" + emailDocente + ";" 
                       + p.getTipoAttivita().name() + ";" + denominazione + ";" 
                       + p.getData() + ";" + p.getOraInizio() + ";" + p.getOraFine() + ";" + idSerie);
@@ -127,7 +127,7 @@ public class Archivio {
      * @brief Legge dal file tutti i dati dell'applicazione. 
      * 
      * @return  i dati letti, vuoti se il file non esiste
-     * @throws ErroreArchivioException  se il file non è leggibile
+     * @throws ErroreArchivioException  se il file non è leggibile o contiene dati non validi
      */
     public DatiArchivio carica() throws ErroreArchivioException {
         List<Aula> aule = new ArrayList<>();
@@ -259,7 +259,8 @@ public class Archivio {
 
         } catch (IOException | IllegalArgumentException | DateTimeParseException e) {
             /* IOException: il file non si riesce a leggere.
-               IllegalArgumentException: un numero scritto male nel file (parseInt fallisce) o tipo di attività inesistente.
+               IllegalArgumentException: numero scritto male (parseInt), edificio o tipo di attività inesistenti (valueOf), 
+               dati rifiutati da Aula o Docente.
                DateTimeParseException: data o ora scritte male. 
                In tutti i casi il file è considerato corrotto (RNF-04). */
             throw new ErroreArchivioException();

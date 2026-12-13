@@ -20,7 +20,7 @@ public class Aula {
      * @param edificio edificio in cui si trova l'aula
      * @param piano    piano dell'edificio
      * @param capienza numero di posti, maggiore di 0
-     * @throws IllegalArgumentException  se codice, nome o edificio sono vuoti o la capienza non è maggiore di 0
+     * @throws IllegalArgumentException  se codice o nome sono vuoti, l'edificio è null o la capienza non è maggiore di 0
      */
     public Aula(String codice, String nome, Edificio edificio, int piano, int capienza) {
         
@@ -99,7 +99,7 @@ public class Aula {
      * @brief Modifica l'edificio dell'aula.
      * 
      * @param edificio  il nuovo edificio dell'aula
-     * @throws IllegalArgumentException  se l'edificio è vuoto
+     * @throws IllegalArgumentException  se l'edificio è null
      */
     public void setEdificio(Edificio edificio) {
         if(edificio == null) {
