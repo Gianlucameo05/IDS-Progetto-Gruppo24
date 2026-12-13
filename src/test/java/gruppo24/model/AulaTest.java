@@ -14,7 +14,7 @@ public class AulaTest {
      */
     @Test
     public void testCreazioneValida() {
-        Aula aula = new Aula("A01", "Aula Magna", "Edificio F", 0, 200);
+        Aula aula = new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200);
 
         assertEquals("A01", aula.getCodice());
         assertEquals("Aula Magna", aula.getNome());
@@ -28,10 +28,10 @@ public class AulaTest {
      */
     @Test
     public void testCampiVuotiNonValidi() {
-        assertThrows(IllegalArgumentException.class, () -> new Aula("", "Aula Magna", "Edificio F", 0, 200));
-        assertThrows(IllegalArgumentException.class, () -> new Aula(null, "Aula Magna", "Edificio F", 0, 200));
-        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "   ", "Edificio F", 0, 200));
-        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", "", 0, 200));
+        assertThrows(IllegalArgumentException.class, () -> new Aula("", "Aula Magna",  Edificio.EDIFICIO_F, 0, 200));
+        assertThrows(IllegalArgumentException.class, () -> new Aula(null, "Aula Magna", Edificio.EDIFICIO_F, 0, 200));
+        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "   ", Edificio.EDIFICIO_F, 0, 200));
+        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200));
     }
 
     /**
@@ -39,10 +39,10 @@ public class AulaTest {
      */
     @Test
     public void testCapienza() {
-        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", "Edificio F", 0, 0));
-        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", "Edificio F", 0, -5));
+        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, -5));
 
-        Aula aula = new Aula("A01", "Aula Magna", "Edificio F", 0, 1);
+        Aula aula = new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 1);
         assertEquals(1, aula.getCapienza());
     }
 
@@ -51,7 +51,7 @@ public class AulaTest {
      */
     @Test
     public void testSetterDatiNonValidi() {
-        Aula aula = new Aula("A01", "Aula Magna", "Edificio F", 0, 200);
+        Aula aula = new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200);
 
         assertThrows(IllegalArgumentException.class, () -> aula.setNome(""));
         assertThrows(IllegalArgumentException.class, () -> aula.setEdificio(null));
@@ -69,9 +69,9 @@ public class AulaTest {
      */
     @Test
     public void testEqualsEHashCode() {
-        Aula aula1 = new Aula("A01", "Aula Magna", "Edificio F", 0, 200);
-        Aula aula2 = new Aula("a01", "Altro nome", "Edificio E", 2, 30);
-        Aula aula3 = new Aula("B12", "Laboratorio Info", "Edificio F2", 1, 45);
+        Aula aula1 = new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200);
+        Aula aula2 = new Aula("a01", "Altro nome", Edificio.EDIFICIO_F, 2, 30);
+        Aula aula3 = new Aula("B12", "Laboratorio Info", Edificio.EDIFICIO_F, 1, 45);
 
         // Stesso codice a parte le maiuscole: stessa aula
         assertEquals(aula1, aula2);

@@ -4,7 +4,9 @@ import gruppo24.exception.ElementoDuplicatoException;
 import gruppo24.exception.ElementoNonTrovatoException;
 import gruppo24.exception.ErroreArchivioException;
 import gruppo24.model.Aula;
+import gruppo24.model.Edificio;
 import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
@@ -46,10 +48,9 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
     @FXML
     private TextField txtNome;
 
-    /** Campo di testo per l'edificio in cui si trova l'aula. */
+    /** Campo di selezione per l'edificio in cui si trova l'aula. */
     @FXML
-    private TextField txtEdificio;
-
+    private ComboBox<Edificio> cmbEdificio;
     /** Campo di testo per il piano dell'aula. */
     @FXML
     private TextField txtPiano;
@@ -94,7 +95,9 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
     protected void inizializzaDati() {
         
         // Toglie gli eventuali bordi rossi rimasti sui campi
-        pulisciErrori(txtCodice, txtNome, txtEdificio, txtPiano, txtCapienza);
+        pulisciErrori(txtCodice, txtNome, cmbEdificio, txtPiano, txtCapienza);
+
+        this.cmbEdificio.getItems().setAll(Edificio.values());
 
         // Stato iniziale: modalità inserimento con il titolo "Nuova Aula" e il codice modificabile
         lblTitolo.setText("Nuova Aula");
@@ -122,7 +125,7 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
         // I campi sono già stati controllati da validaCampi: si leggono i valori
         String codice = txtCodice.getText().trim();
         String nome = txtNome.getText().trim();
-        String edificio = txtEdificio.getText().trim();
+        Edificio edificio = cmbEdificio.getValue();
         int piano = Integer.parseInt(txtPiano.getText().trim());
         int capienza = Integer.parseInt(txtCapienza.getText().trim());
 
@@ -182,7 +185,7 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
     private boolean validaCampi() {
         
         // Toglie gli eventuali bordi rossi di un controllo precedente
-        pulisciErrori(txtCodice, txtNome, txtEdificio, txtPiano, txtCapienza);
+        pulisciErrori(txtCodice, txtNome, cmbEdificio, txtPiano, txtCapienza);
 
         // Diventa false appena un campo risulta sbagliato
         boolean valido = true;
@@ -198,8 +201,8 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
             valido = false;
         }
 
-        if(txtEdificio.getText().trim().isEmpty()) {
-            segnaErrore(txtEdificio);
+        if(cmbEdificio.getValue() == null) {
+            segnaErrore(cmbEdificio);
             valido = false;
         }
 
@@ -249,7 +252,7 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
            Piano e capienza essendo numeri, bisogna trasformarli in testo per il campo (String.valueOf) */
         txtCodice.setText(aulaDaModificare.getCodice());
         txtNome.setText(aulaDaModificare.getNome());
-        txtEdificio.setText(aulaDaModificare.getEdificio());
+        cmbEdificio.setValue(aulaDaModificare.getEdificio());
         txtPiano.setText(String.valueOf(aulaDaModificare.getPiano()));
         txtCapienza.setText(String.valueOf(aulaDaModificare.getCapienza()));
 

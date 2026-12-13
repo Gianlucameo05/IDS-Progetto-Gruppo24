@@ -81,8 +81,8 @@ public class ArchivioTest {
     @Test
     public void testSalvaECarica() throws ErroreArchivioException {
         // ===== 1. Preparazione dei dati =====
-        Aula aula1 = new Aula("A01", "Aula Magna", "Edificio F", 0, 200);
-        Aula aula2 = new Aula("B12", "Laboratorio Info", "Edificio F2", 1, 45);
+        Aula aula1 = new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200);
+        Aula aula2 = new Aula("B12", "Laboratorio Info", Edificio.EDIFICIO_F2, 1, 45);
 
         Docente docente1 = new Docente("Mario", "Rossi", "m.rossi@unisa.it");
         Docente docente2 = new Docente("Anna", "Bianchi", "a.bianchi@unisa.it");
