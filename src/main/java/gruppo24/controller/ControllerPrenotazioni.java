@@ -2,6 +2,8 @@ package gruppo24.controller;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.List;
@@ -29,6 +31,10 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.shape.SVGPath;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 
 /**
  * @brief Controller della sezione dedicata alla gestione delle prenotazioni.
@@ -47,6 +53,12 @@ public class ControllerPrenotazioni extends ControllerSezione {
     // =========================================================================
 
     // --- Stato interno della vista ---
+
+    /** Timer che toglie dalla tabella le prenotazioni appena concluse. */
+    private Timeline aggiornamentoAutomatico;
+
+    /** Minuto dell'ultimo controllo sulle prenotazioni concluse. */
+    private LocalTime minutoUltimoControllo;
 
     // --- Tabella e colonne ---
     /** Formattatore per la data in tabella (es. "Gio 03/12"). */
@@ -147,6 +159,9 @@ public class ControllerPrenotazioni extends ControllerSezione {
         txtFiltroDocente.setOnAction(e -> applicaFiltri());
 
         aggiornaTabella();
+
+        // Le prenotazioni che si concludono vengono tolte dalla tabella senza ricaricare la sezione
+        avviaAggiornamentoAutomatico();
     }
 
     /**
@@ -557,6 +572,40 @@ public class ControllerPrenotazioni extends ControllerSezione {
         }
 
         return nonConcluse;
+    }
+
+    /**
+     * @brief Avvia il controllo automatico delle prenotazioni concluse a ogni cambio di minuto.
+     * 
+     * L'ora viene controllata ogni secondo: quando cambia il minuto, le prenotazioni appena concluse
+     * vengono tolte dalla tabella. Il timer si ferma quando la sezione non è più visualizzata.
+     */
+    private void avviaAggiornamentoAutomatico() {
+
+        minutoUltimoControllo = LocalTime.now().truncatedTo(ChronoUnit.MINUTES);
+
+        // Ogni secondo si confronta il minuto attuale con quello dell'ultimo controllo
+        aggiornamentoAutomatico = new Timeline(new KeyFrame(Duration.seconds(1), evento -> {
+            LocalTime minutoAttuale = LocalTime.now().truncatedTo(ChronoUnit.MINUTES);
+
+            if (!minutoAttuale.equals(minutoUltimoControllo)) {
+                minutoUltimoControllo = minutoAttuale;
+                togliConcluseDallaTabella();
+            }
+        }));
+
+        // Una Timeline esegue un solo ciclo e si ferma: in questo modo i cicli si ripetono finché il timer non viene fermato
+        aggiornamentoAutomatico.setCycleCount(Animation.INDEFINITE);
+        aggiornamentoAutomatico.play();
+
+        // Il timer si ferma quando si passa a un'altra sezione e riparte se la sezione torna visibile
+        tabellaPrenotazioni.sceneProperty().addListener((osservabile, vecchiaScena, nuovaScena) -> {
+            if (nuovaScena == null) {
+                aggiornamentoAutomatico.stop();
+            } else {
+                aggiornamentoAutomatico.play();
+            }
+        });
     }
 
     /**
