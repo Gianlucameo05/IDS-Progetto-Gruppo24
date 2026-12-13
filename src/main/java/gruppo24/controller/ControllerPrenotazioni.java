@@ -558,19 +558,15 @@ public class ControllerPrenotazioni extends ControllerSezione {
     private List<Prenotazione> escludiConcluse(List<Prenotazione> prenotazioni) {
 
         LocalDateTime adesso = LocalDateTime.now();
-        LocalDate oggi = adesso.toLocalDate();
 
         List<Prenotazione> nonConcluse = new ArrayList<>();
 
         for (Prenotazione p : prenotazioni) {
-            boolean conclusa = p.getData().isBefore(oggi)
-                    || (p.getData().equals(oggi) && !p.getOraFine().isAfter(adesso.toLocalTime()));
-
-            if (!conclusa) {
+            if(!p.isConclusa(adesso)) {
                 nonConcluse.add(p);
             }
         }
-
+        
         return nonConcluse;
     }
 
