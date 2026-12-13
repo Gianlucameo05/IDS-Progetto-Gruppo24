@@ -282,10 +282,9 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
         // Lista delle prenotazioni concluse
         prenotazioniConcluse = new ArrayList<>();
 
-        // Salvo nella lista delle prenotazioni concluse solo quelle che soddisfano la condizione
-        // data da isConclusa()
+        // Vengono tenute solo le prenotazioni concluse, secondo Prenotazione.isConclusa()
         for(Prenotazione p : prenotazioni){
-            if(isConclusa(p, adesso))
+            if(p.isConclusa(adesso))
                 prenotazioniConcluse.add(p);
         }
 
@@ -296,25 +295,6 @@ public class ControllerDialogoStorico extends ControllerFinestraDialogo {
 
         // Aggiorno il conteggio delle prenotazioni concluse
         aggiornaConteggio(prenotazioniConcluse.size());
-    }
-
-    /**
-     * @brief Verifica se una prenotazione è già conclusa rispetto al momento indicato.
-     *
-     * Una prenotazione è conclusa se la sua data è precedente a quella di riferimento,
-     * oppure se è la stessa data e l'ora di fine è precedente o uguale all'ora di riferimento.
-     *
-     * @param p Prenotazione da controllare.
-     * @param adesso Data e ora di riferimento.
-     * @return true se la prenotazione è conclusa, false altrimenti.
-     */
-    private boolean isConclusa(Prenotazione p, LocalDateTime adesso) {
-
-        // La prenotazione è conclusa se appartiene a un giorno precedente
-        // oppure se, nello stesso giorno, il suo orario di fine è già trascorso.
-        return p.getData().isBefore(adesso.toLocalDate())
-                || (p.getData().isEqual(adesso.toLocalDate())
-                && !p.getOraFine().isAfter(adesso.toLocalTime()));
     }
 
     /**
