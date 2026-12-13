@@ -159,11 +159,14 @@ public class ControllerHome extends ControllerSezione {
     @Override
     protected void inizializzaDati() {
 
-        // Configuriamo la TableView 
+        // Configuriamo la TableView
         configuraTabella();
 
         // Aggiorniamo il contenuto della TableView appena creata
         aggiornaTabella();
+
+        // La dashboard viene ricaricata a ogni cambio di minuto: fascia oraria, tasso, attività odierne e stato aule restano aggiornati
+        avviaAggiornamentoOgniMinuto(tabellaAttivitaOggi, () -> aggiornaTabella());
     }
 
     /**
@@ -172,7 +175,7 @@ public class ControllerHome extends ControllerSezione {
     @Override
     protected void aggiornaTabella() {
 
-        // Recuperiamo le liste di prenozioni e aule e poi il numero di docenti tramite Applicazione
+        // Recuperiamo le liste di prenotazioni e aule e poi il numero di docenti tramite Applicazione
         List<Prenotazione> tuttePrenotazioni = this.applicazione.getPrenotazioniOrdinate(true);
         List<Aula> tutteAule = this.applicazione.getTutteAule();
         int numeroDocenti = this.applicazione.getTuttiDocentiOrdinati().size();
