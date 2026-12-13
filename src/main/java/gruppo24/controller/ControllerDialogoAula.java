@@ -51,6 +51,7 @@ public class ControllerDialogoAula extends ControllerFinestraDialogo {
     /** Campo di selezione per l'edificio in cui si trova l'aula. */
     @FXML
     private ComboBox<Edificio> cmbEdificio;
+    
     /** Campo di testo per il piano dell'aula. */
     @FXML
     private TextField txtPiano;

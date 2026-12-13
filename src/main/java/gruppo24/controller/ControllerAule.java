@@ -176,7 +176,7 @@ public class ControllerAule extends ControllerSezione {
 
             if (capienza <= 0) {
                 
-                //Valore non valido: bordo rosso sul campo e messaggio di errore. La tabella non cambia
+                // Valore non valido: bordo rosso sul campo e messaggio di errore. La tabella non cambia
                 segnaErrore(txtRicerca);
                 mostraErrore("Inserire un numero intero positivo per la capienza minima.");
                 return;

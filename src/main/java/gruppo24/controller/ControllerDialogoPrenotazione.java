@@ -29,6 +29,9 @@ import javafx.collections.FXCollections;
  */
 public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
 
+    /** Formato con cui vanno scritte le ore di inizio e di fine (es. 09:00). */
+    private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
+
     // =========================================================================
     // 1. COMPONENTI FXML
     // =========================================================================
@@ -147,14 +150,13 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
         }
 
         // Vengono letti i valori inseriti: le due ore vengono trasformate da testo in orario
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm");
         Aula aula = cmbAula.getValue();
         Docente docente = cmbDocente.getValue();
         TipoAttivita tipo = cmbTipoAttivita.getValue();
         String denominazione = txtDenominazione.getText().trim();
         LocalDate data = dpData.getValue();
-        LocalTime oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), formato);
-        LocalTime oraFine = LocalTime.parse(txtOraFine.getText().trim(), formato);
+        LocalTime oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), FORMATO_ORA);
+        LocalTime oraFine = LocalTime.parse(txtOraFine.getText().trim(), FORMATO_ORA);
 
         try {
             if (!chkRicorrente.isSelected()) {
@@ -235,19 +237,18 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
         }
 
         // Le due ore devono essere scritte nel formato HH:mm (per esempio 09:00)
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern("HH:mm");
         LocalTime oraInizio = null;
         LocalTime oraFine = null;
 
         try {
-            oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), formato);
+            oraInizio = LocalTime.parse(txtOraInizio.getText().trim(), FORMATO_ORA);
         } catch (DateTimeParseException e) {
             segnaErrore(txtOraInizio);
             valido = false;
         }
 
         try {
-            oraFine = LocalTime.parse(txtOraFine.getText().trim(), formato);
+            oraFine = LocalTime.parse(txtOraFine.getText().trim(), FORMATO_ORA);
         } catch (DateTimeParseException e) {
             segnaErrore(txtOraFine);
             valido = false;
