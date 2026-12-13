@@ -225,4 +225,19 @@ public class ArchivioTest {
 
         assertThrows(ErroreArchivioException.class, () -> archivio.carica());
     }
+
+    /**
+     * @brief Se nel file un'aula ha un edificio che non esiste, carica() lancia ErroreArchivioException (RNF-04).
+     */
+    @Test
+    public void testCaricaEdificioNonValido() throws IOException {
+        // EDIFICIO_Z non è tra gli edifici previsti
+        List<String> righe = Arrays.asList(
+                "[AULE]",
+                "codice; nome; edificio; piano; capienza",
+                "A01;Aula Magna;EDIFICIO_Z;0;200");
+        Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
+
+        assertThrows(ErroreArchivioException.class, () -> archivio.carica());
+    }
 }

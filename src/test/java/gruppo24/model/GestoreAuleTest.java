@@ -110,18 +110,19 @@ public class GestoreAuleTest {
     }
 
     /**
-     * @brief La modifica aggiorna nome e capienza sullo stesso oggetto, senza cambiare il codice (RF-AUL-02).
+     * @brief La modifica aggiorna nome, edificio e capienza sullo stesso oggetto, senza cambiare il codice (RF-AUL-02).
      */
     @Test
     public void testModifica() throws ElementoNonTrovatoException {
         Aula prima = gestore.cercaPerCodice("B12");
 
-        gestore.modifica("B12", new Aula("B12", "Lab Reti", Edificio.EDIFICIO_F2, 1, 60));
+        gestore.modifica("B12", new Aula("B12", "Lab Reti", Edificio.EDIFICIO_F3, 1, 60));
 
         Aula dopo = gestore.cercaPerCodice("B12");
         // È ancora lo stesso oggetto: chi lo usava (es. le prenotazioni) vede i dati nuovi
         assertSame(prima, dopo);
         assertEquals("Lab Reti", dopo.getNome());
+        assertEquals(Edificio.EDIFICIO_F3, dopo.getEdificio());
         assertEquals(60, dopo.getCapienza());
         assertEquals("B12", dopo.getCodice());
     }
