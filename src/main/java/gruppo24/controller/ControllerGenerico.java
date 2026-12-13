@@ -4,8 +4,8 @@ import gruppo24.model.Applicazione;
 import java.net.URL;
 
 import java.time.LocalTime;
-import java.time.temporal.ChronoUnit;
 
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -22,9 +22,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.text.TextAlignment;
-import javafx.animation.Animation;
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.util.Duration;
 
 /**
@@ -57,12 +54,9 @@ public abstract class ControllerGenerico {
     protected Applicazione applicazione;
 
     // --- Aggiornamento automatico ---
-    
-    /** Timer che esegue l'aggiornamento della vista a ogni cambio di minuto. */
-    private Timeline aggiornamentoAutomatico;
 
-    /** Minuto in cui è stato eseguito l'ultimo aggiornamento automatico. */
-    private LocalTime minutoUltimoAggiornamento;
+    /** Pausa che termina all'inizio del minuto successivo, dopo la quale la sezione viene aggiornata. */
+    private PauseTransition attesaProssimoMinuto;
 
     // =========================================================================
     // 2. METODI ASTRATTI (da implementare nelle sottoclassi)
@@ -150,49 +144,45 @@ public abstract class ControllerGenerico {
     // --- Aggiornamento automatico della vista ---
 
     /**
-     * @brief Esegue un'azione a ogni cambio di minuto, finché la vista è visualizzata.
+     * @brief Aggiorna la sezione all'inizio di ogni minuto, finché la sezione è visibile.
      *
-     * L'ora viene controllata ogni secondo e l'azione viene eseguita solo quando cambia il minuto.
-     * Il timer si ferma quando il nodo indicato viene tolto dalla finestra (cambio di sezione)
-     * oppure quando la sua finestra viene chiusa (finestre di dialogo).
+     * Al termine di ogni pausa viene eseguita l'azione e programmata la pausa successiva.
+     * L'attesa si interrompe quando il nodo viene rimosso dalla finestra e riprende quando torna visibile.
      *
-     * @param nodo   Elemento della vista usato per capire se è ancora visualizzata.
+     * @param nodo Nodo della sezione usato per capire se la sezione è visibile.
      * @param azione Operazione da eseguire a ogni cambio di minuto.
      */
     protected void avviaAggiornamentoOgniMinuto(Node nodo, Runnable azione) {
+        attesaProssimoMinuto = new PauseTransition();
 
-        minutoUltimoAggiornamento = LocalTime.now().truncatedTo(ChronoUnit.MINUTES);
+        // Alla fine della pausa la sezione viene aggiornata e si programma la pausa successiva
+        attesaProssimoMinuto.setOnFinished(evento -> {
+            azione.run();
+            programmaProssimoMinuto();
+        });
 
-        // Ogni secondo si confronta il minuto attuale con quello dell'ultimo aggiornamento
-        aggiornamentoAutomatico = new Timeline(new KeyFrame(Duration.seconds(1), evento -> {
+        programmaProssimoMinuto();
 
-            // Se la finestra che contiene il nodo è stata chiusa, il timer si ferma
-            if (nodo.getScene() != null && nodo.getScene().getWindow() != null
-                    && !nodo.getScene().getWindow().isShowing()) {
-                aggiornamentoAutomatico.stop();
-                return;
-            }
-
-            LocalTime minutoAttuale = LocalTime.now().truncatedTo(ChronoUnit.MINUTES);
-
-            if (!minutoAttuale.equals(minutoUltimoAggiornamento)) {
-                minutoUltimoAggiornamento = minutoAttuale;
-                azione.run();
-            }
-        }));
-
-        // Una Timeline esegue un solo ciclo: in questo modo i cicli si ripetono finché il timer non viene fermato
-        aggiornamentoAutomatico.setCycleCount(Animation.INDEFINITE);
-        aggiornamentoAutomatico.play();
-
-        // Il timer si ferma quando il nodo esce dalla finestra e riparte se torna visibile
+        // L'attesa si ferma quando la sezione viene tolta dalla finestra e riparte quando torna visibile
         nodo.sceneProperty().addListener((osservabile, vecchiaScena, nuovaScena) -> {
             if (nuovaScena == null) {
-                aggiornamentoAutomatico.stop();
+                attesaProssimoMinuto.stop();
             } else {
-                aggiornamentoAutomatico.play();
+                programmaProssimoMinuto();
             }
         });
+    }
+
+    /**
+     * @brief Imposta la durata della pausa fino all'inizio del minuto successivo e la avvia.
+     */
+    private void programmaProssimoMinuto() {
+        LocalTime adesso = LocalTime.now();
+        int millisPassati = adesso.getSecond() * 1000 + adesso.getNano() / 1_000_000;
+
+        // 50 ms di margine assicurano che allo scadere della pausa sia già iniziato il nuovo minuto
+        attesaProssimoMinuto.setDuration(Duration.millis(60_000 - millisPassati + 50));
+        attesaProssimoMinuto.playFromStart();
     }
 
     // =========================================================================
