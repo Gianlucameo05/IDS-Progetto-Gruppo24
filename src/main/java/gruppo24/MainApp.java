@@ -19,6 +19,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -34,6 +35,9 @@ import javafx.stage.Stage;
  * carica la finestra principale da FXML e configura lo Stage primario.
  */
 public class MainApp extends Application {
+
+    /** Percorso dell'icona dell'applicazione. */
+    private static final String PERCORSO_ICONA = "/images/logo_applicazione.png";
 
     /** Titolo mostrato nella barra della finestra principale. */
     private static final String TITOLO_APPLICAZIONE = "Gestione Prenotazione Aule";
@@ -82,6 +86,7 @@ public class MainApp extends Application {
         // Settiamo lo stage, scena, titolo e show
         primaryStage.setScene(scenaPrimaria);
         primaryStage.setTitle(TITOLO_APPLICAZIONE);
+        impostaIconaApplicazione(primaryStage);
         primaryStage.setMaximized(true);
         primaryStage.show();
     }
@@ -161,6 +166,32 @@ public class MainApp extends Application {
 
         pane.setContent(card);
         alert.showAndWait();
+    }
+
+    /**
+    * @brief Imposta l'icona della finestra principale (e del Dock su macOS).
+    * @param stage Stage primario dell'applicazione.
+    */
+    private void impostaIconaApplicazione(Stage stage) {
+        URL iconUrl = getClass().getResource(PERCORSO_ICONA);
+        if (iconUrl == null) {
+            return;
+        }
+
+        // Icona della finestra e della barra applicazioni (Windows / Linux)
+        stage.getIcons().add(new Image(iconUrl.toExternalForm()));
+
+        // Icona nel Dock su macOS (JDK 8, via reflection per restare compatibile con Windows)
+        if (System.getProperty("os.name").toLowerCase().contains("mac")) {
+            try {
+                java.awt.Image awtImage = java.awt.Toolkit.getDefaultToolkit().getImage(iconUrl);
+                Class<?> appClass = Class.forName("com.apple.eawt.Application");
+                Object macApp = appClass.getMethod("getApplication").invoke(null);
+                appClass.getMethod("setDockIconImage", java.awt.Image.class).invoke(macApp, awtImage);
+            } catch (Exception ignored) {
+                // Se il JDK in uso non espone l'API macOS, l'app prosegue normalmente
+            }
+        }
     }
 
     /**

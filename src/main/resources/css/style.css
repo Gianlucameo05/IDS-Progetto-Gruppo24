@@ -417,7 +417,7 @@
     -fx-font-size: 13px;
     -fx-border-color: transparent;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 0 12px;
+    -fx-padding: 0 12px 0 15px;
 }
 
 .modern-table .table-row-cell:filled:selected .table-cell {

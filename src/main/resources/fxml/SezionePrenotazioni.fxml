@@ -91,11 +91,11 @@
                 <TableView fx:id="tabellaPrenotazioni" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" styleClass="modern-table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colCodice" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" styleClass="col-muted" text="Codice" />
-                        <TableColumn fx:id="colData" maxWidth="170.0" minWidth="170.0" prefWidth="170.0" text="Data" />
-                        <TableColumn fx:id="colOrario" minWidth="140.0" prefWidth="140.0" styleClass="col-bold" text="Orario" />
-                        <TableColumn fx:id="colDenominazione" minWidth="160.0" prefWidth="230.0" text="Attività" />
+                        <TableColumn fx:id="colData" maxWidth="140.0" minWidth="140.0" prefWidth="140.0" text="Data" />
+                        <TableColumn fx:id="colOrario" minWidth="100.0" prefWidth="100.0" styleClass="col-bold" text="Orario" />
+                        <TableColumn fx:id="colDenominazione" minWidth="235.0" prefWidth="235.0" text="Attività" />
                         <TableColumn fx:id="colTipo" minWidth="90.0" prefWidth="115.0" text="Tipo" />
-                        <TableColumn fx:id="colAula" minWidth="165.0" prefWidth="165.0" text="Aula" />
+                        <TableColumn fx:id="colAula" minWidth="265.0" prefWidth="265.0" text="Aula" />
                         <TableColumn fx:id="colDocente" minWidth="180.0" prefWidth="180.0" text="Docente" />
                         <TableColumn fx:id="colSerie" minWidth="230.0" prefWidth="260.0" text="Ricorrenza" />
                     </columns>
