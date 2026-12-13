@@ -1,6 +1,7 @@
 package gruppo24.controller;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.List;
@@ -153,7 +154,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
      */
     @Override
     protected void aggiornaTabella() {
-        List<Prenotazione> lista = new ArrayList<>(applicazione.getPrenotazioniOrdinate(true));
+        List<Prenotazione> lista = escludiConcluse(applicazione.getPrenotazioniOrdinate(true));
 
         if (!tglOrdinaData.isSelected()) {
             lista.sort(Comparator.comparing((Prenotazione p) -> p.getCodice()));
@@ -205,6 +206,9 @@ public class ControllerPrenotazioni extends ControllerSezione {
                 prenotazioniFiltrate = new ArrayList<>(applicazione.getPrenotazioniOrdinate(true));
             else
                 prenotazioniFiltrate = new ArrayList<>(applicazione.filtraPrenotazioniPerAula(codiceAula, true));
+
+            // Le prenotazioni concluse non vengono mostrate perché si trovano nello storico
+            prenotazioniFiltrate = escludiConcluse(prenotazioniFiltrate);
 
             // Se è stato scritto un frammento di e-mail teniamo solo le prenotazioni dei docenti che lo contengono
             if(!frammentoEmail.isEmpty()){
@@ -429,7 +433,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
 
         colSerie.setCellFactory(tc -> creaCellaRicorrenza());
 
-        Label placeholder = new Label("Nessuna prenotazione presente.");
+        Label placeholder = new Label("Nessuna prenotazione in corso o futura.");
         placeholder.getStyleClass().add("table-placeholder");
         tabellaPrenotazioni.setPlaceholder(placeholder);
     }
@@ -525,6 +529,34 @@ public class ControllerPrenotazioni extends ControllerSezione {
                 }
             }
         };
+    }
+
+    /**
+     * @brief Restituisce le sole prenotazioni non ancora concluse.
+     * 
+     * Le prenotazioni concluse (giorno passato oppure giorno odierno con ora di fine
+     * già raggiunta) non compaiono in tabella perché sono consultabili nello storico.
+     * 
+     * @param prenotazioni Elenco da filtrare
+     * @return Nuovo elenco con le prenotazioni in corso o future
+     */
+    private List<Prenotazione> escludiConcluse(List<Prenotazione> prenotazioni) {
+
+        LocalDateTime adesso = LocalDateTime.now();
+        LocalDate oggi = adesso.toLocalDate();
+
+        List<Prenotazione> nonConcluse = new ArrayList<>();
+
+        for (Prenotazione p : prenotazioni) {
+            boolean conclusa = p.getData().isBefore(oggi)
+                    || (p.getData().equals(oggi) && !p.getOraFine().isAfter(adesso.toLocalTime()));
+
+            if (!conclusa) {
+                nonConcluse.add(p);
+            }
+        }
+
+        return nonConcluse;
     }
 
     /**
