@@ -560,6 +560,23 @@ public class ControllerPrenotazioni extends ControllerSezione {
     }
 
     /**
+     * @brief Toglie dalla tabella le prenotazioni che nel frattempo si sono concluse.
+     * 
+     * La tabella viene modificata solo se almeno una prenotazione si è conclusa.
+     */
+    private void togliConcluseDallaTabella() {
+
+        List<Prenotazione> mostrate = tabellaPrenotazioni.getItems();
+        List<Prenotazione> nonConcluse = escludiConcluse(mostrate);
+
+        // Se le due liste hanno la stessa lunghezza non è terminata nessuna prenotazione
+        if(nonConcluse.size() < mostrate.size()) {
+            tabellaPrenotazioni.setItems(FXCollections.observableArrayList(nonConcluse));
+            aggiornaStatoPulsanti();
+        }
+    }
+
+    /**
      * @brief Aggiorna lo stato di abilitazione dei pulsanti di ordinamento e cancellazione
      *        in base al numero di prenotazioni presenti e alla riga selezionata.
      */
