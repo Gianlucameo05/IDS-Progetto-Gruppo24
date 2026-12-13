@@ -3,6 +3,8 @@ package gruppo24.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+
 import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -66,7 +68,8 @@ public class GestorePrenotazioni {
      * @param oraFine         ora di fine, successiva a {@code oraInizio}
      * @return                la prenotazione registrata, con codice generato e {@code idSerie} nullo
      * @throws SovrapposizioneException se l'aula è occupata o il docente è impegnato nella fascia indicata
-     * @throws IllegalArgumentException se un parametro è nullo o {@code oraFine} non segue {@code oraInizio}
+     * @throws IllegalArgumentException se un parametro è nullo, {@code oraFine} non segue {@code oraInizio}
+     *                                  oppure la data della prenotazione è una domenica o un giorno festivo
      */
     public Prenotazione inserisciSingola(Aula aula, Docente docente, TipoAttivita tipo,
             String denominazione, LocalDate data, LocalTime oraInizio, LocalTime oraFine)
@@ -78,6 +81,12 @@ public class GestorePrenotazioni {
         if(!LocalDateTime.of(data, oraInizio).isAfter(LocalDateTime.now()))
             throw new IllegalArgumentException(
                 "Non è possibile effettuare prenotazioni in date o orari passati."
+            );
+
+        // Le aule sono chiuse di domenica e nei giorni festivi
+        if(Prenotazione.isGiornoChiuso(data))
+            throw new IllegalArgumentException(
+                "Non è possibile prenotare di domenica o nei giorni festivi."
             );
 
         validaOrario(oraInizio, oraFine);
@@ -118,8 +127,9 @@ public class GestorePrenotazioni {
      * @return                      le occorrenze registrate, in ordine di data
      * @throws SovrapposizioneException se almeno un'occorrenza è in conflitto; il messaggio indica
      *         quale vincolo è violato (aula occupata o docente impegnato) e le date in conflitto
-     * @throws IllegalArgumentException se un parametro è nullo, {@code oraFine} non segue {@code oraInizio}
-     *         o {@code dataTermine} precede {@code dataPrimaOccorrenza}
+     * @throws IllegalArgumentException se un parametro è nullo, {@code oraFine} non segue {@code oraInizio},
+     *                                  {@code dataTermine} precede {@code dataPrimaOccorrenza} 
+     *                                  oppure un'occorrenza cade di domenica o in un giorno festivo
      */
     public List<Prenotazione> inserisciRicorrente(Aula aula, Docente docente, TipoAttivita tipo,
             String denominazione, LocalDate dataPrimaOccorrenza, LocalTime oraInizio,
@@ -141,8 +151,34 @@ public class GestorePrenotazioni {
         validaOrario(oraInizio, oraFine);
 
         final List<LocalDate> date = new ArrayList<>();
+        final List<LocalDate> giorniChiusi = new ArrayList<>();
+
         for(LocalDate d = dataPrimaOccorrenza; !d.isAfter(dataTermine); d = d.plusWeeks(1)){
             date.add(d);
+
+            // Le aule sono chiuse di domenica e nei giorni festivi
+            if(Prenotazione.isGiornoChiuso(d))
+                giorniChiusi.add(d);
+        }
+
+        // "Tutto o niente": se anche una sola occorrenza cade in un giorno di chiusura la serie viene rifiutata
+        if(!giorniChiusi.isEmpty()){
+            DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+            StringBuilder messaggio = new StringBuilder(
+                "La serie include giorni in cui le aule sono chiuse (domenica o festivi): ");
+
+            // Elenchiamo al massimo tre date per non allungare troppo l'alert
+            for(int i = 0; i < giorniChiusi.size() && i < 3; i++){
+                if(i > 0)
+                    messaggio.append(", ");
+                
+                messaggio.append(giorniChiusi.get(i).format(formato));
+            }
+
+            if(giorniChiusi.size() > 3)
+                messaggio.append(" e altre ").append(giorniChiusi.size() - 3);
+
+            throw new IllegalArgumentException(messaggio.append(".").toString());
         }
 
         final List<LocalDate> conflittiAula = new ArrayList<>();

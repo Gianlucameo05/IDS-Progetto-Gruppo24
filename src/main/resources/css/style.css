@@ -740,6 +740,18 @@
     -fx-text-fill: #1D4ED8;
 }
 
+.date-picker-popup .day-cell.giorno-festivo,
+.date-picker-popup .day-cell.giorno-festivo:disabled {
+    -fx-text-fill: #DC2626;
+    -fx-opacity: 0.75;
+}
+
+/* Giorni dei mesi adiacenti: nascosti (e quindi non cliccabili) */
+.date-picker-popup .day-cell.previous-month,
+.date-picker-popup .day-cell.next-month {
+    visibility: hidden;
+}
+
 .date-picker-popup .selected,
 .date-picker-popup .selected:hover {
     -fx-background-color: #2563EB;
