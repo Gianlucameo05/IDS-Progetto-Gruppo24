@@ -2,6 +2,10 @@ package gruppo24.controller;
 
 import gruppo24.model.Applicazione;
 import java.net.URL;
+
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -18,6 +22,10 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.text.TextAlignment;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 
 /**
  * @brief Classe astratta di base per tutti i controller dell'interfaccia
@@ -47,6 +55,14 @@ public abstract class ControllerGenerico {
 
     /** Riferimento unico alla facade del livello Model. */
     protected Applicazione applicazione;
+
+    // --- Aggiornamento automatico ---
+    
+    /** Timer che esegue l'aggiornamento della vista a ogni cambio di minuto. */
+    private Timeline aggiornamentoAutomatico;
+
+    /** Minuto in cui è stato eseguito l'ultimo aggiornamento automatico. */
+    private LocalTime minutoUltimoAggiornamento;
 
     // =========================================================================
     // 2. METODI ASTRATTI (da implementare nelle sottoclassi)
@@ -129,6 +145,54 @@ public abstract class ControllerGenerico {
             if(c != null)
                 c.getStyleClass().removeAll(CLASSE_ERRORE);
         }
+    }
+
+    // --- Aggiornamento automatico della vista ---
+
+    /**
+     * @brief Esegue un'azione a ogni cambio di minuto, finché la vista è visualizzata.
+     *
+     * L'ora viene controllata ogni secondo e l'azione viene eseguita solo quando cambia il minuto.
+     * Il timer si ferma quando il nodo indicato viene tolto dalla finestra (cambio di sezione)
+     * oppure quando la sua finestra viene chiusa (finestre di dialogo).
+     *
+     * @param nodo   Elemento della vista usato per capire se è ancora visualizzata.
+     * @param azione Operazione da eseguire a ogni cambio di minuto.
+     */
+    protected void avviaAggiornamentoOgniMinuto(Node nodo, Runnable azione) {
+
+        minutoUltimoAggiornamento = LocalTime.now().truncatedTo(ChronoUnit.MINUTES);
+
+        // Ogni secondo si confronta il minuto attuale con quello dell'ultimo aggiornamento
+        aggiornamentoAutomatico = new Timeline(new KeyFrame(Duration.seconds(1), evento -> {
+
+            // Se la finestra che contiene il nodo è stata chiusa, il timer si ferma
+            if (nodo.getScene() != null && nodo.getScene().getWindow() != null
+                    && !nodo.getScene().getWindow().isShowing()) {
+                aggiornamentoAutomatico.stop();
+                return;
+            }
+
+            LocalTime minutoAttuale = LocalTime.now().truncatedTo(ChronoUnit.MINUTES);
+
+            if (!minutoAttuale.equals(minutoUltimoAggiornamento)) {
+                minutoUltimoAggiornamento = minutoAttuale;
+                azione.run();
+            }
+        }));
+
+        // Una Timeline esegue un solo ciclo: in questo modo i cicli si ripetono finché il timer non viene fermato
+        aggiornamentoAutomatico.setCycleCount(Animation.INDEFINITE);
+        aggiornamentoAutomatico.play();
+
+        // Il timer si ferma quando il nodo esce dalla finestra e riparte se torna visibile
+        nodo.sceneProperty().addListener((osservabile, vecchiaScena, nuovaScena) -> {
+            if (nuovaScena == null) {
+                aggiornamentoAutomatico.stop();
+            } else {
+                aggiornamentoAutomatico.play();
+            }
+        });
     }
 
     // =========================================================================
