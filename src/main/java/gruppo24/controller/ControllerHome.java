@@ -47,6 +47,10 @@ public class ControllerHome extends ControllerSezione {
     private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter FORMATO_DATA_ORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+    /** Orario di fine ed inizio fascia oraria di prenotazioni */
+    private static final LocalTime ORA_APERTURA = LocalTime.of(8, 30);
+    private static final LocalTime ORA_CHIUSURA = LocalTime.of(18, 30);
+
     // --- Stato interno e callback di navigazione ---
 
     /** Azione fornita da ControllerFinestraPrincipale per passare alla sezione Prenotazioni. */
@@ -227,6 +231,13 @@ public class ControllerHome extends ControllerSezione {
     @FXML
     private void apriVerificaDisponibilitaOra() {
         LocalDateTime adesso = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+
+        // Controlliamo se siamo nella fascia oraria consentita per le prenotazioni altrimenti non apriamo proprio questo pop-up
+        if (adesso.toLocalTime().isBefore(ORA_APERTURA)|| adesso.toLocalTime().isAfter(ORA_CHIUSURA)) {
+            mostraInfo("Al momento non ci sono aule libere.\n Siamo fuori dalla fascia oraria consentita: \n(08:30 - 19:30).");
+            return;
+        }
+
         int resto = adesso.getMinute() % 30;
         LocalDateTime prossimaFascia = (resto == 0) ? adesso : adesso.plusMinutes(30 - resto);
 
