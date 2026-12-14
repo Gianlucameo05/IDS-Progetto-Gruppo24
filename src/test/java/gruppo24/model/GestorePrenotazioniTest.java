@@ -115,10 +115,10 @@ class GestorePrenotazioniTest {
         assertTrue(gestore.getTutteOrdinate(true).isEmpty());
     }
 
-    // ==================================================================
+    // ==============================================================================
     // inserisciSingola
     // Casi: inserimento valido, conflitti (aula/docente), validazioni dei parametri.
-    // ==================================================================
+    // ==============================================================================
 
     @Test
     @DisplayName("inserisciSingola: crea la prenotazione con codice progressivo e idSerie nullo")
@@ -520,9 +520,9 @@ class GestorePrenotazioniTest {
         assertThrows(ElementoNonTrovatoException.class, () -> gestore.cancella(p.getCodice()));
     }
 
-    // ==================================================================
+    // ===========================
     // cancellaFutureDellaSerie
-    // ==================================================================
+    // ===========================
 
     @Test
     @DisplayName("Test 2 - cancellaFutureDellaSerie elimina solo le occorrenze successive al riferimento")
@@ -581,9 +581,9 @@ class GestorePrenotazioniTest {
         assertEquals(3, gestore.getTutte().size()); // e non è stato cancellato nulla
     }
 
-    // ==================================================================
+    // ====================
     // getTutteOrdinate
-    // ==================================================================
+    // ====================
 
     @Test
     @DisplayName("getTutteOrdinate: ordina per data e poi per ora di inizio (crescente e decrescente)")
@@ -631,9 +631,9 @@ class GestorePrenotazioniTest {
         assertThrows(UnsupportedOperationException.class, () -> lista.add(null));
     }
 
-    // ==================================================================
+    // ====================================
     // filtraPerAula / filtraPerDocente
-    // ==================================================================
+    // ====================================
 
     @Test
     @DisplayName("filtraPerAula: restituisce solo le prenotazioni dell'aula, in ordine cronologico")
@@ -692,9 +692,9 @@ class GestorePrenotazioniTest {
         assertEquals(1, gestore.filtraPerDocente(stessoDocente).size());
     }
 
-    // ==================================================================
+    // ===============================================
     // aulePerFascia (UC-PRC-01: "aule disponibili")
-    // ==================================================================
+    // ===============================================
 
     @Test
     @DisplayName("aulePerFascia: senza prenotazioni tutte le aule sono libere")
@@ -757,10 +757,10 @@ class GestorePrenotazioniTest {
         assertThrows(UnsupportedOperationException.class, () -> libere.add(a01));
     }
 
-    // ==================================================================
+    // ============================================================================
     // haPrenotazioni
     // Servono a Applicazione per impedire di eliminare aule/docenti ancora in uso.
-    // ==================================================================
+    // =============================================================================
 
     @Test
     @DisplayName("haPrenotazioni(Aula): vero solo se l'aula ha almeno una prenotazione")
@@ -797,9 +797,9 @@ class GestorePrenotazioniTest {
         assertFalse(gestore.haPrenotazioni(rossi));
     }
 
-    // ==================================================================
+    // ===========
     // getTutte
-    // ==================================================================
+    // ===========
 
     @Test
     @DisplayName("getTutte: restituisce tutte le prenotazioni in una lista non modificabile")
@@ -812,10 +812,10 @@ class GestorePrenotazioniTest {
         assertThrows(UnsupportedOperationException.class, () -> tutte.add(p));
     }
 
-    // ==================================================================
+    // =======================================================================================
     // carica (Test 3 della specifica: riallineamento dei contatori)
     // Dopo aver letto l'archivio da file, i nuovi codici non devono ripetere quelli esistenti.
-    // ==================================================================
+    // =======================================================================================
 
     /** Crea una prenotazione "come se arrivasse dal file": codice e idSerie decisi da noi. */
     private Prenotazione caricata(int codice, String idSerie) {
