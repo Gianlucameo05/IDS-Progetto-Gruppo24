@@ -47,7 +47,7 @@
                 <VBox spacing="6.0">
                     <children>
                         <Label styleClass="form-label" text="E-mail Istituzionale *" />
-                        <TextField fx:id="txtEmail" promptText="Es. m.rossi@unisa.it" styleClass="input-field" />
+                        <TextField fx:id="txtEmail" promptText="Es. mrossi@unisa.it" styleClass="input-field" />
                     </children>
                 </VBox>
             </children>

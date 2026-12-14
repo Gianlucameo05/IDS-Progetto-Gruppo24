@@ -2,14 +2,12 @@
 Applicazione per la prenotazione di aule universitarie, sviluppata per il corso di Ingegneria del Software. 
 
 ## Gruppo 24
- --------------------  ---------------------
-|        NOME        | |       RUOLO       |
-|--------------------| |-------------------|
-|  ANIELLO TROCCHIA  | |     PORTAVOCE     |
-|  ANTONIO LUMINELLI | |       MEMBRO      |
-|  GIANLUCA MEO      | |       MEMBRO      |
-|  MICHELE VECCHIONE | |       MEMBRO      |
----------------------  ---------------------
+| NOME               | RUOLO      |
+|--------------------|------------|
+| Aniello Trocchia   | Portavoce  |
+| Antonio Luminelli  | Membro     |
+| Gianluca Meo       | Membro     |
+| Michele Vecchione  | Membro     |
 
 ## Descrizione del progetto
 L'applicazione gestisce docenti, aule e relative prenotazioni per un dipartimento universitario. 

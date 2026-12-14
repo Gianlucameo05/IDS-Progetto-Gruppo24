@@ -94,7 +94,21 @@ public class Docente {
      */
     @Override
     public boolean equals(Object obj) {
-        throw new UnsupportedOperationException();
+
+        if (obj == null) {
+            return false;
+        }
+
+        if (obj == this) {
+            return true;
+        }
+
+        if (obj instanceof Docente) {
+            Docente altro = (Docente) obj;
+            return this.email.equalsIgnoreCase(altro.email);
+        }
+
+        return false;
     }
 
     /**
@@ -106,7 +120,15 @@ public class Docente {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        return this.email.toLowerCase().hashCode();
     }
 
+    /**   
+     * @brief Override del toString()
+     * @return ritorna il nome e cognome del docente
+     */
+    @Override
+    public String toString() {
+        return this.nome + " " + this.cognome;
+    }
 }

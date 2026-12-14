@@ -1,11 +1,19 @@
 package gruppo24.controller;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import gruppo24.exception.EccezioneGenerica;
 import gruppo24.model.Docente;
+import javafx.beans.binding.BooleanBinding;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 
 /**
  * @brief Controller della sezione dedicata alla gestione dei docenti.
@@ -68,7 +76,18 @@ public class ControllerDocenti extends ControllerSezione {
      */
     @Override
     protected void inizializzaDati() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Configuriamo la tabella iniziale a centro pagina 
+        configuraTabella();
+
+        // Colleghiamo tutti i pulsanti con le loro relative condizioni
+        configuraBindingPulsanti();
+
+        // La ricerca avviene man mano che scriviamo nel campo di testo
+        this.txtRicerca.textProperty().addListener((obs, vecchio, nuovo) -> cercaDocenti());
+
+        // Aggiorniamo la tabella appena configura inserendo i dati
+        aggiornaTabella();
     }
 
     /**
@@ -77,7 +96,13 @@ public class ControllerDocenti extends ControllerSezione {
      */
     @Override
     protected void aggiornaTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Interroghiamo l'applicazione per fornirci la lista dei docenti aggiornata 
+        List<Docente> listaDocenti = this.applicazione.getTuttiDocentiOrdinati();
+
+        // Aggiorniamo l'observableArrayList della tabella camuffando la lista docenti in un'observable
+        this.tabellaDocenti.setItems(FXCollections.observableArrayList(listaDocenti));
+        this.tabellaDocenti.refresh();
     }
 
     // =========================================================================
@@ -87,12 +112,42 @@ public class ControllerDocenti extends ControllerSezione {
     // --- Ricerca e filtri ---
 
     /**
-     * @brief Cerca i docenti corrispondenti al cognome o all'e-mail inseriti nella
-     *        barra di ricerca.
+     * @brief Cerca i docenti il cui cognome o la cui e-mail contengono il testo
+     *        inserito nella barra di ricerca.
+     *
+     *        La ricerca non distingue maiuscole e minuscole e accetta anche solo
+     *        una parte dell'e-mail (es. "mross" trova "mrossi@unisa.it").
      */
     @FXML
     private void cercaDocenti() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Puliamo eventuali errori prima di leggere il campo di ricerca 
+        pulisciErrori(this.txtRicerca);
+
+        // Definiamo il criterio di ricerca eliminando gli spazi ad inizio e fine, in minuscolo per ignorare le maiuscole
+        String criterioRicerca = this.txtRicerca.getText().trim().toLowerCase();
+
+        // In caso il campo sia vuoto resettiamo la tabella in maniera sicura
+        if (criterioRicerca.isEmpty()) {
+            aggiornaTabella();
+            return;
+        }
+
+        // Scorriamo l'elenco completo (già ordinato per cognome e nome) e teniamo i docenti
+        // in cui il criterio compare nel cognome oppure nell'e-mail, anche solo in parte
+        List<Docente> risultati = new ArrayList<>();
+
+        for (Docente d : this.applicazione.getTuttiDocentiOrdinati()) {
+            if (d.getCognome().toLowerCase().contains(criterioRicerca)
+                    || d.getEmail().toLowerCase().contains(criterioRicerca)) {
+                
+                risultati.add(d);
+            }
+        }
+
+        // Se non c'è nessuna corrispondenza la lista è vuota e la tabella mostra il placeholder
+        this.tabellaDocenti.setItems(FXCollections.observableArrayList(risultati));
+
     }
 
     /**
@@ -101,7 +156,9 @@ public class ControllerDocenti extends ControllerSezione {
      */
     @FXML
     private void ripristinaRicerca() {
-        throw new UnsupportedOperationException("Da implementare");
+        this.txtRicerca.clear();
+        pulisciErrori(this.txtRicerca);
+        aggiornaTabella();
     }
 
     // --- Operazioni CRUD ---
@@ -111,7 +168,10 @@ public class ControllerDocenti extends ControllerSezione {
      */
     @FXML
     private void apriInserimentoDocente() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Si apre il pop-up di dialogo dopo il quale se l'utente preme la conferma allora verrà aggiornata la tabella in automatico 
+        apriDialogo(PercorsoFXML.DIALOGO_DOCENTE, "Nuovo Docente", null);
+
     }
 
     /**
@@ -120,7 +180,15 @@ public class ControllerDocenti extends ControllerSezione {
      */
     @FXML
     private void apriModificaDocente() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Preleviamo il Docente selezionato nella tabella 
+        Docente docenteSelezionato = this.tabellaDocenti.getSelectionModel().getSelectedItem();
+
+        // Verifichiamo che non sia == null
+        if (docenteSelezionato != null) {
+            apriDialogo(PercorsoFXML.DIALOGO_DOCENTE, "Modifica Docente", (ControllerDialogoDocente c) -> c.setDocenteDaModificare(docenteSelezionato));
+        }
+
     }
 
     /**
@@ -129,7 +197,30 @@ public class ControllerDocenti extends ControllerSezione {
      */
     @FXML
     private void eliminaDocenteSelezionato() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Preleviamo il Docente selezionato nella tabella
+        Docente docenteSelezionato = this.tabellaDocenti.getSelectionModel().getSelectedItem();
+
+        // Verifica preliminare 
+        if (docenteSelezionato != null) {
+            boolean conferma = chiediConferma(
+                    "Eliminare definitivamente il docente " + docenteSelezionato.getCognome() + " " + docenteSelezionato.getNome() + " ?");
+
+            if (conferma) {
+                try {
+
+                    this.applicazione.eliminaDocente(docenteSelezionato.getEmail());
+
+                    // In caso di successo riaggiorniamo la tabella senza il docente appena eliminato 
+                    aggiornaTabella();
+                    mostraInfo("Docente eliminato con successo.");
+
+                } catch (EccezioneGenerica e) {
+                    mostraErrore(e.getMessage());
+                }
+
+            }
+        }
     }
 
     // =========================================================================
@@ -143,7 +234,17 @@ public class ControllerDocenti extends ControllerSezione {
      *        imposta il placeholder vuoto.
      */
     private void configuraTabella() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // Dobbiamo collegare tutte le colonne della TableView ai rispettivi attributi dei Docenti da mostrare 
+        this.colCognome.setCellValueFactory(new PropertyValueFactory<>("cognome"));
+        this.colNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
+        this.colEmail.setCellValueFactory(new PropertyValueFactory<>("email"));
+
+        // Nei casi in cui la tabella risulti vuota viene mostrato di base un placeholder predefinito, lo modifichiamo come segue:
+        Label placeholder = new Label("Nessun docente presente.");
+        placeholder.getStyleClass().add("table-placeholder");
+        this.tabellaDocenti.setPlaceholder(placeholder);
+
     }
 
     /**
@@ -151,6 +252,13 @@ public class ControllerDocenti extends ControllerSezione {
      *        nessuna riga è selezionata.
      */
     private void configuraBindingPulsanti() {
-        throw new UnsupportedOperationException("Da implementare");
+
+        // In "nessunaSelezione" abbiamo il booleano risultante alla domanda "Nessun elemento è selzionato?"
+        BooleanBinding nessunaSelezione = this.tabellaDocenti.getSelectionModel().selectedItemProperty().isNull();
+
+        // Sincronizziamo la disableProperty alla variabile nessunaSelezione, i pulsanti restano disabilitati fin quando non si seleziona un elemento
+        this.btnElimina.disableProperty().bind(nessunaSelezione);
+        this.btnModifica.disableProperty().bind(nessunaSelezione);
+
     }
 }

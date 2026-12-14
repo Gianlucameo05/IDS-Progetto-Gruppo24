@@ -2,12 +2,30 @@ package gruppo24.model;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.DayOfWeek;
+import java.time.MonthDay;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.time.LocalDateTime;
 
 /**
  * @brief Rappresenta la prenotazione di un'aula da parte di un docente.
  * Se la prenotazione fa parte di una serie ricorrente ha un idSerie, altrimenti idSerie è null.
  */
 public class Prenotazione {
+    
+    /** Festività nazionali a data fissa, in cui le aule sono chiuse. */
+    private static final Set<MonthDay> FESTIVITA_FISSE = new HashSet<>(Arrays.asList(
+        MonthDay.of(1, 1), MonthDay.of(1, 6), MonthDay.of(4, 25), MonthDay.of(5, 1),
+        MonthDay.of(6, 2), MonthDay.of(8, 15), MonthDay.of(11, 1), MonthDay.of(12, 8),
+        MonthDay.of(12, 25), MonthDay.of(12, 26)));
+
+    /** Lunedì di Pasqua (data mobile) per gli anni dal 2026 al 2030. */
+    private static final Set<LocalDate> PASQUETTE = new HashSet<>(Arrays.asList(
+        LocalDate.of(2026, 4, 6), LocalDate.of(2027, 3, 29), LocalDate.of(2028, 4, 17),
+        LocalDate.of(2029, 4, 2), LocalDate.of(2030, 4, 22)));
+
     private final int codice;
     private final LocalDate data;
     private final LocalTime oraInizio;
@@ -129,10 +147,27 @@ public class Prenotazione {
      * @brief Controlla se la prenotazione è successiva ad una determinata data.
      *
      * @param dataRiferimento  la data da confrontare
-     * @return true se la prenotazione inizia dopo dataRiferimento, esclusa la data stessa.
+     * @return true se la prenotazione inizia dopo dataRiferimento.
      */
     public boolean isFutura(LocalDate dataRiferimento) {
-        throw new UnsupportedOperationException();
+        return this.data.isAfter(dataRiferimento);
+    }
+
+    /**
+     * @brief Controlla se la prenotazione è già conclusa rispetto a un determinato momento.
+     * 
+     * La prenotazione è conclusa se il suo giorno è precedente a quello di riferimento, 
+     * oppure se è lo stesso giorno e l'ora di fine non è successiva all'ora di riferimento.
+     * 
+     * @param momentoRiferimento  data e ora da confrontare
+     * @return true se la prenotazione è conclusa
+     */
+    public boolean isConclusa(LocalDateTime momentoRiferimento) {
+
+        LocalDate giorno = momentoRiferimento.toLocalDate();
+        LocalTime ora = momentoRiferimento.toLocalTime();
+
+        return this.data.isBefore(giorno) || (this.data.equals(giorno) && !this.oraFine.isAfter(ora));
     }
 
     /**
@@ -147,7 +182,24 @@ public class Prenotazione {
      * @return true se la prenotazione e la fascia si sovrappongono
      */
     public boolean siSovrappone(LocalDate data, LocalTime inizio, LocalTime fine) {
-        throw new UnsupportedOperationException();
+        return this.data.equals(data) && this.oraInizio.isBefore(fine) && inizio.isBefore(this.oraFine);
+    }
+
+    /**
+     * @brief Indica se in una data le aule sono chiuse.
+     *
+     * Le aule sono chiuse di domenica, nelle festività nazionali a data fissa
+     * e nel lunedì di Pasqua (per gli anni dal 2026 al 2030).
+     *
+     * @param data  la data da controllare
+     * @return true se la data è un giorno di chiusura, false altrimenti
+     *         (anche se la data è nulla)
+     */
+    public static boolean isGiornoChiuso(LocalDate data) {
+        return data != null
+                && (data.getDayOfWeek() == DayOfWeek.SUNDAY
+                    || FESTIVITA_FISSE.contains(MonthDay.from(data))
+                    || PASQUETTE.contains(data));
     }
 
     /**
@@ -161,7 +213,14 @@ public class Prenotazione {
      */
     @Override
     public boolean equals(Object obj) {
-        throw new UnsupportedOperationException();
+        if(this == obj)
+            return true;
+
+        if (!(obj instanceof Prenotazione))
+            return false;
+
+        Prenotazione other = (Prenotazione)obj;
+        return this.codice == other.codice;
     }
 
     /**
@@ -173,6 +232,6 @@ public class Prenotazione {
      */
     @Override
     public int hashCode() {
-        throw new UnsupportedOperationException();
+        return Integer.hashCode(codice);
     }
 }

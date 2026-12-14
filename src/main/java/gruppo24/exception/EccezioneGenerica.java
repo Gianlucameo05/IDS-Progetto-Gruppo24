@@ -8,7 +8,7 @@ package gruppo24.exception;
  */
 public class EccezioneGenerica extends Exception {
 
-    private final static String preset = "Eccezione sollevata: ";
+    private final static String preset = "Eccezione sollevata";
 
     /**
      * @brief Costruttore predefinito.
@@ -30,7 +30,7 @@ public class EccezioneGenerica extends Exception {
      * @param dettaglioString Stringa contenente il dettaglio dell'eccezione.
      */
     public EccezioneGenerica(String dettaglioString) {
-        super(preset + dettaglioString);
+        super(dettaglioString);
     }
 
 }

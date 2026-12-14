@@ -5,12 +5,12 @@ package gruppo24.model;
  */
 public enum TipoAttivita {
     /** Lezione. */
-    LEZIONE,
+    Lezione,
     /** Esame. */
-    ESAME,
+    Esame,
     /** Seminario. */
-    SEMINARIO,
+    Seminario,
     /** Altra attività. */
-    ALTRO
+    Altro
 }
 
