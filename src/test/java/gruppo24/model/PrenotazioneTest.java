@@ -11,17 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Test di unità per {@link Prenotazione}.
- *
- * Prenotazione è una classe "semplice" (dati + qualche regola), quindi qui i test sono
- * brevi e indipendenti dal gestore. Le date sono FISSE (a differenza di
- * GestorePrenotazioniTest) perché nessuno dei metodi testati guarda l'orologio: la data
- * di riferimento viene sempre passata come parametro.
- *
- * Gli strumenti JUnit usati sono gli stessi spiegati in GestorePrenotazioniTest
- * (@Test, @BeforeEach, assertEquals, assertTrue...). In più:
- *   - assertSame(a,b)     : verifica che siano LO STESSO oggetto in memoria (non solo uguali).
- *   - assertNotEquals(a,b): verifica che siano diversi.
+ * Classe di test per {@link Prenotazione}.
  */
 class PrenotazioneTest {
 
@@ -112,11 +102,11 @@ class PrenotazioneTest {
         assertTrue(p.isConclusa(LocalDateTime.of(DATA, LocalTime.of(15, 0))));   // dopo la fine
     }
 
-    // ==================================================================
+    // ====================================================================
     // siSovrappone: il cuore del controllo conflitti
     // Intervalli semiaperti [inizio, fine): l'ora di fine è ESCLUSA.
     // La prenotazione di riferimento è sempre 09:30-11:30 del giorno DATA.
-    // ==================================================================
+    // ====================================================================
 
     @Test
     @DisplayName("siSovrappone: stessa fascia, parziale, contenuta o contenente -> true")
@@ -151,9 +141,9 @@ class PrenotazioneTest {
         assertFalse(p.siSovrappone(DATA.minusWeeks(1), INIZIO, FINE));
     }
 
-    // ==================================================================
+    // =============================================================================
     // isGiornoChiuso (metodo statico: si chiama su Prenotazione, non su un oggetto)
-    // ==================================================================
+    // =============================================================================
 
     @Test
     @DisplayName("isGiornoChiuso: la domenica le aule sono chiuse")
@@ -207,11 +197,11 @@ class PrenotazioneTest {
         assertFalse(Prenotazione.isGiornoChiuso(null));
     }
 
-    // ==================================================================
+    // =========================================================================================
     // equals / hashCode
     // Due prenotazioni sono "uguali" se hanno lo stesso CODICE, qualunque sia il resto.
     // È importante perché le liste e le mappe usano equals/hashCode per confrontare gli oggetti.
-    // ==================================================================
+    // =========================================================================================
 
     @Test
     @DisplayName("equals: uguali se hanno lo stesso codice, qualunque sia il resto")
