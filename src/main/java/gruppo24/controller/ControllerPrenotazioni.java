@@ -421,7 +421,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
 
         colAula.setCellValueFactory(cell -> {
             Aula a = cell.getValue().getAula();
-            String testo = (a == null) ? "" : a.getNome() + " \u00B7 " + a.getEdificio();
+            String testo = (a == null) ? "" : a.getNome() + " \u00B7 " + a.getEdificio().getSigla();
             return new SimpleStringProperty(testo);
         });
 
@@ -515,7 +515,7 @@ public class ControllerPrenotazioni extends ControllerSezione {
                     icona.setContent("M1 3.5 H9 M7 1.2 L9.5 3.5 L7 5.8 M9 8.5 H1 M3 6.2 L0.5 8.5 L3 10.8");
                     icona.getStyleClass().add("badge-ricorrente-icon");
 
-                    Label lblRic = new Label("Prenotazione ricorrente");
+                    Label lblRic = new Label("Ricorrente");
                     lblRic.getStyleClass().add("badge-ricorrente-text");
                     lblRic.setMinWidth(Region.USE_PREF_SIZE);
 
