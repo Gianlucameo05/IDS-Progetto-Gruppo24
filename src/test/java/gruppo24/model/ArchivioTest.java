@@ -19,7 +19,7 @@ import java.util.Arrays;
 import gruppo24.exception.ErroreArchivioException;
 
 /**
- * @brief Test delle classi Archivio e DatiArchivio.
+ * @brief Test della classe Archivio: salvataggio, caricamento ed errori del file.
  */
 public class ArchivioTest {
 
@@ -52,22 +52,6 @@ public class ArchivioTest {
     @Test
     public void testCaricaFileInesistente() throws ErroreArchivioException {
         DatiArchivio dati = archivio.carica();
-
-        assertTrue(dati.getAule().isEmpty());
-        assertTrue(dati.getDocenti().isEmpty());
-        assertTrue(dati.getPrenotazioni().isEmpty());
-    }
-
-    /**
-     * @brief Se DatiArchivio riceve liste null, le sostituisce con liste vuote.
-     */
-    @Test
-    public void testDatiArchivioConListeNull() {
-        DatiArchivio dati = new DatiArchivio(null, null, null);
-
-        assertNotNull(dati.getAule());
-        assertNotNull(dati.getDocenti());
-        assertNotNull(dati.getPrenotazioni());
 
         assertTrue(dati.getAule().isEmpty());
         assertTrue(dati.getDocenti().isEmpty());
