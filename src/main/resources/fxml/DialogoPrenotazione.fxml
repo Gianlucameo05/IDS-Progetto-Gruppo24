@@ -107,13 +107,13 @@
                         <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                             <children>
                                 <Label styleClass="form-label" text="Ora Inizio *" />
-                                <TextField fx:id="txtOraInizio" promptText="Es. 09:00" styleClass="input-field" />
+                                <TextField fx:id="txtOraInizio" promptText="Es. 09:30" styleClass="input-field" />
                             </children>
                         </VBox>
                         <VBox spacing="6.0" HBox.hgrow="ALWAYS">
                             <children>
                                 <Label styleClass="form-label" text="Ora Fine *" />
-                                <TextField fx:id="txtOraFine" promptText="Es. 11:00" styleClass="input-field" />
+                                <TextField fx:id="txtOraFine" promptText="Es. 11:30" styleClass="input-field" />
                             </children>
                         </VBox>
                         </children>

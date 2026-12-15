@@ -57,10 +57,10 @@
                 <Insets bottom="16.0" left="20.0" right="20.0" top="16.0" />
             </padding>
             <children>
-                <Label styleClass="filter-label" text="Codice Aula" />
-                <TextField fx:id="txtFiltroAula" prefWidth="190.0" promptText="Es. Aula P1" styleClass="input-field" />
+                <Label styleClass="filter-label" text="Nome aula" />
+                <TextField fx:id="txtFiltroAula" prefWidth="190.0" promptText="Es. Aula D1" styleClass="input-field" />
 
-                <Label styleClass="filter-label" text="Email Docente">
+                <Label styleClass="filter-label" text="E-mail Docente">
                     <HBox.margin>
                         <Insets left="6.0" />
                     </HBox.margin>

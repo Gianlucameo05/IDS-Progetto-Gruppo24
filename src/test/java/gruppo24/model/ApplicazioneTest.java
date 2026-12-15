@@ -33,7 +33,6 @@ class ApplicazioneTest {
 
     /**
      * Percorso del file di archivio usato da {@link Archivio}.
-     * Allineare questa costante al percorso definito in Archivio.java prima di eseguire.
      */
     private static final String PERCORSO_ARCHIVIO = "archivio.txt";
 
@@ -85,7 +84,7 @@ class ApplicazioneTest {
     void testPersistenzaSalvataggioERicaricamento() throws Exception {
         app.inserisciAula(aulaA1);
         app.inserisciDocente(docRossi);
-        LocalDate data = LocalDate.of(2026, 12, 15);
+        LocalDate data = LocalDate.of(2027, 12, 15);
         app.inserisciPrenotazioneSingola(
                 aulaA1, docRossi, TipoAttivita.Lezione, "Ingegneria del Software",
                 data, LocalTime.of(8, 30), LocalTime.of(10, 30));
@@ -160,7 +159,7 @@ class ApplicazioneTest {
         app.inserisciDocente(docRossi);
         app.inserisciDocente(docBianchi);
 
-        LocalDate data = LocalDate.of(2026, 12, 16);
+        LocalDate data = LocalDate.of(2027, 12, 16);
         app.inserisciPrenotazioneSingola(
                 aulaA1, docRossi, TipoAttivita.Lezione, "Analisi I",
                 data, LocalTime.of(8, 30), LocalTime.of(10, 30));
@@ -191,20 +190,20 @@ class ApplicazioneTest {
         // Occupa la seconda settimana (22 dicembre)
         app.inserisciPrenotazioneSingola(
                 aulaA1, docBianchi, TipoAttivita.Esame, "Appello",
-                LocalDate.of(2026, 12, 22), LocalTime.of(14, 30), LocalTime.of(16, 30));
+                LocalDate.of(2027, 12, 22), LocalTime.of(14, 30), LocalTime.of(16, 30));
 
-        // Serie su 3 martedì (15, 22, 29 dicembre): deve fallire atomicamente senza inserire neanche il 15 o il 29
+        // Serie su 3 settimane (15, 22, 29 dicembre): deve fallire atomicamente senza inserire neanche il 15 o il 29
         assertThrows(SovrapposizioneException.class, () -> app.inserisciPrenotazioneRicorrente(
                 aulaA1, docRossi, TipoAttivita.Lezione, "Programmazione",
-                LocalDate.of(2026, 12, 15), LocalTime.of(14, 30), LocalTime.of(16, 30),
-                LocalDate.of(2026, 12, 29)));
+                LocalDate.of(2027, 12, 15), LocalTime.of(14, 30), LocalTime.of(16, 30),
+                LocalDate.of(2027, 12, 29)));
         assertEquals(1, app.getPrenotazioniOrdinate(true).size());
 
-        // Serie su 3 mercoledì liberi (16, 23, 30 dicembre): inserisce tutte e 3 le occorrenze
+        // Serie su 3 settimane libere (16, 23, 30 dicembre): inserisce tutte e 3 le occorrenze
         app.inserisciPrenotazioneRicorrente(
                 aulaA1, docRossi, TipoAttivita.Lezione, "Programmazione",
-                LocalDate.of(2026, 12, 16), LocalTime.of(14, 30), LocalTime.of(16, 30),
-                LocalDate.of(2026, 12, 30));
+                LocalDate.of(2027, 12, 16), LocalTime.of(14, 30), LocalTime.of(16, 30),
+                LocalDate.of(2027, 12, 30));
 
         List<Prenotazione> serie = app.filtraPrenotazioniPerDocente("mrossi@unisa.it", true);
         assertEquals(3, serie.size());
@@ -225,12 +224,12 @@ class ApplicazioneTest {
 
         app.inserisciPrenotazioneRicorrente(
                 aulaA1, docRossi, TipoAttivita.Lezione, "Basi di Dati",
-                LocalDate.of(2026, 12, 17), LocalTime.of(8, 30), LocalTime.of(10, 30),
-                LocalDate.of(2026, 12, 31));
+                LocalDate.of(2027, 12, 17), LocalTime.of(8, 30), LocalTime.of(10, 30),
+                LocalDate.of(2027, 12, 31));
 
         app.inserisciPrenotazioneSingola(
                 aulaB2, docBianchi, TipoAttivita.Esame, "Sistemi Operativi",
-                LocalDate.of(2026, 12, 18), LocalTime.of(14, 30), LocalTime.of(16, 30));
+                LocalDate.of(2027, 12, 18), LocalTime.of(14, 30), LocalTime.of(16, 30));
 
         // Ordinamento crescente vs decrescente
         List<Prenotazione> cresc = app.getPrenotazioniOrdinate(true);
@@ -247,13 +246,13 @@ class ApplicazioneTest {
 
         // Anteprima e cancellazione future dopo il 17 dicembre (rimuove 24 e 31, lascia il 17)
         String idSerie = perAula.get(0).getIdSerie();
-        List<Prenotazione> future = app.getFutureDellaSerie(idSerie, LocalDate.of(2026, 12, 17));
+        List<Prenotazione> future = app.getFutureDellaSerie(idSerie, LocalDate.of(2027, 12, 17));
         assertEquals(2, future.size());
 
-        app.cancellaFutureDellaSerie(idSerie, LocalDate.of(2026, 12, 17));
+        app.cancellaFutureDellaSerie(idSerie, LocalDate.of(2027, 12, 17));
         assertEquals(2, app.getPrenotazioniOrdinate(true).size());
 
-        app.cancellaFutureDellaSerie(idSerie, LocalDate.of(2026, 12, 24));
+        app.cancellaFutureDellaSerie(idSerie, LocalDate.of(2027, 12, 24));
         assertEquals(2, app.getPrenotazioniOrdinate(true).size());
     }
 
@@ -269,7 +268,7 @@ class ApplicazioneTest {
 
         app.inserisciPrenotazioneSingola(
                 aulaA1, docRossi, TipoAttivita.Lezione, "Reti",
-                LocalDate.of(2026, 12, 18), LocalTime.of(11, 30), LocalTime.of(13, 30));
+                LocalDate.of(2027, 12, 18), LocalTime.of(11, 30), LocalTime.of(13, 30));
 
         int codicePrenotazione = app.getPrenotazioniOrdinate(true).get(0).getCodice();
 

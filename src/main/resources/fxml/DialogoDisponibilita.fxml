@@ -49,14 +49,14 @@
                         <VBox prefWidth="130.0" spacing="6.0">
                             <children>
                                 <Label styleClass="form-label" text="Ora Inizio *" />
-                                <TextField fx:id="txtOraInizio" promptText="Es. 09:00" styleClass="input-field" />
+                                <TextField fx:id="txtOraInizio" promptText="Es. 09:30" styleClass="input-field" />
                             </children>
                         </VBox>
 
                         <VBox prefWidth="130.0" spacing="6.0">
                             <children>
                                 <Label styleClass="form-label" text="Ora Fine *" />
-                                <TextField fx:id="txtOraFine" promptText="Es. 11:00" styleClass="input-field" />
+                                <TextField fx:id="txtOraFine" promptText="Es. 11:30" styleClass="input-field" />
                             </children>
                         </VBox>
 
@@ -95,7 +95,7 @@
                 <Insets bottom="14.0" left="24.0" right="24.0" top="14.0" />
             </padding>
             <children>
-                <Label styleClass="form-hint" text="Formato orario richiesto: HH:mm (es. 09:00 - 11:00)" />
+                <Label styleClass="form-hint" text="Formato orario richiesto: HH:mm (es. 09:30 - 11:30)" />
                 <Region HBox.hgrow="ALWAYS" />
                 <Button cancelButton="true" mnemonicParsing="false" onAction="#chiudi" styleClass="btn-ghost" text="Chiudi" />
             </children>

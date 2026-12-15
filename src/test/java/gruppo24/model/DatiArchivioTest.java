@@ -20,7 +20,7 @@ public class DatiArchivioTest {
         List<Aula> aule = new ArrayList<>();
         aule.add(new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200));
         List<Docente> docenti = new ArrayList<>();
-        docenti.add(new Docente("Mario", "Rossi", "m.rossi@unisa.it"));
+        docenti.add(new Docente("Mario", "Rossi", "mrossi@unisa.it"));
         List<Prenotazione> prenotazioni = new ArrayList<>();
 
         DatiArchivio dati = new DatiArchivio(aule, docenti, prenotazioni);

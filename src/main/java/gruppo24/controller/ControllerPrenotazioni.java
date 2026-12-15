@@ -146,6 +146,10 @@ public class ControllerPrenotazioni extends ControllerSezione {
         txtFiltroAula.setOnAction(e -> applicaFiltri());
         txtFiltroDocente.setOnAction(e -> applicaFiltri());
 
+        // La ricerca parte ad ogni carattere inserito o cancellato, senza bisogno di premere Filtra
+        txtFiltroAula.textProperty().addListener((obs, vecchio, nuovo) -> applicaFiltri());
+        txtFiltroDocente.textProperty().addListener((obs, vecchio, nuovo) -> applicaFiltri());
+
         aggiornaTabella();
 
         // Le prenotazioni che si concludono vengono tolte dalla tabella senza ricaricare la sezione
@@ -175,73 +179,63 @@ public class ControllerPrenotazioni extends ControllerSezione {
     // --- Filtri e ordinamento ---
 
     /**
-     * @brief Applica i filtri per codice aula (esatto) e/o e-mail del docente
-     *        (anche solo una parte).
+     * @brief Applica i filtri per nome aula e/o e-mail del docente (anche solo una parte).
      *
-     *        La ricerca sull'e-mail non distingue maiuscole e minuscole
-     *        (es. "mross" trova le prenotazioni di "mrossi@unisa.it").
-     *        Se il codice aula non esiste viene mostrato un errore; se nessun
-     *        docente corrisponde al frammento, la tabella resta semplicemente vuota.
+     *        La ricerca non distingue maiuscole e minuscole e accetta corrispondenze
+     *        parziali (es. "aula 5" trova "Aula 5", "mross" trova "mrossi@unisa.it").
+     *        Se i due campi sono compilati, le prenotazioni mostrate devono
+     *        soddisfare entrambi i filtri. Se nessuna prenotazione corrisponde,
+     *        la tabella resta vuota e mostra il placeholder.
      */
-    @FXML
+    @FXML   
     private void applicaFiltri() {
 
         // Toglie i bordi rossi lasciati da un filtro precedente sbagliato
         pulisciErrori(txtFiltroAula, txtFiltroDocente);
 
-        // Il codice aula va scritto per intero; dell'e-mail basta anche una parte, in minuscolo per ignorare le maiuscole
-        String codiceAula = txtFiltroAula.getText().trim();
+        // Dei due campi basta anche una parte del testo, in minuscolo per ignorare le maiuscole
+        String frammentoAula = txtFiltroAula.getText().trim().toLowerCase();
         String frammentoEmail = txtFiltroDocente.getText().trim().toLowerCase();
 
         // Se entrambi i campi sono vuoti non c'è nulla da filtrare: si mostrano tutte le prenotazioni
-        if(codiceAula.isEmpty() && frammentoEmail.isEmpty()){
+        if (frammentoAula.isEmpty() && frammentoEmail.isEmpty()) {
             aggiornaTabella();
             return;
         }
 
-        try {
-            List<Prenotazione> prenotazioniFiltrate;
+        // Punto di partenza: tutte le prenotazioni non concluse (quelle concluse si trovano nello storico)
+        List<Prenotazione> prenotazioniFiltrate =
+                escludiConcluse(applicazione.getPrenotazioniOrdinate(true));
 
-            /* Punto di partenza: le prenotazioni dell'aula indicata (se non esiste, Applicazione
-               lancia ElementoNonTrovatoException) oppure tutte, se il campo aula è vuoto.
-               La copia in un nuovo ArrayList serve perché la lista restituita potrebbe non essere modificabile */
-            if(codiceAula.isEmpty())
-                prenotazioniFiltrate = new ArrayList<>(applicazione.getPrenotazioniOrdinate(true));
-            else
-                prenotazioniFiltrate = new ArrayList<>(applicazione.filtraPrenotazioniPerAula(codiceAula, true));
+        // Qui si raccolgono solo le prenotazioni che superano i filtri
+        List<Prenotazione> risultato = new ArrayList<>();
 
-            // Le prenotazioni concluse non vengono mostrate perché si trovano nello storico
-            prenotazioniFiltrate = escludiConcluse(prenotazioniFiltrate);
+        for (Prenotazione p : prenotazioniFiltrate) {
+            Aula a = p.getAula();
+            Docente d = p.getDocente();
 
-            // Se è stato scritto un frammento di e-mail teniamo solo le prenotazioni dei docenti che lo contengono
-            if(!frammentoEmail.isEmpty()){
-                List<Prenotazione> perDocente = new ArrayList<>();
+            // Un campo vuoto non filtra nulla; altrimenti il nome dell'aula deve contenere il testo scritto
+            // (il controllo su null evita errori se la prenotazione non ha un'aula associata)
+            boolean aulaOk = frammentoAula.isEmpty()
+                    || (a != null && a.getNome().toLowerCase().contains(frammentoAula));
 
-                for (Prenotazione p : prenotazioniFiltrate) {
-                    Docente d = p.getDocente();
+            // Stessa logica per l'e-mail del docente
+            boolean docenteOk = frammentoEmail.isEmpty()
+                    || (d != null && d.getEmail().toLowerCase().contains(frammentoEmail));
 
-                    // contains() accetta una corrispondenza anche parziale (l'e-mail può contenere il testo in qualunque punto)
-                    if(d != null && d.getEmail().toLowerCase().contains(frammentoEmail))
-                        perDocente.add(p);
-                }
-
-                prenotazioniFiltrate = perDocente;
-            }
-
-            // Se l'ordinamento per data non è attivo, le prenotazioni vengono ordinate per codice
-            if (!tglOrdinaData.isSelected())
-                prenotazioniFiltrate.sort(Comparator.comparing((Prenotazione p) -> p.getCodice()));
-
-            // Se nessuna prenotazione corrisponde la lista è vuota e la tabella mostra il placeholder
-            tabellaPrenotazioni.setItems(FXCollections.observableArrayList(prenotazioniFiltrate));
-
-            aggiornaStatoPulsanti();
-
-        } catch (ElementoNonTrovatoException e) {
-            // Viene lanciata solo se il codice aula non esiste: bordo rosso sul campo e messaggio di errore
-            segnaErrore(txtFiltroAula);
-            mostraErrore(e.getMessage());
+            // La prenotazione viene mostrata solo se rispetta entrambi i filtri
+            if (aulaOk && docenteOk)
+                risultato.add(p);
         }
+
+        // Se l'ordinamento per data non è attivo, le prenotazioni vengono ordinate per codice
+        if (!tglOrdinaData.isSelected())
+            risultato.sort(Comparator.comparing((Prenotazione p) -> p.getCodice()));
+
+        // Se nessuna prenotazione corrisponde la lista è vuota e la tabella mostra il placeholder
+        tabellaPrenotazioni.setItems(FXCollections.observableArrayList(risultato));
+
+        aggiornaStatoPulsanti();
     }
 
     /**

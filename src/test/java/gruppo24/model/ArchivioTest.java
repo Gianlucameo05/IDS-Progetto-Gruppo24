@@ -68,15 +68,15 @@ public class ArchivioTest {
         Aula aula1 = new Aula("A01", "Aula Magna", Edificio.EDIFICIO_F, 0, 200);
         Aula aula2 = new Aula("B12", "Laboratorio Info", Edificio.EDIFICIO_F2, 1, 45);
 
-        Docente docente1 = new Docente("Mario", "Rossi", "m.rossi@unisa.it");
-        Docente docente2 = new Docente("Anna", "Bianchi", "a.bianchi@unisa.it");
+        Docente docente1 = new Docente("Mario", "Rossi", "mrossi@unisa.it");
+        Docente docente2 = new Docente("Anna", "Bianchi", "abianchi@unisa.it");
 
         // Una prenotazione singola (idSerie null) e una di una serie ricorrente (idSerie "SERIE-1")
         Prenotazione singola = new Prenotazione(1, LocalDate.of(2026, 12, 10),
-                LocalTime.of(9, 0), LocalTime.of(11, 0),
+                LocalTime.of(9, 30), LocalTime.of(11, 30),
                 docente1, TipoAttivita.Lezione, "Ingegneria del Software", aula1, null);
         Prenotazione ricorrente = new Prenotazione(2, LocalDate.of(2026, 12, 11),
-                LocalTime.of(14, 0), LocalTime.of(16, 0),
+                LocalTime.of(14, 30), LocalTime.of(16, 30),
                 docente2, TipoAttivita.Esame, "Algoritmi", aula2, "SERIE-1");
 
         List<Aula> aule = new ArrayList<>();
@@ -113,14 +113,14 @@ public class ArchivioTest {
         Docente docenteLetto = dati.getDocenti().get(0);
         assertEquals("Mario", docenteLetto.getNome());
         assertEquals("Rossi", docenteLetto.getCognome());
-        assertEquals("m.rossi@unisa.it", docenteLetto.getEmail());
+        assertEquals("mrossi@unisa.it", docenteLetto.getEmail());
 
         // Prenotazione singola: tutti i campi, e idSerie torna null
         Prenotazione singolaLetta = dati.getPrenotazioni().get(0);
         assertEquals(1, singolaLetta.getCodice());
         assertEquals(LocalDate.of(2026, 12, 10), singolaLetta.getData());
-        assertEquals(LocalTime.of(9, 0), singolaLetta.getOraInizio());
-        assertEquals(LocalTime.of(11, 0), singolaLetta.getOraFine());
+        assertEquals(LocalTime.of(9, 30), singolaLetta.getOraInizio());
+        assertEquals(LocalTime.of(11, 30), singolaLetta.getOraFine());
         assertEquals(TipoAttivita.Lezione, singolaLetta.getTipoAttivita());
         assertEquals("Ingegneria del Software", singolaLetta.getDenominazione());
         assertNull(singolaLetta.getIdSerie());
@@ -165,10 +165,10 @@ public class ArchivioTest {
                 "A01;Aula Magna;EDIFICIO_F;0;200",
                 "[DOCENTI]",
                 "nome; cognome; email",
-                "Mario;Rossi;m.rossi@unisa.it",
+                "Mario;Rossi;mrossi@unisa.it",
                 "[PRENOTAZIONI]",
                 "codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; oraFine; idSerie",
-                "1;Z99;m.rossi@unisa.it;Lezione;Algoritmi;2026-12-10;09:00;11:00;");
+                "1;Z99;mrossi@unisa.it;Lezione;Algoritmi;2026-12-10;09:30;11:30;");
         Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
 
         assertThrows(ErroreArchivioException.class, () -> archivio.carica());
@@ -201,10 +201,10 @@ public class ArchivioTest {
                 "A01;Aula Magna;EDIFICIO_F;0;200",
                 "[DOCENTI]",
                 "nome; cognome; email",
-                "Mario;Rossi;m.rossi@unisa.it",
+                "Mario;Rossi;mrossi@unisa.it",
                 "[PRENOTAZIONI]",
                 "codice; codiceAula; emailDocente; tipoAttivita; denominazione; data; oraInizio; oraFine; idSerie",
-                "1;A01;m.rossi@unisa.it;Lezione;Algoritmi;2026-13-45;09:00;11:00;");
+                "1;A01;mrossi@unisa.it;Lezione;Algoritmi;2026-13-45;09:30;11:30;");
         Files.write(fileProva.toPath(), righe, StandardCharsets.UTF_8);
 
         assertThrows(ErroreArchivioException.class, () -> archivio.carica());

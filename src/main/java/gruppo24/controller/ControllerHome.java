@@ -50,6 +50,7 @@ public class ControllerHome extends ControllerSezione {
     /** Orario di fine ed inizio fascia oraria di prenotazioni */
     private static final LocalTime ORA_APERTURA = LocalTime.of(8, 30);
     private static final LocalTime ORA_CHIUSURA = LocalTime.of(18, 30);
+    private static final LocalTime ULTIMA_FINE = LocalTime.of(19, 30);
 
     // --- Stato interno e callback di navigazione ---
 
@@ -229,24 +230,29 @@ public class ControllerHome extends ControllerSezione {
     *        da 30 minuti per una durata di 2 ore, mostrando subito le aule libere.
     */
     @FXML
-    private void apriVerificaDisponibilitaOra() {
-        LocalDateTime adesso = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+private void apriVerificaDisponibilitaOra() {
+    LocalDateTime adesso = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
 
-        // Controlliamo se siamo nella fascia oraria consentita per le prenotazioni altrimenti non apriamo proprio questo pop-up
-        if (adesso.toLocalTime().isBefore(ORA_APERTURA)|| adesso.toLocalTime().isAfter(ORA_CHIUSURA)) {
-            mostraInfo("Al momento non ci sono aule libere.\n Siamo fuori dalla fascia oraria consentita: \n(08:30 - 19:30).");
-            return;
-        }
-
-        int resto = adesso.getMinute() % 30;
-        LocalDateTime prossimaFascia = (resto == 0) ? adesso : adesso.plusMinutes(30 - resto);
-
-        LocalDate data = prossimaFascia.toLocalDate();
-        LocalTime oraInizio = prossimaFascia.toLocalTime();
-        LocalTime oraFine = oraInizio.isAfter(LocalTime.of(21, 59)) ? LocalTime.of(23, 59) : oraInizio.plusHours(2);
-
-        apriDialogo(PercorsoFXML.DIALOGO_DISPONIBILITA, "Aule Libere Ora", (ControllerDialogoDisponibilita c) -> c.precompilaECerca(data, oraInizio, oraFine));
+    // Fuori dalla fascia oraria consentita non si apre il dialogo
+    if (adesso.toLocalTime().isBefore(ORA_APERTURA) || adesso.toLocalTime().isAfter(ORA_CHIUSURA)) {
+        mostraInfo("Al momento non ci sono aule libere.\n Siamo fuori dalla fascia oraria consentita: \n(08:30 - 19:30).");
+        return;
     }
+
+    // La fascia parte dal primo orario hh:30 uguale o successivo a quello attuale
+    LocalDateTime prossimaFascia = adesso.withMinute(30);
+    if (adesso.getMinute() > 30)
+        prossimaFascia = prossimaFascia.plusHours(1);
+
+    final LocalDate data = prossimaFascia.toLocalDate();
+    final LocalTime oraInizio = prossimaFascia.toLocalTime();
+
+    // Due ore di durata, ma mai oltre la chiusura delle 19:30
+    final LocalTime oraFine = oraInizio.plusHours(2).isAfter(ULTIMA_FINE) ? ULTIMA_FINE : oraInizio.plusHours(2);
+
+    apriDialogo(PercorsoFXML.DIALOGO_DISPONIBILITA, "Aule Libere Ora",
+            (ControllerDialogoDisponibilita c) -> c.precompilaECerca(data, oraInizio, oraFine));
+}
 
     /**
      * @brief Apre la finestra di dialogo per verificare le aule disponibili in una fascia oraria.

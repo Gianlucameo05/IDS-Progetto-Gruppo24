@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import javafx.collections.FXCollections;
@@ -31,8 +32,19 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
     // =========================================================================
     // 1. COMPONENTI FXML
     // =========================================================================
-    //aggiunto formato delle ore inserite  
+
+    /** Formato delle serie inserite */ 
     private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    /** Primo orario d'inizio consentito. */
+    private static final LocalTime PRIMO_INIZIO = LocalTime.of(8, 30);
+
+    /** Ultimo orario d'inizio consentito. */
+    private static final LocalTime ULTIMO_INIZIO = LocalTime.of(18, 30);
+    
+    /** Ultimo orario di fine consentito. */
+    private static final LocalTime ULTIMA_FINE = LocalTime.of(19, 30);
+
     // --- Campi di ricerca ---
 
     /** Selettore della data in cui verificare la disponibilità delle aule. */
@@ -108,6 +120,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         this.lblSottotitolo.setText("Risultati filtrati per la fascia " + oraInizio + " - " + oraFine +" (puoi modificare i criteri qui sotto)");
 
         List<Aula> disponibili = this.applicazione.auleDisponibili(data, oraInizio, oraFine);
+        tabellaAuleDisponibili.setPlaceholder(new Label("Nessuna aula disponibile."));
         this.tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(disponibili));
         this.tabellaAuleDisponibili.refresh();
     }
@@ -157,6 +170,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
 
         this.lblSottotitolo.setText("Risultati filtrati per la fascia " + oraInizio + " - " + oraFine +" (puoi modificare i criteri qui sotto)");
         List<Aula> disponibili = applicazione.auleDisponibili(dpData.getValue(), oraInizio, oraFine);
+        tabellaAuleDisponibili.setPlaceholder(new Label("Nessuna aula disponibile."));
         tabellaAuleDisponibili.setItems(FXCollections.observableArrayList(disponibili));
 
         if (disponibili.isEmpty()) {
@@ -190,42 +204,76 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         colEdificio.setCellValueFactory(new PropertyValueFactory<>("edificio"));
         colPiano.setCellValueFactory(new PropertyValueFactory<>("piano"));
         colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
-        tabellaAuleDisponibili.setPlaceholder(new Label("Nessuna aula disponibile."));
+        tabellaAuleDisponibili.setPlaceholder(new Label("Inserisci data e fascia oraria per cercare le aule libere."));
     }
     
 
     /**
-     * @brief Verifica che data, ora di inizio e ora di fine siano valide e
-     *        coerenti.
-     * @return {@code true} se i criteri di ricerca sono validi, {@code false}
-     *         altrimenti.
+     * @brief Verifica che data, ora di inizio e ora di fine siano valide e coerenti.
+     * 
+     * @return {@code true} se i criteri di ricerca sono validi, {@code false} altrimenti.
      */
     private boolean validaCampi() {
         // tolgo eventuali errori della ricerca precedente
         pulisciErrori(dpData, txtOraInizio, txtOraFine);
+        
         StringBuilder errori = new StringBuilder();
 
-        if (dpData.getValue() == null) {
+        // data: obbligatoria, non passata, non domenica/festivo
+        LocalDate data = dpData.getValue();
+
+        if (data == null) {
             segnaErrore(dpData);
             errori.append("Seleziona una data.\n");
-        }
-
-        if (dpData.getValue() != null && Prenotazione.isGiornoChiuso(dpData.getValue())) {
+        
+        } else if (data.isBefore(LocalDate.now())) {
+            segnaErrore(dpData);
+            errori.append("Non è possibile cercare aule in una data passata.\n");
+        
+        } else if (Prenotazione.isGiornoChiuso(data)) {
             segnaErrore(dpData);
             errori.append("Le aule sono chiuse di domenica e nei giorni festivi.\n");
         }
 
+        // ora di inizio: formato, minuti a :30, fascia 08:30-18:30
         LocalTime inizio = leggiOra(txtOraInizio);
+        
         if (inizio == null) {
             segnaErrore(txtOraInizio);
-            errori.append("Ora di inizio non valida (formato HH:MM).\n");
-        }
-        LocalTime fine = leggiOra(txtOraFine);
-        if (fine == null) {
+            errori.append("Ora di inizio non valida (formato HH:mm).\n");
+        
+        } else if (inizio.getMinute() != 30) {
             segnaErrore(txtOraInizio);
-            segnaErrore(txtOraFine);
-            errori.append("Ora di fine non valida (formato HH:MM).\n");
+            errori.append("L'ora di inizio deve essere a :30 (es. 09:30).\n");
+        
+        } else if (inizio.isBefore(PRIMO_INIZIO) || inizio.isAfter(ULTIMO_INIZIO)) {
+            segnaErrore(txtOraInizio);
+            errori.append("L'ora di inizio deve essere tra le 08:30 e le 18:30.\n");
+        
+        } else if (data != null && data.equals(LocalDate.now())
+                && inizio.isBefore(LocalTime.now().truncatedTo(ChronoUnit.MINUTES))) {
+        
+            // se la data è oggi, l'inizio non può essere già trascorso
+            segnaErrore(txtOraInizio);
+            errori.append("L'ora di inizio è già trascorsa.\n");
         }
+
+        // ora di fine: formato, minuti a :30, entro le 19:30
+        LocalTime fine = leggiOra(txtOraFine);
+
+        if (fine == null) {
+            segnaErrore(txtOraFine);
+            errori.append("Ora di fine non valida (formato HH:mm).\n");
+
+        } else if (fine.getMinute() != 30) {
+            segnaErrore(txtOraFine);
+            errori.append("L'ora di fine deve essere a :30 (es. 11:30).\n");
+
+        } else if (fine.isAfter(ULTIMA_FINE)) {
+            segnaErrore(txtOraFine);
+            errori.append("L'ora di fine non può essere successiva alle 19:30.\n");
+        }
+
         // la fine deve venire dopo l'inizio
         if (inizio != null && fine != null && !fine.isAfter(inizio)) {
             segnaErrore(txtOraFine);
@@ -238,6 +286,7 @@ public class ControllerDialogoDisponibilita extends ControllerFinestraDialogo {
         }
         return true;
     }
+    
      /**
      * @brief Legge un'ora da un campo di testo nel formato HH:mm.
      *

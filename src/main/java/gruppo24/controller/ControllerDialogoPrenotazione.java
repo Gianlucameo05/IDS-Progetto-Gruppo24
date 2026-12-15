@@ -29,7 +29,7 @@ import javafx.collections.FXCollections;
  */
 public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
 
-    /** Formato con cui vanno scritte le ore di inizio e di fine (es. 09:00). */
+    /** Formato con cui vanno scritte le ore di inizio e di fine (es. 09:30). */
     private static final DateTimeFormatter FORMATO_ORA = DateTimeFormatter.ofPattern("HH:mm");
 
     // =========================================================================
@@ -236,7 +236,7 @@ public class ControllerDialogoPrenotazione extends ControllerFinestraDialogo {
             valido = false;
         }
 
-        // Le due ore devono essere scritte nel formato HH:mm (per esempio 09:00)
+        // Le due ore devono essere scritte nel formato HH:mm (per esempio 09:30)
         LocalTime oraInizio = null;
         LocalTime oraFine = null;
 

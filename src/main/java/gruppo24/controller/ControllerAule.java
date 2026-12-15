@@ -101,6 +101,12 @@ public class ControllerAule extends ControllerSezione {
         // Premendo Invio nel campo di ricerca parte la stessa ricerca del pulsante Cerca
         txtRicerca.setOnAction(e -> cercaAule());
 
+        // Per il criterio "Nome" la ricerca parte ad ogni carattere; per gli altri criteri serve premere Invio o Cerca
+        txtRicerca.textProperty().addListener((obs, vecchio, nuovo) -> {
+            if ("Nome".equals(cmbCriterioRicerca.getValue()))
+                cercaAule();
+        });
+
         // Mostra nella tabella tutte le aule presenti
         aggiornaTabella();
     }
@@ -143,15 +149,12 @@ public class ControllerAule extends ControllerSezione {
         // Criterio scelto nel menu "Cerca per"
         String criterio = cmbCriterioRicerca.getValue();
 
-        if("Nome".equals(criterio)) {
-            
-            // Aule il cui nome contiene il testo cercato
+        if ("Nome".equals(criterio)) {
+
+            // Aule il cui nome contiene il testo cercato; se non ce ne sono la tabella mostra il placeholder
             List<Aula> trovate = applicazione.cercaAulePerNome(testo);
             tabellaAule.setItems(FXCollections.observableArrayList(trovate));
-            if(trovate.isEmpty()) {
-                mostraInfo("Nessuna aula trovata con il nome indicato.");
-            }
-        
+
         } else if ("Codice".equals(criterio)) {
             
             // Una sola aula con quel codice; se non esiste, Applicazione lancia ElementoNonTrovatoException
@@ -290,7 +293,7 @@ public class ControllerAule extends ControllerSezione {
         colCapienza.setCellValueFactory(new PropertyValueFactory<>("capienza"));
 
         // Messaggio mostrato al centro della tabella quando non ci sono aule (UC-AUL-04)
-        tabellaAule.setPlaceholder(new Label("Nessuna aula presente."));
+        tabellaAule.setPlaceholder(new Label("Nessuna aula trovata."));
     }
 
     /**

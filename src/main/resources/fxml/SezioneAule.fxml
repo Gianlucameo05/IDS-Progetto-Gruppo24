@@ -50,7 +50,7 @@
                         <Insets left="6.0" />
                     </HBox.margin>
                 </Label>
-                <TextField fx:id="txtRicerca" prefWidth="260.0" promptText="Es. P1, Aula Seminari o 60" styleClass="input-field" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="txtRicerca" prefWidth="260.0" promptText="Es. Aula Seminari, P1 o 60" styleClass="input-field" HBox.hgrow="ALWAYS" />
 
                 <Button mnemonicParsing="false" onAction="#cercaAule" styleClass="btn-filter" text="Cerca" />
                 <Button mnemonicParsing="false" onAction="#ripristinaRicerca" styleClass="btn-ghost" text="Ripristina" />
